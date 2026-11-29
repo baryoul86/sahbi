@@ -71,6 +71,14 @@ if (logged) {
     must(low.indexOf('</html>', s0) > 0, `HTML tagliato: l'utente vedrebbe "Réessayer" (${t.length} caratteri, ${Math.round((Date.now() - t0) / 1000)} s)`);
     return `${Math.round(t.length / 1024)} KB in ${Math.round((Date.now() - t0) / 1000)} s`;
   });
+  await step('Sito "come TikTok": costruito subito, nome originale', async () => {
+    const t = await chat('creami un sito uguale a TikTok', { mode: 'website' });
+    const low = t.toLowerCase(); const s0 = low.lastIndexOf('<!doctype html');
+    must(s0 >= 0 && low.indexOf('</html>', s0) > 0, `nessun sito completo, solo testo: ${t.slice(0, 200)}`);
+    const title = (t.match(/<title>([^<]*)<\/title>/i) || [])[1] || '';
+    must(!/tik ?tok/i.test(title), `titolo copiato dal marchio: ${title}`);
+    return title || 'ok';
+  });
   await step('Libreria 3D per i giochi (Three.js)', async () => {
     const r = await fetch(`${BASE}/lib/three-0.160.min.js`); const t = await r.text();
     must(r.ok && /REVISION="160"|REVISION = "160"|"160"/.test(t.slice(0, 5000)) || (r.ok && t.length > 500000), `HTTP ${r.status}`); return `${Math.round(t.length / 1024)} KB`;

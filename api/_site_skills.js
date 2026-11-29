@@ -13,6 +13,17 @@ PROCESSO DA PROFESSIONISTA (sempre, in silenzio, prima di scrivere il codice):
 
 const SKILLS = [
   {
+    id: 'social',
+    re: /tik.?tok|instagram|insta\b|snapchat|facebook|youtube|reels?\b|shorts\b|r[eé]seau social|social network|social media|rete sociale|feed vid[eé]o|video brevi|vid[eé]os courtes|تيك ?توك|انستغرام|يوتيوب|شبكة اجتماعية/i,
+    text: `COMPETENZA ATTIVA – APP SOCIAL / VIDEO BREVI (stile TikTok, Reels, Shorts, Instagram):
+- Nome e logo ORIGINALI (es. "Bledy", "Vibra", "Zoomi"): mai il nome, il logo o i colori del marchio famoso.
+- Esperienza da app vera, a schermo intero su telefono: feed verticale con scroll-snap (height:100dvh, scroll-snap-type:y mandatory), un video per schermata che parte da solo quando è visibile (IntersectionObserver, muted, playsinline, loop) e si ferma quando esce; tocco = pausa/play; doppio tocco = cuore che esplode in animazione + like.
+- Colonna di azioni a destra (avatar con +, ❤️ con contatore, 💬 commenti, 🔖 salva, ↗ condividi con navigator.share), in basso nome utente, descrizione con #hashtag e titolo della musica che scorre; barra di navigazione in basso (Home, Esplora, ➕, Messaggi, Profilo) con pagine che si cambiano davvero.
+- Pannello commenti che sale dal basso (lista + campo per scrivere, il commento si aggiunge), pagina Profilo con griglia di video e contatori, pagina Esplora con ricerca e categorie, pulsante ➕ che apre la scelta di un video dal telefono (<input type="file" accept="video/*">) e lo aggiunge in cima al feed (URL.createObjectURL).
+- Video di esempio che funzionano: https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4 e https://www.w3schools.com/html/mov_bbb.mp4 (alternali), con poster da https://www.sahbi.bond/img?... ; like, salvati e commenti in localStorage dentro try/catch.
+- Stile: tema scuro, testo bianco con ombra sopra il video, icone grandi, animazioni fluide.`,
+  },
+  {
     id: 'ristorazione',
     re: /restau|resto\b|pizz|caf[eéè]|coffee|boulang|bakery|panett|patiss|pasticc|snack|fast.?food|burger|tacos|kebab|traiteur|catering|sushi|cuisine|cucina|ristor|bar\b|brasserie|food.?truck|مطعم|مقهى|حلويات|مخبزة/i,
     text: `COMPETENZA ATTIVA – RISTORANTE / CAFFÈ / PANETTERIA:
