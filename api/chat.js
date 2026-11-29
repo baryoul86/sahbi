@@ -375,7 +375,7 @@ const CUT_MS = 282000;
 export function htmlOpen(t) {
   const low = String(t || '').toLowerCase();
   const s0 = Math.max(low.lastIndexOf('<!doctype html'), low.lastIndexOf('<html'));
-  return s0 >= 0 && low.indexOf('</html>', s0) < 0;
+  return s0 >= 0 && low.indexOf('</html>', s0) < 0 && low.indexOf('</body>', s0) < 0;
 }
 // Toglie dall'inizio della continuazione i ``` e il pezzo già scritto che il modello ripete.
 export function cleanHead(head, before) {
@@ -877,8 +877,10 @@ export async function POST(request) {
       controller.enqueue(encoder.encode(frame({ type: 'working' })));
       const tail = reply.slice(-1500);
       const nudge = `Il file HTML si è interrotto a metà. Continua ESATTAMENTE dal punto dove si è fermato: scrivi SOLO il codice che manca, partendo dal carattere successivo a questa fine:\n«${tail.slice(-300)}»\nNiente testo prima, niente \`\`\` all'inizio, non ripetere niente di già scritto. Chiudi tutti i tag, finisci con </html> e poi \`\`\`. Codice compatto.`;
-      const r = await call({ ...payload, reasoning_effort: payload.reasoning_effort ? 'minimal' : undefined, tool_choice: 'none', messages: [...payload.messages, { role: 'assistant', content: reply }, { role: 'user', content: nudge }] }).catch(() => null);
-      if (!r?.ok || !r.body) return;
+      const msgs = [...payload.messages, { role: 'assistant', content: reply }, { role: 'user', content: nudge }];
+      let r = await call({ model: payload.model, stream: true, messages: msgs, ...(payload.reasoning_effort ? { reasoning_effort: 'minimal' } : {}) }).catch((e) => { console.error('finishHtml call', e?.message); return null; });
+      if (r && !r.ok) { console.error('finishHtml', r.status, (await r.text().catch(() => '')).slice(0, 200)); r = await call({ model: baseModel, stream: true, messages: msgs }).catch(() => null); }
+      if (!r?.ok || !r.body) { console.error('finishHtml: continuazione fallita'); return; }
       const rd = r.body.getReader(); let buf = '', head = '', started = false;
       const emit = (c) => { reply += c; controller.enqueue(encoder.encode(c.replaceAll(SEP, ''))); };
       for (;;) {

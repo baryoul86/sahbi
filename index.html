@@ -1565,10 +1565,16 @@ function findHtml(text) {
       return { html, start: first, end };
     }
   }
-  // File non finito (risposta tagliata): il codice si nasconde comunque, l'anteprima segnala che manca la fine.
+  // Manca </html>: se il modello ha chiuso il blocco ``` il testo dopo resta visibile.
   const s1 = low.indexOf('<!doctype html', first) >= 0 ? low.indexOf('<!doctype html', first) : low.indexOf('<html', first);
-  const html = t.slice(s1).replace(/```\s*$/, '').trim();
-  return { html, start: first, end: t.length, partial: true };
+  const fence = t.indexOf('```', s1); const stop = fence >= 0 ? fence : t.length;
+  const html = t.slice(s1, stop).trim(); const h = html.toLowerCase();
+  const n = (re) => (h.match(re) || []).length;
+  // Il browser perdona </body></html> mancanti: il file è usabile se script e stili sono chiusi (o c'è già </body>).
+  const usable = h.includes('</body>') || (/<body[\s>]/.test(h) && n(/<script[\s>]/g) === n(/<\/script>/g) && n(/<style[\s>]/g) === n(/<\/style>/g) && /<\/(div|main|section|canvas|script|footer)>\s*$/.test(h));
+  const end = fence >= 0 ? fence + 3 : t.length;
+  if (usable) return { html: html + (h.includes('</body>') ? '' : '\n</body>') + '\n</html>', start: first, end };
+  return { html, start: first, end, partial: true };
 }
 function extractHtml(text) { return findHtml(text)?.html || null; }
 // 📷 Foto dell'utente nel sito: il modello scrive src="foto1.jpg", qui si mette la foto vera (dentro il file, così funziona ovunque).
