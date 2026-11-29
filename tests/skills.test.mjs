@@ -16,12 +16,12 @@ assert.equal(siteSkill([...u('Site pour mon garage automobile'), { role: 'assist
 // Nel prompt del sito (modalità website) c'è la competenza.
 Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 'k', OPENAI_API_KEY: 'sk-test', MEMORY_ENABLED: 'false' });
 const J = (b) => new Response(JSON.stringify(b), { headers: { 'content-type': 'application/json' } });
-let sys = '';
+let sys = '', tools = [];
 globalThis.fetch = async (url, opt = {}) => {
   if (url.startsWith('https://sb.test/auth/v1/user')) return J({ id: '11111111-1111-4111-8111-111111111111' });
   if (url.includes('/rpc/')) return J(10);
   if (url.includes('/rest/v1/')) return J([{ pro: true }]);
-  if (url.endsWith('/chat/completions')) { sys = JSON.parse(opt.body).messages[0].content; return new Response('data: [DONE]\n\n'); }
+  if (url.endsWith('/chat/completions')) { const b = JSON.parse(opt.body); sys = b.messages[0].content; tools = (b.tools || []).map((t) => t.function?.name); return new Response('data: [DONE]\n\n'); }
   return J([]);
 };
 const { POST } = await import('../api/chat.js');
@@ -29,4 +29,8 @@ await (await POST(new Request('https://w/api/chat', { method: 'POST', headers: {
 assert.match(sys, /COMPETENZA ATTIVA – RISTORANTE/);
 await (await POST(new Request('https://w/api/chat', { method: 'POST', headers: { authorization: 'Bearer t' }, body: JSON.stringify({ messages: u('Site pour ma boulangerie') }) }))).text();
 assert.doesNotMatch(sys, /COMPETENZA ATTIVA/);
+// 🕌 Ramadan & prière: prompt prudente (fonti, niente fatwa), niente immagini/video.
+await (await POST(new Request('https://w/api/chat', { method: 'POST', headers: { authorization: 'Bearer t' }, body: JSON.stringify({ messages: u('Explique-moi Al-Baqara 2:183'), mode: 'deen' }) }))).text();
+assert.match(sys, /MODALITÀ RAMADAN E PREGHIERA/); assert.match(sys, /NON dai fatwa/);
+assert.ok(!tools.includes('create_image') && !tools.includes('create_video'), tools.join());
 console.log('skills OK');

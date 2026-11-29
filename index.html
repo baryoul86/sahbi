@@ -387,6 +387,8 @@ a.s-row[hidden]{display:none}
 /* Pulsante conversazione vocale (al posto di "envoyer" quando la casella è vuota) */
 .talk{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;flex:0 0 44px;background:var(--fg);color:var(--night)}
 /* Schede: Bac, prières */
+.qibla{display:flex;gap:14px;align-items:center;margin:12px 0;padding:12px;border-radius:16px;background:var(--panel-2)}.qibla .qd{flex:0 0 96px;width:96px;height:96px;color:var(--fg)}.qibla .qa{transition:transform .25s}.qibla .qi{display:flex;flex-direction:column;gap:4px;min-width:0}.qibla .qi b{font-size:17px}.qibla .ghost{margin-top:4px;padding:8px 10px;font-size:13px}
+.deen-chips{margin:6px 0 4px 46px}
 .sheet{max-height:92vh;overflow-y:auto}
 .sheet .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -694,15 +696,15 @@ html[lang=ar] body{line-height:1.7}
 
 <section class="sheet" id="prayerSheet" hidden role="dialog" aria-modal="true" aria-labelledby="prTitle">
   <div class="col">
-    <h2 id="prTitle">Horaires de prière</h2>
+    <h2 id="prTitle">Horaires de prière et Qibla</h2>
     <div class="row2">
       <div class="field"><label for="prCity">Ville</label><input id="prCity" type="text" dir="auto" placeholder="Ex. : Oran" maxlength="60" autocomplete="address-level2"></div>
       <div class="field"><label for="prCountry">Pays</label>
-        <select id="prCountry"><option value="DZ">Algérie</option><option value="MA">Maroc</option><option value="TN">Tunisie</option><option value="FR">France</option><option value="BE">Belgique</option><option value="LY">Libye</option><option value="EG">Égypte</option><option value="SA">Arabie saoudite</option><option value="AE">Émirats</option><option value="QA">Qatar</option><option value="KW">Koweït</option></select></div>
+        <select id="prCountry"><option value="DZ">Algérie</option><option value="MA">Maroc</option><option value="TN">Tunisie</option><option value="FR">France</option><option value="BE">Belgique</option><option value="LY">Libye</option><option value="EG">Égypte</option><option value="SA">Arabie saoudite</option><option value="AE">Émirats</option><option value="QA">Qatar</option><option value="KW">Koweït</option><option value="BH">Bahreïn</option><option value="OM">Oman</option><option value="JO">Jordanie</option><option value="LB">Liban</option><option value="SY">Syrie</option><option value="IQ">Irak</option><option value="PS">Palestine</option><option value="YE">Yémen</option><option value="SD">Soudan</option><option value="MR">Mauritanie</option><option value="TR">Turquie</option><option value="DE">Allemagne</option><option value="ES">Espagne</option><option value="IT">Italie</option><option value="NL">Pays-Bas</option><option value="GB">Royaume-Uni</option><option value="CH">Suisse</option><option value="CA">Canada</option><option value="US">États-Unis</option></select></div>
     </div>
     <button class="cta" id="prGo" type="button">Afficher les horaires</button>
     <div id="prOut" aria-live="polite"></div>
-    <p class="s-note" id="prNote">Horaires calculés par AlAdhan.com pour ta ville. Ils peuvent varier de quelques minutes selon la mosquée.</p>
+    <p class="s-note" id="prNote">Horaires et Qibla calculés par AlAdhan.com pour ta ville. Ils peuvent varier de quelques minutes selon la mosquée.</p>
     <div class="choice" id="prIdeas">
       <button type="button" data-p="Donne-moi une recette facile pour l’iftar de ce soir, avec ce que j’ai : ">Recette pour l’iftar</button>
       <button type="button" data-p="Fais-moi une carte de vœux « Ramadan Moubarak » pour ">Carte Ramadan Moubarak</button>
@@ -1411,6 +1413,24 @@ const TRAVEL_HELLO = {
   id: 'Salam! Aku pemandu wisatamu 🧭\n\nApakah kamu ingin melakukan perjalanan ke Mekah (Umrah atau Haji)? 🕋\n\nKalau tidak, beri tahu aku di mana kamu sekarang dan ke mana kamu ingin pergi: aku carikan hotel terbaik dengan tautan, cara bepergian (taksi dan aplikasi), tempat wisata, dan semua tips praktis.',
 };
 // Avvio generico di una chat dedicata (libro, guida, sito) con il suo messaggio di benvenuto.
+// 🕌 Ramadan & prière: saluto + pulsanti rapidi (orari e Qibla, programma del Ramadan, versetto, duʿā).
+const DEEN_HELLO = 'Salam aleykoum ! 🕌 Je suis ton compagnon pour la prière et le Ramadan.\n\nJe peux t’expliquer un verset ou un hadith (avec la source), te donner une duʿā, t’aider à faire la prière ou les ablutions, préparer ton programme du Ramadan, ou des idées de suhur et d’iftar.\n\nPour les horaires de prière et la direction de la Qibla, touche « 🕐 Horaires et Qibla ».\n\nPour une question personnelle ou délicate, je t’explique le principe, mais demande toujours à un imam de confiance.';
+const DEEN_CHIPS = [
+  ['🕐 Horaires et Qibla', null],
+  ['🌙 Mon programme Ramadan', 'Prépare-moi un programme simple pour le Ramadan : lecture du Coran, prières, objectifs de la semaine, et idées de repas pour le suhur et l’iftar.'],
+  ['📖 Expliquer un verset', 'Explique-moi simplement ce verset (avec la sourate et le numéro) : '],
+  ['🤲 Une duʿā', 'Donne-moi une duʿā pour '],
+  ['🧎 Apprendre la prière', 'Explique-moi étape par étape comment faire la prière (et les ablutions), simplement.'],
+];
+function deenChips(after) {
+  const row = el('div', 'choice deen-chips');
+  for (const [label, p] of DEEN_CHIPS) {
+    const b = el('button', '', tr(label)); b.type = 'button';
+    b.addEventListener('click', () => { if (!p) openPrayer(); else prefill(tr(p)); });
+    row.appendChild(b);
+  }
+  after.after(row);
+}
 function startModeChat(mode, title, own, fallback) {
   closeAll(); newChat();
   current.mode = mode; current.title = title;
@@ -2092,11 +2112,12 @@ const TIPS = [
   ['Mémoire', 'dis ton prénom et ce que tu étudies : Sahbi s’en souviendra.'],
   ['Invite tes amis', 'Paramètres → partage ton lien : 7 jours de Pro pour vous deux.'],
 ];
-const SC_ICONS = {"book": {"p": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "g": "#F59E0B,#EA580C"}, "biz": {"p": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "g": "#334155,#0F172A"}, "travel": {"p": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>", "g": "#0EA5E9,#2563EB"}, "wa": {"p": "<path d=\"M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z\"/><path d=\"M8.5 9.5c.5 2.5 3.5 5.5 6 6l1.5-1.5-2-1-1 1c-1-.5-2.5-2-3-3l1-1-1-2z\"/>", "g": "#22C55E,#15803D"}, "web": {"p": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>", "g": "#2FAE74,#0F766E"}, "game": {"p": "<path d=\"M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.3 1.9L15 14H9l-1.7 1.9A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4z\"/><path d=\"M7 10v4M5 12h4\"/><circle cx=\"16\" cy=\"11\" r=\".6\"/><circle cx=\"18\" cy=\"13\" r=\".6\"/>", "g": "#A855F7,#6D28D9"}, "coach": {"p": "<path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z\"/><path d=\"M3.5 12h4l2-3 3 6 2-3h5.8\"/>", "g": "#F43F5E,#E11D48"}, "bac": {"p": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2 9 2 12 0v-5M22 9v5\"/>", "g": "#6366F1,#4338CA"}, "cv": {"p": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6\"/><circle cx=\"12\" cy=\"12.5\" r=\"2\"/><path d=\"M8.5 18c1-2 6-2 7 0\"/>", "g": "#14B8A6,#0F766E"}, "mail": {"p": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 7l9 6 9-6\"/>", "g": "#F97316,#C2410C"}, "tr": {"p": "<path d=\"M4 5h8M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 18h5\"/>", "g": "#06B6D4,#0E7490"}, "photo": {"p": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "g": "#EC4899,#BE185D"}, "img": {"p": "<path d=\"M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 2-1 3-1h1a3 3 0 0 0 3-3c0-5-4-9-9-9z\"/><circle cx=\"7.5\" cy=\"11\" r=\".7\"/><circle cx=\"10\" cy=\"7.5\" r=\".7\"/><circle cx=\"15\" cy=\"7.5\" r=\".7\"/>", "g": "#EAB308,#CA8A04"}, "video": {"p": "<rect x=\"3\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M15 10l6-3v10l-6-3z\"/>", "g": "#EF4444,#B91C1C"}, "mic": {"p": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/>", "g": "#10B981,#047857"}};
+const SC_ICONS = {"pray": {"p": "<path d=\"M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z\"/><path d=\"M17 3l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z\"/>", "g": "#10B981,#0F766E"}, "book": {"p": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "g": "#F59E0B,#EA580C"}, "biz": {"p": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "g": "#334155,#0F172A"}, "travel": {"p": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>", "g": "#0EA5E9,#2563EB"}, "wa": {"p": "<path d=\"M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z\"/><path d=\"M8.5 9.5c.5 2.5 3.5 5.5 6 6l1.5-1.5-2-1-1 1c-1-.5-2.5-2-3-3l1-1-1-2z\"/>", "g": "#22C55E,#15803D"}, "web": {"p": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>", "g": "#2FAE74,#0F766E"}, "game": {"p": "<path d=\"M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.3 1.9L15 14H9l-1.7 1.9A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4z\"/><path d=\"M7 10v4M5 12h4\"/><circle cx=\"16\" cy=\"11\" r=\".6\"/><circle cx=\"18\" cy=\"13\" r=\".6\"/>", "g": "#A855F7,#6D28D9"}, "coach": {"p": "<path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z\"/><path d=\"M3.5 12h4l2-3 3 6 2-3h5.8\"/>", "g": "#F43F5E,#E11D48"}, "bac": {"p": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2 9 2 12 0v-5M22 9v5\"/>", "g": "#6366F1,#4338CA"}, "cv": {"p": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6\"/><circle cx=\"12\" cy=\"12.5\" r=\"2\"/><path d=\"M8.5 18c1-2 6-2 7 0\"/>", "g": "#14B8A6,#0F766E"}, "mail": {"p": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 7l9 6 9-6\"/>", "g": "#F97316,#C2410C"}, "tr": {"p": "<path d=\"M4 5h8M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 18h5\"/>", "g": "#06B6D4,#0E7490"}, "photo": {"p": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "g": "#EC4899,#BE185D"}, "img": {"p": "<path d=\"M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 2-1 3-1h1a3 3 0 0 0 3-3c0-5-4-9-9-9z\"/><circle cx=\"7.5\" cy=\"11\" r=\".7\"/><circle cx=\"10\" cy=\"7.5\" r=\".7\"/><circle cx=\"15\" cy=\"7.5\" r=\".7\"/>", "g": "#EAB308,#CA8A04"}, "video": {"p": "<rect x=\"3\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M15 10l6-3v10l-6-3z\"/>", "g": "#EF4444,#B91C1C"}, "mic": {"p": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/>", "g": "#10B981,#047857"}};
 const SHORTCUTS = [
   { ic: 'book', i: '📖', t: 'Écrire un livre', d: 'Raconte, Sahbi structure, « FIN » = ton livre PDF', book: true },
   { ic: 'biz', i: '💼', t: 'Agent business', d: 'Posts, devis, factures, prix, clients', mode: 'business', h: 'Salam ! Je suis ton agent business 💼\n\nJe travaille pour ton activité : posts Facebook et Instagram de la semaine, devis et factures, calcul des prix et des bénéfices, réponses aux avis clients, annonces.\n\nPour commencer : quelle est ton activité, et dans quelle ville ?' },
   { ic: 'travel', i: '🧭', t: 'Agent voyage & Omra', d: 'Vols, hôtels, programme, budget, Omra et Hajj', travel: true },
+  { ic: 'pray', i: '🕌', t: 'Ramadan & prière', d: 'Horaires, Qibla, Coran expliqué, duʿā', deen: true },
   { ic: 'web', i: '🌐', t: 'Créer un site internet', d: 'Le code, l’aperçu, et la mise en ligne pas à pas', website: true },
   { ic: 'game', i: '🎮', t: 'Créer un jeu ou une appli', d: 'Joue tout de suite, puis ton app Android', game: true },
   { ic: 'coach', i: '⚖️', t: 'Coach minceur', d: 'Perdre du poids sainement, cuisine du Maghreb', mode: 'coach', h: 'Salam ! Je suis ton coach minceur ⚖️\n\nOn va perdre du poids sainement, sans régime extrême et avec la cuisine de chez nous (couscous, tajine, harira… avec les bonnes portions).\n\nPour te faire ton programme, dis-moi : ton âge, ta taille, ton poids, ton objectif, et ce que tu manges en général dans une journée.\n\n(Je ne remplace pas un médecin.)' },
@@ -2131,6 +2152,7 @@ function render() {
         if (s.bac) { openBac(); return; }
         if (s.book) { startBookChat(); return; }
         if (s.travel) { startTravelChat(); return; }
+        if (s.deen) { startModeChat('deen', tr('🕌 Ramadan & prière'), null, tr(DEEN_HELLO)); return; }
         if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); return; }
         if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); } return; }
         if (s.website && resumeSite()) return;
@@ -2160,6 +2182,7 @@ function render() {
       const t = bubble(m.role, m.content);
       if (m.role === 'assistant') addTextActions(t, m.content, i === all.length - 1);
       else addEditBtn(t, i);
+      if (i === 0 && current.mode === 'deen') deenChips(t);
     }
   });
   renderHistory();
@@ -3207,7 +3230,7 @@ $('bacClose').addEventListener('click', closeAll);
 $('openBac').addEventListener('click', openBac);
 
 // ---------- Horaires de prière (AlAdhan.com, dal telefono) ----------
-const PRAYER_METHOD = { DZ: 19, MA: 21, TN: 18, FR: 12, BE: 3, LY: 3, EG: 5, SA: 4, AE: 16, QA: 10, KW: 9 };
+const PRAYER_METHOD = { DZ: 19, MA: 21, TN: 18, FR: 12, BE: 3, LY: 3, EG: 5, SA: 4, AE: 16, QA: 10, KW: 9, BH: 8, OM: 8, JO: 23, LB: 3, SY: 3, IQ: 3, PS: 3, YE: 4, SD: 5, MR: 3, TR: 13, DE: 3, ES: 3, IT: 3, NL: 3, GB: 15, CH: 3, CA: 2, US: 2 };
 function openPrayer() {
   closeAll();
   const s = store.get('sahbi-prayer', {});
@@ -3215,6 +3238,38 @@ function openPrayer() {
   if (s.country) $('prCountry').value = s.country;
   $('scrim').hidden = false; $('prayerSheet').hidden = false;
   if (s.city) showPrayer(); else $('prCity').focus();
+}
+// 🧭 Qibla: direzione della Kaaba dalla città (cerchio massimo), con bussola del telefono se c'è.
+function qiblaDeg(lat, lng) {
+  const r = Math.PI / 180, kLat = 21.4225 * r, kLng = 39.8262 * r, a = lat * r, dl = kLng - lng * r;
+  return (Math.atan2(Math.sin(dl), Math.cos(a) * Math.tan(kLat) - Math.sin(a) * Math.cos(dl)) / r + 360) % 360;
+}
+let compassOff = null;
+function qiblaBox(out, lat, lng) {
+  if (!isFinite(lat) || !isFinite(lng)) return;
+  const q = qiblaDeg(lat, lng);
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+  const box = el('div', 'qibla');
+  box.innerHTML = '<div class="qd"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><text x="50" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">N</text><g class="qa"><path d="M50 14 L58 54 L50 48 L42 54 Z" fill="#10B981"/><text x="50" y="76" text-anchor="middle" font-size="16">🕋</text></g></svg></div>';
+  const info = el('div', 'qi');
+  info.append(el('b', '', tr('Qibla : {d}° ({c})', { d: Math.round(q), c: dirs[Math.round(q / 45) % 8] })), el('span', 's-note', tr('Depuis le nord, dans le sens des aiguilles d’une montre.')));
+  const g = box.querySelector('.qa'); const set = (head) => g.setAttribute('transform', `rotate(${(q - head + 360) % 360} 50 50)`); set(0);
+  const btn = el('button', 'ghost', tr('🧭 Utiliser la boussole du téléphone')); btn.type = 'button';
+  btn.addEventListener('click', async () => {
+    try { if (typeof DeviceOrientationEvent?.requestPermission === 'function' && (await DeviceOrientationEvent.requestPermission()) !== 'granted') throw 0; } catch { toast(tr('Boussole non disponible sur ce téléphone.')); return; }
+    compassOff?.();
+    let got = false;
+    const on = (e) => {
+      const h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null;
+      if (h == null) return; got = true; set(h);
+    };
+    const ev = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+    addEventListener(ev, on); compassOff = () => removeEventListener(ev, on);
+    btn.textContent = tr('Pose le téléphone à plat. La flèche verte montre la Qibla.');
+    setTimeout(() => { if (!got) toast(tr('Boussole non disponible sur ce téléphone.')); }, 2500);
+  });
+  info.appendChild(btn);
+  box.appendChild(info); out.appendChild(box);
 }
 let iftarTimer = null;
 async function showPrayer() {
@@ -3248,7 +3303,9 @@ async function showPrayer() {
     for (const [label, k] of list) {
       const c = el('div', next?.[1] === k ? 'hl' : ''); c.append(el('span', '', label), el('b', '', t[k])); grid.appendChild(c);
     }
-    out.append(grid, el('p', 's-note', `${city} · ${d.date?.readable || ''}${hijri ? ` · ${hijri.day} ${hijri.month?.ar || ''} ${hijri.year}` : ''}`));
+    out.append(grid);
+    qiblaBox(out, Number(d.meta?.latitude), Number(d.meta?.longitude));
+    out.append(el('p', 's-note', `${city} · ${d.date?.readable || ''}${hijri ? ` · ${hijri.day} ${hijri.month?.ar || ''} ${hijri.year}` : ''}`));
   } catch {
     out.replaceChildren(el('p', 's-note', 'Impossible de trouver les horaires. Vérifie le nom de la ville (ex. : Alger, Casablanca, Sfax).'));
   }
@@ -3256,7 +3313,7 @@ async function showPrayer() {
 $('prGo').addEventListener('click', showPrayer);
 $('prCity').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); showPrayer(); } });
 for (const b of $('prIdeas').querySelectorAll('button')) b.addEventListener('click', () => { closeAll(); prefill(b.dataset.p); });
-$('prClose').addEventListener('click', closeAll);
+$('prClose').addEventListener('click', () => { compassOff?.(); compassOff = null; closeAll(); });
 $('openPrayer').addEventListener('click', openPrayer);
 
 // ---------- Assistance ----------
