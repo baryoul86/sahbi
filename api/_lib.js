@@ -223,17 +223,18 @@ function photoSize(photo) {
   } catch { return null; }
 }
 
-export async function generateImage(userId, rawPrompt, { limit, photo = null, userText = '', history = '' } = {}) {
-  const base = String(rawPrompt || '').trim().slice(0, 2000);
+export async function generateImage(userId, rawPrompt, { limit, photo = null, userText = '', history = '', raw = false, size: wantSize = null } = {}) {
+  const base = String(rawPrompt || '').trim().slice(0, raw ? 4000 : 2000);
   if (!base) return { ok: false, error: 'bad_request', status: 400, message: "Décris l'image que tu veux." };
-  const directed = await directImage(base, userText, history, !!photo);
-  const words = String(userText).length >= 8 ? `\n\nThe user's original request, in their own words (it may be in Darija, Arabic or French). Follow it exactly and do not add anything it does not ask for: "${String(userText).replace(/"/g, "'")}"` : '';
+  // raw: il prompt è già pronto (es. tavola di fumetto): niente riscrittura.
+  const directed = raw ? null : await directImage(base, userText, history, !!photo);
+  const words = raw ? '' : String(userText).length >= 8 ? `\n\nThe user's original request, in their own words (it may be in Darija, Arabic or French). Follow it exactly and do not add anything it does not ask for: "${String(userText).replace(/"/g, "'")}"` : '';
   const prompt = (directed?.prompt || base) + words;
   const left = await useCredit(userId, 'image', limit ?? limits(false).image);
   if (left < 0) return { ok: false, error: 'limit', status: 429, message: "Tu as utilisé tes images d'aujourd'hui." };
 
   const model = env('OPENAI_IMAGE_MODEL', 'gpt-image-1-mini');
-  const size = (photo && photoSize(photo)) || directed?.size || env('OPENAI_IMAGE_SIZE', '1024x1024');
+  const size = wantSize || (photo && photoSize(photo)) || directed?.size || env('OPENAI_IMAGE_SIZE', '1024x1024');
   const quality = env('OPENAI_IMAGE_QUALITY', 'medium');
   // Sfondo trasparente (richiesto dall'utente): PNG invece di JPEG.
   const clear = directed?.transparent === true || /(sans fond|fond transparent|transparent background|remove (the )?background|senza sfondo|togli (lo )?sfondo|rimuovi (lo )?sfondo|sfondo trasparente|بدون خلفية|حيد الخلفية|احذف الخلفية)/i.test(String(userText));

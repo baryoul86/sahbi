@@ -1,4 +1,5 @@
 import { env, fail, getUserId, useCredit, refundCredit, useSiteCredit, refundSiteCredit, getEnergy, addEnergy, SITE_ENERGY, getPlan, openaiHeaders, OPENAI, generateImage, parsePhoto } from './_lib.js';
+import { COMIC_TOOL, COMIC_MODE, comicData, comicPrompt, comicGuide } from './_comic.js';
 import { siteSkill } from './_site_skills.js';
 import { startVideo, videoEnabled } from './_video.js';
 import { getMemory, learnFromMessage, memoryPrompt } from './_memory.js';
@@ -619,7 +620,7 @@ export async function POST(request) {
   const imgOpts = (edit) => ({ limit: limits.image, photo: edit ? photo : null, userText: ownWords.slice(0, 1500), history: recent });
   const vidOpts = (fromPhoto) => ({ pro, limit: limits.video, photo: fromPhoto ? photo : null });
   const media = videoEnabled() ? [...TOOLS, VIDEO_TOOL] : TOOLS;
-  const tools = [...media, WEATHER_TOOL, SEARCH_TOOL, REMINDER_TOOL, ...(body?.mode === 'website' ? [GAME_TOOL] : [])];
+  const tools = [...media, WEATHER_TOOL, SEARCH_TOOL, REMINDER_TOOL, ...(body?.mode === 'website' ? [GAME_TOOL] : []), ...(body?.mode === 'comic' ? [COMIC_TOOL] : [])];
   const NAMES = media.map((t) => t.function.name); // strumenti che creano immagini o video
   // Esegue lo strumento scelto dal modello e restituisce i messaggi di controllo per il telefono.
   // Foto + "trasformala": si parte SEMPRE dalla foto dell'utente, anche se il modello dimentica edit_photo.
@@ -659,7 +660,7 @@ export async function POST(request) {
   // non si fa: Sahbi dice gentilmente di usare la chat normale.
   // Regola generale: nelle chat speciali (sito, libro, viaggio, business, WhatsApp) NON si creano mai immagini né video.
   // Se l'utente ne chiede una, Sahbi dice di usare la chat normale. Eccezione: nella chat dei siti, le immagini DENTRO il sito.
-  const modeChat = ['website', 'book', 'travel', 'business', 'whatsapp', 'coach', 'deen'].includes(body?.mode);
+  const modeChat = ['website', 'book', 'travel', 'business', 'whatsapp', 'coach', 'deen', 'comic'].includes(body?.mode);
   const TRANSFORM = /(trasform|transform|stile|style|disney|pixar|ghibli|cartoon|cartone|anime|manga|aquarell|acquerell|watercolor|ritaglia|scontorn|d[ée]tour|sfondo|arri[eè]re-plan|background|حوّل|حول|كرتون|خلفية)/i;
   const VIDEO_REQ = /(fammi|fai|crea|creami|genera|voglio|vorrei|fais|crée|cree|génère|genere|je veux|make|create|generate|i want|اعمل|بغيت|dir ?li).{0,40}(vid[ée]o|فيديو|clip)/i;
   const askImg = (body?.mode === 'website' ? EXPLICIT_IMG.test(nowText) : (EXPLICIT_IMG.test(nowText) || (!NOT_IMAGE.test(nowText) && IMAGE_REQ.test(nowText))))
@@ -674,7 +675,7 @@ export async function POST(request) {
     // Foto + "trasformala in stile…", oppure "fammi un'immagine di…": si disegna subito, senza domande.
     tool_choice: !sitePhoto && !noImage && (again || (!NOT_IMAGE.test(nowText) && ((photo && !body?.photoEarlier && STYLE_ASK.test(nowText)) || ((!photo || body?.photoEarlier) && IMAGE_REQ.test(nowText)))))
       ? { type: 'function', function: { name: 'create_image' } } : 'auto',
-    messages: [{ role: 'system', content: SYSTEM.replace('{{VIDEO}}', videoEnabled() ? VIDEO_ON : VIDEO_OFF) + memoryPrompt(memory) + uiLangPrompt(body?.lang) + todayPrompt() + clientNowPrompt(body?.now) + langPrompt(detectLang(nowText) ? nowText : (again ? prevUserText : nowText)) + (body?.voice === true ? VOICE_STYLE : '') + (body?.mode === 'book' ? BOOK_MODE : body?.mode === 'travel' ? TRAVEL_MODE + countryHint(request) : body?.mode === 'website' ? WEBSITE_MODE + (pro ? WEBSITE_PRO : WEBSITE_FREE) + skill.prompt + (Number(body?.sitePhotos) > 0 ? `\n- In questa chat l'utente ha già mandato ${Math.min(12, Number(body.sitePhotos) | 0)} foto: foto1.jpg … foto${Math.min(12, Number(body.sitePhotos) | 0)}.jpg. Usale tutte nel sito.` : '') + (Number(body?.siteVideos) > 0 ? `\n- L'utente ha mandato anche ${Math.min(5, Number(body.siteVideos) | 0)} video: video1.mp4 … video${Math.min(5, Number(body.siteVideos) | 0)}.mp4. Mettili nel sito.` : '') : body?.mode === 'business' ? BUSINESS_MODE + countryHint(request) : body?.mode === 'whatsapp' ? WHATSAPP_MODE : body?.mode === 'coach' ? COACH_MODE : body?.mode === 'deen' ? DEEN_MODE : (pro ? '' : WEBSITE_FREE_CHAT)) + (sitePhoto ? SITE_PHOTO_NOW(Number(body?.sitePhotos) | 0) : '') + (offTopicImg ? OFF_TOPIC_IMG_BASE + (body?.mode === 'website' ? `Se invece vuole quell'immagine DENTRO il sito, basta dirlo ("mettila nel sito").\n` : '') : siteEdit ? SITE_EDIT_NOW(body?.mode === 'website') : '') }, ...messages],
+    messages: [{ role: 'system', content: SYSTEM.replace('{{VIDEO}}', videoEnabled() ? VIDEO_ON : VIDEO_OFF) + memoryPrompt(memory) + uiLangPrompt(body?.lang) + todayPrompt() + clientNowPrompt(body?.now) + langPrompt(detectLang(nowText) ? nowText : (again ? prevUserText : nowText)) + (body?.voice === true ? VOICE_STYLE : '') + (body?.mode === 'book' ? BOOK_MODE : body?.mode === 'travel' ? TRAVEL_MODE + countryHint(request) : body?.mode === 'website' ? WEBSITE_MODE + (pro ? WEBSITE_PRO : WEBSITE_FREE) + skill.prompt + (Number(body?.sitePhotos) > 0 ? `\n- In questa chat l'utente ha già mandato ${Math.min(12, Number(body.sitePhotos) | 0)} foto: foto1.jpg … foto${Math.min(12, Number(body.sitePhotos) | 0)}.jpg. Usale tutte nel sito.` : '') + (Number(body?.siteVideos) > 0 ? `\n- L'utente ha mandato anche ${Math.min(5, Number(body.siteVideos) | 0)} video: video1.mp4 … video${Math.min(5, Number(body.siteVideos) | 0)}.mp4. Mettili nel sito.` : '') : body?.mode === 'business' ? BUSINESS_MODE + countryHint(request) : body?.mode === 'whatsapp' ? WHATSAPP_MODE : body?.mode === 'coach' ? COACH_MODE : body?.mode === 'deen' ? DEEN_MODE : body?.mode === 'comic' ? COMIC_MODE : (pro ? '' : WEBSITE_FREE_CHAT)) + (sitePhoto ? SITE_PHOTO_NOW(Number(body?.sitePhotos) | 0) : '') + (offTopicImg ? OFF_TOPIC_IMG_BASE + (body?.mode === 'website' ? `Se invece vuole quell'immagine DENTRO il sito, basta dirlo ("mettila nel sito").\n` : '') : siteEdit ? SITE_EDIT_NOW(body?.mode === 'website') : '') }, ...messages],
   };
   if (model.startsWith('gpt-5')) payload.reasoning_effort = env('OPENAI_REASONING_EFFORT', 'minimal');
   // Siti: un po' più di riflessione = struttura e design molto migliori (costo un po' più alto, coperto dall'energia).
@@ -938,6 +939,23 @@ export async function POST(request) {
         const text = `${intro}\n\n\`\`\`html\n${html}\n\`\`\`\n\n${outro}`;
         reply += text;
         controller.enqueue(encoder.encode(text));
+        return;
+      }
+      if (tool.name === 'create_comic') {
+        const say = (t) => { reply += t; controller.enqueue(encoder.encode(t)); };
+        if (!pro) { say('💬 Les bandes dessinées sont réservées à Sahbi Pro.'); return; }
+        const c = comicData(parseJSON(tool.args));
+        if (!c) { say("Je n'ai pas pu préparer les vignettes. Raconte-moi l'histoire en une phrase et je recommence."); return; }
+        controller.enqueue(encoder.encode(startFrame('create_image')));
+        const hb = setInterval(() => { try { controller.enqueue(encoder.encode(frame({ type: 'ping' }))); } catch { /* chiuso */ } }, 8000);
+        let r;
+        try { r = await generateImage(userId, comicPrompt(c), { limit: limits.image, raw: true, size: c.rows === 3 ? '1024x1536' : '1024x1024' }); } finally { clearInterval(hb); }
+        if (!r.ok) { controller.enqueue(encoder.encode(frame({ type: 'image_error', error: r.error, message: r.message }))); return; }
+        const view = { title: c.title, lang: c.lang, dir: c.dir, cols: c.cols, rows: c.rows, panels: c.panels.map((p) => ({ caption: p.caption, bubbles: p.bubbles })) };
+        controller.enqueue(encoder.encode(frame({ type: 'comic', id: r.id, image: r.image, comic: view, remaining: r.remaining, limit: r.limit })));
+        reply += `[BD créée : ${c.title}]`;
+        controller.enqueue(encoder.encode(comicGuide(c.lang)));
+        reply += comicGuide(c.lang);
         return;
       }
       if (tool.name === 'create_reminder') {
