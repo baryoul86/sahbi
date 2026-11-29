@@ -376,7 +376,27 @@ a.s-row[hidden]{display:none}
 @media (prefers-color-scheme:dark){.abtn{background:#fff;color:#000}}
 .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .send[hidden],.talk[hidden]{display:none}
-.drawer{overflow-y:auto}
+.drawer{overflow:hidden;gap:10px}
+.drawer .new{min-height:44px}
+.drawer .tools .lib-btn{min-height:40px;border:0;background:var(--panel-2);border-radius:12px}
+.htabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:var(--panel-2)}
+.htabs button{min-height:38px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--muted)}
+.htabs button[aria-selected="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.drawer .hist-search{min-height:38px;margin:0}
+.drawer .hist{flex:1 1 auto;min-height:0}
+.drawer .hist button.title{min-height:42px;font-size:15px}
+.drawer .plus-card{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:14px}
+.drawer .plus-card b{font-size:16px;white-space:nowrap}.drawer .plus-card span{font-size:12px;text-align:end}
+.dfoot{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:6px}
+.dfoot .settings-btn{flex:1;border-top:0;min-height:48px;padding:6px 8px}
+.sup-ic{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--fg)}
+.sup-ic .sup-dot{position:absolute;top:6px;right:6px;margin:0}
+.hist .new-site{color:var(--mint-ink);background:var(--mint);font-weight:700;justify-content:center;margin-bottom:6px}
+.hist .sub{display:block;font-size:12px;color:var(--muted)}
+.sites-home{max-width:620px;margin:8px auto;padding:8px 4px;display:flex;flex-direction:column;gap:10px}
+.sites-home h2{margin:4px 4px 2px;font-size:22px}
+.site-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:start;font:inherit;color:inherit;width:100%}
+.site-row .ic{font-size:26px}.site-row .tt{flex:1;min-width:0}.site-row .tt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-row .tt small{color:var(--muted)}
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tools .lib-btn{padding:0 12px;font-size:14px;gap:8px}
 .doc-chip{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);max-width:100%;min-width:0}
@@ -598,40 +618,37 @@ html[lang=ar] body{line-height:1.7}
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     Nouvelle discussion
   </button>
+  <div class="tools">
   <button class="lib-btn" id="tempChat" type="button">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></svg>
-    Discussion temporaire
+    Temporaire
   </button>
   <button class="lib-btn" id="openLib" type="button">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
-    Images et vidéos
+    Images
   </button>
-  <div class="tools">
-    <button class="lib-btn" id="openBac" type="button">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
-      Mode Bac
-    </button>
-    <button class="lib-btn" id="openPrayer" type="button">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      Prières
-    </button>
   </div>
-  <h2>Récents</h2>
+  <div class="tools">
+    <button class="lib-btn" id="openBac" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Mode Bac</button>
+    <button class="lib-btn" id="openPrayer" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Prières</button>
+  </div>
+  <div class="htabs" role="tablist">
+    <button type="button" role="tab" id="tabChats" aria-selected="true">💬 Discussions</button>
+    <button type="button" role="tab" id="tabSites" aria-selected="false">🌐 Mes sites</button>
+  </div>
   <input class="hist-search" id="histSearch" type="search" placeholder="Rechercher dans les discussions" aria-label="Rechercher dans les discussions" autocomplete="off">
   <ul class="hist" id="hist"></ul>
   <button class="plus-card" id="drawerPlus" type="button">
     <b>Sahbi Pro</b>
     <span id="drawerProText">Sites internet, images, vidéos, voix</span>
   </button>
-  <button class="lib-btn" id="openSupport" type="button">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg>
-    Assistance
-    <span class="sup-dot" id="supDot" hidden aria-label="Nouvelle réponse"></span>
-  </button>
+  <div class="dfoot">
   <button class="settings-btn" id="openSettings" type="button">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span class="who"><b>Paramètres</b><span id="who" dir="auto"></span></span>
   </button>
+  <button class="sup-ic" id="openSupport" type="button" aria-label="Assistance" title="Assistance"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg><span class="sup-dot" id="supDot" hidden aria-label="Nouvelle réponse"></span></button>
+  </div>
 </nav>
 
 <section class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="plusTitle">
@@ -2158,8 +2175,7 @@ function render() {
         if (s.deen) { startModeChat('deen', tr('🕌 Ramadan & prière'), null, tr(DEEN_HELLO)); return; }
         if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); return; }
         if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); } return; }
-        if (s.website && resumeSite()) return;
-        if (s.website) { startModeChat('website', tr('🌐 Mon site internet'), WEB_HELLO[(navigator.languages?.[0] || navigator.language || '').slice(0, 2).toLowerCase()], tr(WEB_FALLBACK)); return; }
+        if (s.website) { showSites(); return; }
         prefill(s.p);
       });
       chips.appendChild(c);
@@ -2232,7 +2248,7 @@ function histItem(c) {
   const li = el('li');
   const b = el('button', 'title'); b.type = 'button'; b.dir = 'auto';
   if (c.pinned) b.appendChild(el('span', 'pin', '📌'));
-  const tn = el('span', '', c.title || tr('Discussion')); tn.dataset.noi18n = ''; b.appendChild(tn);
+  const tn = el('span', '', isSiteChat(c) ? siteName(c) : (c.title || tr('Discussion'))); tn.dataset.noi18n = ''; b.appendChild(tn);
   if (current && c.id === current.id) b.setAttribute('aria-current', 'true');
   b.addEventListener('click', () => { closeHistMenu(); current = c; recentPhoto = null; closeAll(); render(); });
   const more = el('button', 'more', '⋯'); more.type = 'button'; more.setAttribute('aria-label', tr('Options : {x}', { x: c.title || tr('Discussion') }));
@@ -2255,21 +2271,63 @@ function histItem(c) {
 }
 // 🔍 Cerca nelle discussioni (titolo e testo dei messaggi), senza accenti né maiuscole.
 const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652]/g, '');
+// 💬 Discussions / 🌐 Mes sites: le chat dei siti hanno una lista a parte (come i progetti di ChatGPT).
+let histTab = 'chats';
+const isSiteChat = (c) => c.mode === 'website';
+// Nome del sito: il <title> dell'ultima versione, altrimenti il titolo della chat.
+function siteName(c) {
+  for (let i = (c.messages || []).length - 1; i >= 0; i--) {
+    const m = c.messages[i]; if (m.role !== 'assistant' || typeof m.content !== 'string') continue;
+    const t = m.content.match(/<title>([^<]{1,80})<\/title>/i); if (t) return t[1].trim();
+  }
+  return c.title || tr('Mon site');
+}
+function setHistTab(t) {
+  histTab = t;
+  $('tabChats').setAttribute('aria-selected', String(t === 'chats')); $('tabSites').setAttribute('aria-selected', String(t === 'sites'));
+  renderHistory();
+}
 function renderHistory() {
   closeHistMenu();
   const hist = $('hist'); hist.replaceChildren();
-  if (!chats.length) { hist.appendChild(el('li', 'hist-empty', 'Tes discussions apparaîtront ici.')); return; }
+  const list = chats.filter((c) => (histTab === 'sites') === isSiteChat(c));
+  if (histTab === 'sites') {
+    const li = el('li'); const nb = el('button', 'title new-site', tr('➕ Nouveau site')); nb.type = 'button';
+    nb.addEventListener('click', () => { closeAll(); newSite(); }); li.appendChild(nb); hist.appendChild(li);
+  }
+  if (!list.length) { hist.appendChild(el('li', 'hist-empty', histTab === 'sites' ? tr('Tes sites apparaîtront ici.') : tr('Tes discussions apparaîtront ici.'))); return; }
   const q = norm($('histSearch')?.value.trim());
   if (q) {
-    const found = chats.filter((c) => norm(c.title).includes(q) || (c.messages || []).some((m) => typeof m.content === 'string' && norm(m.content).includes(q)));
+    const found = list.filter((c) => norm(c.title).includes(q) || norm(isSiteChat(c) ? siteName(c) : '').includes(q) || (c.messages || []).some((m) => typeof m.content === 'string' && norm(m.content).includes(q)));
     if (!found.length) hist.appendChild(el('li', 'hist-empty', 'Aucune discussion trouvée.'));
     found.forEach((c) => hist.appendChild(histItem(c)));
     return;
   }
-  const pinned = chats.filter((c) => c.pinned), rest = chats.filter((c) => !c.pinned);
+  const pinned = list.filter((c) => c.pinned), rest = list.filter((c) => !c.pinned);
   if (pinned.length) { hist.appendChild(el('li', 'sec', 'Épinglées')); pinned.forEach((c) => hist.appendChild(histItem(c))); }
   if (pinned.length && rest.length) hist.appendChild(el('li', 'sec', 'Récentes'));
   rest.forEach((c) => hist.appendChild(histItem(c)));
+}
+$('tabChats').addEventListener('click', () => setHistTab('chats'));
+$('tabSites').addEventListener('click', () => setHistTab('sites'));
+function newSite() { startModeChat('website', tr('🌐 Mon site internet'), WEB_HELLO[(navigator.languages?.[0] || navigator.language || '').slice(0, 2).toLowerCase()], tr(WEB_FALLBACK)); }
+// 🌐 Schermata "Mes sites": i siti già creati + "Nouveau site".
+function showSites() {
+  const sites = chats.filter((c) => isSiteChat(c) && c.messages.some((m) => m.role === 'user'));
+  if (!sites.length) { newSite(); return; }
+  closeAll(); newChat();
+  const box = el('div', 'sites-home');
+  box.append(el('h2', '', tr('🌐 Mes sites')));
+  const nb = el('button', 'new', tr('➕ Nouveau site')); nb.type = 'button'; nb.addEventListener('click', newSite); box.appendChild(nb);
+  for (const c of sites) {
+    const r = el('button', 'site-row'); r.type = 'button';
+    const tt = el('span', 'tt'); const nm = el('b', '', siteName(c)); nm.dataset.noi18n = ''; nm.dir = 'auto';
+    tt.append(nm, el('small', '', new Date(c.updated || Date.now()).toLocaleDateString(document.documentElement.lang || 'fr', { day: 'numeric', month: 'long' })));
+    r.append(el('span', 'ic', '🌐'), tt, el('span', '', '›'));
+    r.addEventListener('click', () => { current = c; recentPhoto = null; render(); renderHistory(); });
+    box.appendChild(r);
+  }
+  msgsEl.replaceChildren(box);
 }
 document.addEventListener('click', (e) => { if (openMenu && !openMenu.contains(e.target)) closeHistMenu(); });
 $('histSearch')?.addEventListener('input', () => renderHistory());
@@ -3574,7 +3632,7 @@ $('memClear').addEventListener('click', () => {
   b.dataset.confirm = ''; b.textContent = 'Tout oublier'; forget('all');
 });
 function openSheet() { closeAll(); renderSheet(); $('scrim').hidden = false; $('sheet').hidden = false; $('closeSheet').focus(); }
-$('openMenu').addEventListener('click', () => { renderHistory(); $('scrim').hidden = false; $('drawer').hidden = false; $('newChat').focus(); });
+$('openMenu').addEventListener('click', () => { histTab = current && isSiteChat(current) ? 'sites' : histTab; setHistTab(histTab); $('scrim').hidden = false; $('drawer').hidden = false; $('newChat').focus(); });
 $('scrim').addEventListener('click', closeAll);
 document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('voice').hidden) closeVoice(); else if (!$('viewer').hidden) $('viewer').hidden = true; else if (!$('gallery').hidden) $('gallery').hidden = true; else if (!$('settings').hidden) $('settings').hidden = true; else closeAll(); });
 $('openPlus').addEventListener('click', openSheet);
