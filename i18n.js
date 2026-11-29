@@ -52,6 +52,7 @@ const D = [
 ['🔎 Sahbi cherche sur internet…', '🔎 صاحبي كيقلب فالأنترنت…', '🔎 Sahbi is searching the web…'],
 ['🌤️ Sahbi regarde la météo…', '🌤️ صاحبي كيشوف الطقس…', '🌤️ Sahbi is checking the weather…'],
 ['↻ Réessayer', '↻ أعد المحاولة', '↻ Try again'],
+["👑 Propriétaire · Pro illimité", "👑 المالك · برو بلا حدود", "👑 Owner · unlimited Pro"],
 ["💬 Discussions", "💬 المحادثات", "💬 Chats"],
 ["🌐 Mes sites", "🌐 مواقعي", "🌐 My sites"],
 ["➕ Nouveau site", "➕ موقع جديد", "➕ New site"],

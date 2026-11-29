@@ -2766,7 +2766,7 @@ async function refreshMe() {
     me = await r.json();
     imgLeft = me.remaining.image; imgLimit = me.limits.image;
     $('openPlus').textContent = me.pro ? 'Pro ✓' : 'Pro';
-    $('drawerProText').textContent = me.trial ? tr('Essai gratuit jusqu’au {d}', { d: fmtDate(me.trialUntil) }) : me.pro ? tr('Actif jusqu’au {d}', { d: fmtDate(me.proUntil) }) : me.trialEligible && (cfg.payments?.trialDays | 0) > 0 && !IN_APP ? tr('🎁 Essaie Pro gratuitement') : 'Sites internet, images, vidéos, voix';
+    $('drawerProText').textContent = me.admin && me.pro ? tr('👑 Propriétaire · Pro illimité') : me.trial ? tr('Essai gratuit jusqu’au {d}', { d: fmtDate(me.trialUntil) }) : me.pro ? tr('Actif jusqu’au {d}', { d: fmtDate(me.proUntil) }) : me.trialEligible && (cfg.payments?.trialDays | 0) > 0 && !IN_APP ? tr('🎁 Essaie Pro gratuitement') : 'Sites internet, images, vidéos, voix';
     updateAds();
     supCheck().catch(() => {});
     // Avviso il giorno prima della fine della prova (una volta al giorno).

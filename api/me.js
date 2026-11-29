@@ -1,4 +1,4 @@
-import { json, fail, getUser, getPlan, remainingCredit } from './_lib.js';
+import { json, fail, getUser, getPlan, remainingCredit, rpc } from './_lib.js';
 import { remainingVideo, videoEnabled } from './_video.js';
 import { getMemory, setMemory } from './_memory.js';
 import { isAdmin } from './_alert.js';
@@ -8,7 +8,13 @@ import { userSupport } from './_support.js';
 export async function GET(request) {
   const user = await getUser(request);
   if (!user) return fail('auth', 401, 'Session expirée. Recharge la page.');
-  const { profile, pro, trial, limits } = await getPlan(user.id);
+  let plan = await getPlan(user.id);
+  // 👑 Il proprietario di Sahbi è sempre Pro: la scadenza si allunga da sola (nessun pagamento).
+  const admin = isAdmin(user.email);
+  if (admin && (!plan.profile.pro_until || new Date(plan.profile.pro_until) < new Date(Date.now() + 365 * 864e5))) {
+    try { await rpc('extend_pro_until', { p_user: user.id, p_until: new Date(Date.now() + 10 * 365 * 864e5).toISOString() }); plan = await getPlan(user.id); } catch (e) { console.error('owner pro', e.message); }
+  }
+  const { profile, pro, trial, limits } = plan;
   if (new URL(request.url).searchParams.has('support')) return userSupport(request, user, pro);
   const kinds = ['chat', 'image', 'tts'];
   const [left, videoLeft, memory] = await Promise.all([
@@ -30,7 +36,7 @@ export async function GET(request) {
     remaining: { ...Object.fromEntries(kinds.map((k, i) => [k, left[i]])), video: videoLeft },
     videoEnabled: videoEnabled(),
     memory,
-    admin: isAdmin(user.email),
+    admin,
   });
 }
 
