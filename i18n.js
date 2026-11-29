@@ -52,6 +52,7 @@ const D = [
 ['🔎 Sahbi cherche sur internet…', '🔎 صاحبي كيقلب فالأنترنت…', '🔎 Sahbi is searching the web…'],
 ['🌤️ Sahbi regarde la météo…', '🌤️ صاحبي كيشوف الطقس…', '🌤️ Sahbi is checking the weather…'],
 ['↻ Réessayer', '↻ أعد المحاولة', '↻ Try again'],
+["🛠️ Sahbi perfectionne ton site…", "🛠️ صاحبي كيحسّن موقعك…", "🛠️ Sahbi is polishing your site…"],
 ["🕌 Ramadan & prière", "🕌 رمضان والصلاة", "🕌 Ramadan & prayer"],
 ["Ramadan & prière", "رمضان والصلاة", "Ramadan & prayer"],
 ["Horaires, Qibla, Coran expliqué, duʿā", "أوقات الصلاة، القبلة، شرح القرآن، أدعية", "Prayer times, Qibla, Quran explained, duʿā"],

@@ -813,7 +813,9 @@ export async function POST(request) {
       }
       if (siteMode && pro) {
         // Il gioco pronto non costa OpenAI: conta solo come un piccolo messaggio.
-        const used = await addEnergy(userId, (tool.name === 'create_game' ? 2000 : reply.length) / 1000);
+        // 🛠️ Correzione del controllo qualità: è un errore di Sahbi, costa poco all'utente (solo come un piccolo messaggio).
+        const qa = body?.qaFix && /controle qualite|contrôle qualité|مراقبة الجودة|quality check/i.test(userText) && messages.some((m) => m.role === 'assistant' && /<!doctype html|<html[\s>]/i.test(String(m.content || '')));
+        const used = await addEnergy(userId, (tool.name === 'create_game' || qa ? 2000 : reply.length) / 1000);
         if (used !== null) controller.enqueue(encoder.encode(frame({ type: 'energy', pct: Math.min(100, Math.round(used / energyMax * 100)) })));
       }
       controller.enqueue(encoder.encode(await memoryFrame()));

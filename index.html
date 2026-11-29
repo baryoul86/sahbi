@@ -1663,28 +1663,24 @@ const AUDIT_TXT = {
   empty: () => tr('La page est presque vide'),
   viewport: () => tr('Il manque l’adaptation au téléphone (meta viewport)'),
 };
-async function qualityCheck(html, after, auto) {
+async function qualityCheck(html, after, round = 0) {
   const line = el('div', 'work-card qa'); line.append(el('span', 'wk-spin'), el('span', 'wk-txt', tr('🛠️ Contrôle qualité sur un téléphone…')));
   after.after(line); scroll();
   const issues = await auditSite(html);
   if (issues === null) { line.remove(); return; }
   if (!issues.length) { line.replaceChildren(el('span', 'wk-txt', tr('✅ Contrôle qualité : tout fonctionne sur téléphone.'))); return; }
   const list = issues.map((i) => '• ' + (AUDIT_TXT[i.k] || (() => i.k))(i));
-  line.replaceChildren(el('span', 'wk-txt', `${tr('🛠️ Contrôle qualité : {n} problème(s) trouvé(s)', { n: issues.length })}\n${list.join('\n')}`));
-  line.querySelector('.wk-txt').style.whiteSpace = 'pre-line';
-  const ask = `${tr('🛠️ Contrôle qualité automatique : corrige ces problèmes et renvoie le fichier complet.')}\n${list.join('\n')}`;
-  const fix = async () => {
-    for (let k = 0; busy && k < 300; k++) await new Promise((r) => setTimeout(r, 200));
-    if (busy) return;
-    busy = true; grow();
-    try { await sendChat(ask, null, null, { qaFix: true }); } catch { /* errore già mostrato */ }
-    busy = false; grow();
-  };
-  // Pro (e prova): l'agente corregge da solo, una volta. Gratis o dopo una correzione: pulsante.
-  if ((me?.pro || me?.trial) && !auto) { line.append(el('small', '', tr('Sahbi corrige tout seul…'))); setTimeout(fix, 1200); return; }
-  const b = el('button', 'retry', tr('🛠️ Corriger')); b.type = 'button';
-  b.addEventListener('click', () => { b.disabled = true; fix(); });
-  line.after(b); scroll();
+  // Dopo 2 correzioni: niente messaggi d'errore all'utente, solo una segnalazione per l'agente del mattino.
+  if (round >= 2) { line.remove(); reportErr('site', `QA dopo 2 correzioni: ${issues.map((i) => i.k + (i.m ? ':' + i.m : '')).join(' | ')}`.slice(0, 480)); return; }
+  // 🛠️ L'agente corregge da solo (per tutti), senza mostrare la lista dei problemi.
+  line.replaceChildren(el('span', 'wk-spin'), el('span', 'wk-txt', tr('🛠️ Sahbi perfectionne ton site…')));
+  const ask = `${tr('🛠️ Contrôle qualité automatique : corrige ces problèmes et renvoie le fichier complet.')}\n${list.join('\n')}\n(Garde exactement le même contenu, le même design et les mêmes textes : corrige seulement ces problèmes.)`;
+  for (let k = 0; busy && k < 300; k++) await new Promise((r) => setTimeout(r, 200));
+  if (busy) { line.remove(); return; }
+  busy = true; grow();
+  try { await sendChat(ask, null, null, { qaFix: true, hidden: true, qaRound: round + 1 }); } catch { /* errore già mostrato */ }
+  busy = false; grow();
+  line.remove();
 }
 // Anteprima in un riquadro isolato (sandbox): il codice del sito non può toccare Sahbi.
 // Anteprima del sito direttamente nella chat (come una scheda): il codice lungo resta nascosto dietro "</> Code".
@@ -1868,7 +1864,8 @@ function previewSite(html) {
   wrap.append(bar, f); document.body.appendChild(wrap);
 }
 // 🔄 Rifare l'ultima risposta.
-async function redoLast() {
+async function redoLast(ro = {}) {
+  for (let k = 0; busy && ro.autoRetry && k < 50; k++) await new Promise((r) => setTimeout(r, 100));
   if (busy) return;
   const msgs = current.messages; let i = msgs.length - 1;
   while (i >= 0 && msgs[i].role !== 'user') i--;
@@ -1877,7 +1874,7 @@ async function redoLast() {
   if (u.doc) { toast(tr('Renvoie le document pour refaire la réponse.')); return; }
   msgs.length = i; render();
   busy = true; grow();
-  try { await sendChat(u.content, u.photo ? (u.thumb || null) : null); }
+  try { await sendChat(u.content, u.photo ? (u.thumb || null) : null, null, ro.autoRetry ? { autoRetry: true } : {}); }
   catch { bubble('bot', 'Une erreur est survenue. Recharge la page et réessaie.', 'err'); }
   busy = false; grow();
 }
@@ -2178,6 +2175,7 @@ function render() {
   }
   if (current.temp) msgsEl.prepend(el('div', 'temp-note', tr('🕶️ Discussion temporaire : elle ne sera pas enregistrée et Sahbi ne retiendra rien.')));
   current.messages.forEach((m, i, all) => {
+    if (m.hidden) return;
     if (m.kind === 'reminder') reminderCard(m);
     else if (m.kind === 'book') bookCard(m);
     else if (m.kind === 'image') storedImageBubble(m);
@@ -2374,8 +2372,10 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     if (big) { current.sitePhotos = [...(current.sitePhotos || []), big].slice(0, 12); msg.content = `${text}\n\n[${tr('Photo pour le site')} : foto${current.sitePhotos.length}.jpg]`.trim(); }
   }
   if (docAtt) msg.doc = docAtt.name;
+  if (opts.hidden) msg.hidden = true; // richiesta interna dell'agente qualità: non si mostra
   current.messages.push(msg);
-  if (current.messages.length === 1) { render(); if (pic) msgsEl.lastElementChild?.remove(); }
+  if (opts.hidden) { /* niente bolla */ }
+  else if (current.messages.length === 1) { render(); if (pic) msgsEl.lastElementChild?.remove(); }
   else if (!pic) { const ut = bubble('user', docAtt ? `📄 ${docAtt.name}\n${text}` : text); if (!docAtt) addEditBtn(ut, current.messages.length - 1); }
   if (pic) userPhotoBubble(pic, text);
   saveCurrent();
@@ -2404,7 +2404,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   let res;
   try {
     sentAt = Date.now();
-    res = await api('/api/chat', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, lang: LANG, ...(pic ? { photo: pic } : (recentPhoto && recentTurns > 0 && !opts.voice ? { photo: recentPhoto, photoEarlier: true } : {})), ...(docAtt ? { doc: { name: docAtt.name, text: docAtt.text } } : {}), ...(opts.voice ? { voice: true } : {}), now: localNow(), ...(current.temp ? { temp: true } : {}), ...(current.mode ? { mode: current.mode } : {}), ...(current.mode !== 'website' && current.messages?.some((m) => m.role === 'assistant' && typeof m.content === 'string' && findHtml(m.content)) ? { hasSite: true } : {}), ...(current.sitePhotos?.length ? { sitePhotos: current.sitePhotos.length } : {}), ...(current.mode === 'website' && current.siteVideos?.length ? { siteVideos: current.siteVideos.length } : {}) }) });
+    res = await api('/api/chat', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, lang: LANG, ...(pic ? { photo: pic } : (recentPhoto && recentTurns > 0 && !opts.voice ? { photo: recentPhoto, photoEarlier: true } : {})), ...(docAtt ? { doc: { name: docAtt.name, text: docAtt.text } } : {}), ...(opts.voice ? { voice: true } : {}), ...(opts.qaFix ? { qaFix: true } : {}), now: localNow(), ...(current.temp ? { temp: true } : {}), ...(current.mode ? { mode: current.mode } : {}), ...(current.mode !== 'website' && current.messages?.some((m) => m.role === 'assistant' && typeof m.content === 'string' && findHtml(m.content)) ? { hasSite: true } : {}), ...(current.sitePhotos?.length ? { sitePhotos: current.sitePhotos.length } : {}), ...(current.mode === 'website' && current.siteVideos?.length ? { siteVideos: current.siteVideos.length } : {}) }) });
   } catch { wait.remove(); if (ctrl.stopped) return ''; errB('Pas de connexion. Vérifie internet et réessaie.'); return ''; }
   if (!res.ok) {
     wait.remove();
@@ -2542,7 +2542,16 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     linkify(out);
     addTextActions(out, reply);
     const built = !ctrl.stopped && findHtml(reply);
-    if (built && !built.partial) { const card = out.parentElement?.querySelector('.site-card'); if (card) qualityCheck(built.html, card, !!opts.qaFix); }
+    if (built && !built.partial) {
+      // La versione corretta sostituisce quella con errori: l'utente vede un solo sito, pulito.
+      const M = current.messages, n = M.length;
+      if (opts.qaFix && M[n - 2]?.hidden && M[n - 3]?.role === 'assistant') { M.splice(n - 3, 2); saveCurrent(); render(); }
+      const card = [...msgsEl.querySelectorAll('.site-card')].pop();
+      if (card) qualityCheck(built.html, card, opts.qaRound || 0);
+    } else if (built?.partial && !opts.autoRetry && !opts.qaFix) {
+      // ✂️ Creazione tagliata: Sahbi riprova da solo una volta, senza che l'utente debba premere.
+      setTimeout(() => redoLast({ autoRetry: true }), 800);
+    }
   }
   delete msg.waiting;
   current.messages.push(...extra);
