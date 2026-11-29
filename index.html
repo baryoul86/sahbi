@@ -389,8 +389,8 @@ a.s-row[hidden]{display:none}
 .drawer .plus-card b{font-size:16px;white-space:nowrap}.drawer .plus-card span{font-size:12px;text-align:end}
 .dfoot{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:6px}
 .dfoot .settings-btn{flex:1;border-top:0;min-height:48px;padding:6px 8px}
-.sup-ic{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--fg)}
-.sup-ic .sup-dot{position:absolute;top:6px;right:6px;margin:0}
+.sup-ic{position:relative;height:44px;flex:0 0 auto;border-radius:22px;border:0;background:var(--mint);color:var(--mint-ink);display:flex;align-items:center;gap:6px;padding:0 14px 0 10px;font:inherit;font-size:14px;font-weight:700}.sup-ic svg{width:20px;height:20px}
+.sup-ic .sup-dot{position:absolute;top:-2px;right:-2px;margin:0;border:2px solid var(--panel)}
 .hist .new-site{color:var(--mint-ink);background:var(--mint);font-weight:700;justify-content:center;margin-bottom:6px}
 .hist .sub{display:block;font-size:12px;color:var(--muted)}
 .sites-home{max-width:620px;margin:8px auto;padding:8px 4px;display:flex;flex-direction:column;gap:10px}
@@ -647,7 +647,7 @@ html[lang=ar] body{line-height:1.7}
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span class="who"><b>Paramètres</b><span id="who" dir="auto"></span></span>
   </button>
-  <button class="sup-ic" id="openSupport" type="button" aria-label="Assistance" title="Assistance"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg><span class="sup-dot" id="supDot" hidden aria-label="Nouvelle réponse"></span></button>
+  <button class="sup-ic" id="openSupport" type="button" aria-label="Assistance" title="Assistance"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg><span class="sup-l">Assistance</span><span class="sup-dot" id="supDot" hidden aria-label="Nouvelle réponse"></span></button>
   </div>
 </nav>
 
