@@ -52,6 +52,8 @@ const D = [
 ['🔎 Sahbi cherche sur internet…', '🔎 صاحبي كيقلب فالأنترنت…', '🔎 Sahbi is searching the web…'],
 ['🌤️ Sahbi regarde la météo…', '🌤️ صاحبي كيشوف الطقس…', '🌤️ Sahbi is checking the weather…'],
 ['↻ Réessayer', '↻ أعد المحاولة', '↻ Try again'],
+["Crée ta BD", "اصنع قصتك المصورة", "Make your comic"],
+["Ton histoire en bande dessinée, prête à publier · Pro", "قصتك في قصة مصورة، جاهزة للنشر · برو", "Your story as a comic, ready to publish · Pro"],
 ["Bande dessinée", "قصة مصورة", "Comic"],
 ["Ton histoire en BD, prête à publier · Pro", "قصتك مصورة، جاهزة للنشر · برو", "Your story as a comic, ready to publish · Pro"],
 ["💬 Les BD sont réservées à Sahbi Pro.", "💬 القصص المصورة خاصة بصاحبي برو.", "💬 Comics are for Sahbi Pro."],
