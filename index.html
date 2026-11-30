@@ -2131,7 +2131,8 @@ const nativeAds = () => (window.SahbiAds && typeof window.SahbiAds === 'object' 
 const canReward = (kind) => !!(nativeAds()?.rewarded && me && !me.pro && me.rewards && me.rewards[kind] > 0);
 function rewardBtn(kind) {
   const n = me?.rewardAmount?.[kind] || (kind === 'chat' ? 5 : 1);
-  const b = el('button', 'inline-cta reward-cta', kind === 'chat' ? tr('🎬 Regarde une vidéo : +{n} questions', { n }) : tr('🎬 Regarde une vidéo : +{n} image', { n }));
+  const step = kind === 'image' ? (me?.rewards?.imageStep || 0) : 0; // immagini: 2 video
+  const b = el('button', 'inline-cta reward-cta', kind === 'chat' ? tr('🎬 Regarde une vidéo : +{n} questions', { n }) : tr('🎬 Regarde 2 vidéos : +1 image ({k}/2)', { k: step }));
   b.type = 'button';
   b.addEventListener('click', async () => {
     b.disabled = true; b.textContent = tr('⏳ Chargement de la vidéo…');
@@ -2140,8 +2141,12 @@ function rewardBtn(kind) {
       if (!r?.earned) { b.disabled = false; b.textContent = tr('🎬 Vidéo pas terminée. Réessayer'); return; }
       b.textContent = tr('✅ Merci ! On vérifie ta récompense…');
       // Il premio lo dà il server (conferma firmata di Google): si aspetta che arrivi.
-      const before = me.remaining?.[kind] ?? 0;
-      for (let k = 0; k < 8; k++) { await new Promise((ok) => setTimeout(ok, 1500)); await refreshMe(); if ((me.remaining?.[kind] ?? 0) > before) break; }
+      const before = me.remaining?.[kind] ?? 0, stepBefore = me.rewards?.imageStep || 0;
+      for (let k = 0; k < 8; k++) { await new Promise((ok) => setTimeout(ok, 1500)); await refreshMe(); if ((me.remaining?.[kind] ?? 0) > before || (me.rewards?.imageStep || 0) !== stepBefore) break; }
+      if (kind === 'image' && (me.rewards?.imageStep || 0) === 1) {
+        // Primo dei 2 video: si propone subito il secondo.
+        b.disabled = false; b.textContent = tr('🎬 Encore 1 vidéo pour ton image (1/2)'); return;
+      }
       b.textContent = kind === 'chat' ? tr('✅ +{n} questions ajoutées !', { n }) : tr('✅ +{n} image ajoutée !', { n });
       if (kind === 'chat') redoLast();
     } catch { b.disabled = false; b.textContent = tr('Vidéo indisponible pour le moment.'); }

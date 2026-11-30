@@ -52,6 +52,8 @@ const D = [
 ['🔎 Sahbi cherche sur internet…', '🔎 صاحبي كيقلب فالأنترنت…', '🔎 Sahbi is searching the web…'],
 ['🌤️ Sahbi regarde la météo…', '🌤️ صاحبي كيشوف الطقس…', '🌤️ Sahbi is checking the weather…'],
 ['↻ Réessayer', '↻ أعد المحاولة', '↻ Try again'],
+["🎬 Regarde 2 vidéos : +1 image ({k}/2)", "🎬 شاهد فيديوهين: +1 صورة ({k}/2)", "🎬 Watch 2 videos: +1 image ({k}/2)"],
+["🎬 Encore 1 vidéo pour ton image (1/2)", "🎬 فيديو واحد آخر لصورتك (1/2)", "🎬 1 more video for your image (1/2)"],
 ["🎬 Regarde une vidéo : +{n} questions", "🎬 شاهد فيديو: +{n} أسئلة", "🎬 Watch a video: +{n} questions"],
 ["🎬 Regarde une vidéo : +{n} image", "🎬 شاهد فيديو: +{n} صورة", "🎬 Watch a video: +{n} image"],
 ["⏳ Chargement de la vidéo…", "⏳ جاري تحميل الفيديو…", "⏳ Loading the video…"],

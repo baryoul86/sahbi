@@ -5,10 +5,10 @@ import crypto from 'node:crypto';
 import { env, rpc } from './_lib.js';
 
 export const REWARD = {
-  chat: { amount: 5, max: 3 },   // +5 domande, massimo 3 video al giorno
-  image: { amount: 1, max: 2 },  // +1 immagine, massimo 2 video al giorno
+  chat: { amount: 5, per: 1, max: 3 },  // 1 video = +5 domande, massimo 3 video al giorno
+  image: { amount: 1, per: 2, max: 4 }, // 2 video = +1 immagine, massimo 4 video (2 immagini) al giorno
 };
-export const REWARD_MAX_TOTAL = 5; // massimo 5 video premiati al giorno per persona
+export const REWARD_MAX_TOTAL = 7; // massimo 7 video al giorno per persona
 
 const KEYS_URL = 'https://www.gstatic.com/admob/reward/verifier-keys.json';
 let keyCache = { at: 0, keys: new Map() };
@@ -54,7 +54,14 @@ export async function admobSsv(url) {
   const user = p.get('user_id') || '', kind = p.get('custom_data') || '', tx = p.get('transaction_id') || '';
   if (!UUID.test(user) || !REWARD[kind] || !tx) return new Response('ignored', { status: 200 });
   const r = REWARD[kind];
-  const left = await rpc('grant_ad_reward', { p_user: user, p_kind: kind, p_amount: r.amount, p_max_kind: r.max, p_max_total: REWARD_MAX_TOTAL, p_tx: tx.slice(0, 200) }).catch((e) => { console.error('ssv', e.message); return null; });
+  // 2 video per un'immagine: il premio arriva al 2°, 4°… video del giorno.
+  let amount = r.amount;
+  if (r.per > 1) {
+    const rows = await rpc('ad_rewards_today', { p_user: user }).catch(() => []);
+    const done = (Array.isArray(rows) ? rows.find((x) => x.kind === kind)?.n : 0) || 0;
+    amount = (done + 1) % r.per === 0 ? r.amount : 0;
+  }
+  const left = await rpc('grant_ad_reward', { p_user: user, p_kind: kind, p_amount: amount, p_max_kind: r.max, p_max_total: REWARD_MAX_TOTAL, p_tx: tx.slice(0, 200) }).catch((e) => { console.error('ssv', e.message); return null; });
   return new Response(JSON.stringify({ ok: left !== null && left >= 0, left }), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
@@ -66,5 +73,6 @@ export async function rewardsLeft(userId) {
   const total = rows.reduce((a, x) => a + x.n, 0);
   const out = {};
   for (const [k, v] of Object.entries(REWARD)) out[k] = Math.max(0, Math.min(v.max - (used[k] || 0), REWARD_MAX_TOTAL - total));
+  out.imageStep = (used.image || 0) % REWARD.image.per; // 1 = un video già visto, ne manca uno per l'immagine
   return out;
 }
