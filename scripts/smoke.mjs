@@ -79,6 +79,13 @@ if (logged) {
     must(!/tik ?tok/i.test(title), `titolo copiato dal marchio: ${title}`);
     return title || 'ok';
   });
+  for (const [mode, q] of [['love', 'Quindi perché sono single? Come devo interagire con una ragazza?'], ['deen', 'Explique-moi Al-Baqara 2:183'], ['coach', 'Je veux perdre 5 kilos']]) {
+    await step(`Chat speciale "${mode}" risponde`, async () => {
+      const t0 = Date.now(); const t = await chat(q, { mode });
+      must(t.replace(/\u001e[^\u001e]*\u001e/g, '').trim().length > 40, `risposta vuota o troppo corta: «${t.slice(0, 120)}»`);
+      return `${Math.round((Date.now() - t0) / 1000)} s`;
+    });
+  }
   await step('Libreria 3D per i giochi (Three.js)', async () => {
     const r = await fetch(`${BASE}/lib/three-0.160.min.js`); const t = await r.text();
     must(r.ok && /REVISION="160"|REVISION = "160"|"160"/.test(t.slice(0, 5000)) || (r.ok && t.length > 500000), `HTTP ${r.status}`); return `${Math.round(t.length / 1024)} KB`;
