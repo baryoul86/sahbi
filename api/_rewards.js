@@ -48,7 +48,7 @@ export async function admobSsv(url) {
   if (!ok) return new Response('bad signature', { status: 403 });
   const p = url.searchParams;
   // Solo i nostri blocchi "con ricompensa" (se configurati su Vercel: ADMOB_REWARDED_UNITS=id1,id2).
-  const units = env('ADMOB_REWARDED_UNITS', '').split(',').map((s) => s.trim()).filter(Boolean);
+  const units = env('ADMOB_REWARDED_UNITS', '9652567570').split(',').map((s) => s.trim()).filter(Boolean);
   const unit = p.get('ad_unit') || '';
   if (units.length && !units.some((u) => u === unit || u.endsWith('/' + unit))) return new Response('unit', { status: 200 });
   const user = p.get('user_id') || '', kind = p.get('custom_data') || '', tx = p.get('transaction_id') || '';

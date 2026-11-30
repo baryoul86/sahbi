@@ -2,7 +2,7 @@
   "_nota": "Codici PUBBLICI di AdMob per l'app iPhone (non sono segreti). Servono a GADApplicationIdentifier in Info.plist e ai blocchi di annunci.",
   "appId": "ca-app-pub-4750815574904840~9494327467",
   "units": {
-    "rewarded": "",
+    "rewarded": "ca-app-pub-4750815574904840/9652567570",
     "interstitial": "",
     "banner": ""
   }

@@ -14,7 +14,7 @@ globalThis.fetch = async (url, opt = {}) => {
 const { admobSsv } = await import('../api/_rewards.js');
 const user = '11111111-1111-4111-8111-111111111111';
 const sign = (q) => { const sig = crypto.sign('sha256', Buffer.from(q), privateKey).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); return `${q}&signature=${sig}&key_id=42`; };
-const q = `ad_network=5450213213286189855&ad_unit=1234567890&custom_data=chat&reward_amount=1&reward_item=bonus&timestamp=1700000000000&transaction_id=abc123&user_id=${user}`;
+const q = `ad_network=5450213213286189855&ad_unit=9652567570&custom_data=chat&reward_amount=1&reward_item=bonus&timestamp=1700000000000&transaction_id=abc123&user_id=${user}`;
 // Firma valida (con il nostro ?ssv=1 davanti): premio dato.
 let r = await admobSsv(new URL(`https://www.sahbi.bond/api/config?ssv=1&${sign(q)}`));
 assert.equal(r.status, 200);
@@ -22,6 +22,9 @@ assert.equal(granted.length, 1); assert.equal(granted[0].p_kind, 'chat'); assert
 // Firma falsa / parametri cambiati: niente premio.
 r = await admobSsv(new URL(`https://www.sahbi.bond/api/config?ssv=1&${sign(q).replace('custom_data=chat', 'custom_data=image')}`));
 assert.equal(r.status, 403); assert.equal(granted.length, 1);
+// Blocco di un'altra app: ignorato.
+r = await admobSsv(new URL(`https://www.sahbi.bond/api/config?ssv=1&${sign(q.replace('ad_unit=9652567570', 'ad_unit=111').replace('abc123', 'zz'))}`));
+assert.equal(r.status, 200); assert.equal(granted.length, 1);
 // Tipo sconosciuto: ignorato.
 r = await admobSsv(new URL(`https://www.sahbi.bond/api/config?ssv=1&${sign(q.replace('custom_data=chat', 'custom_data=site'))}`));
 assert.equal(r.status, 200); assert.equal(granted.length, 1);
