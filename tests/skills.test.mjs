@@ -33,4 +33,8 @@ assert.doesNotMatch(sys, /COMPETENZA ATTIVA/);
 await (await POST(new Request('https://w/api/chat', { method: 'POST', headers: { authorization: 'Bearer t' }, body: JSON.stringify({ messages: u('Explique-moi Al-Baqara 2:183'), mode: 'deen' }) }))).text();
 assert.match(sys, /MODALITÀ RAMADAN E PREGHIERA/); assert.match(sys, /NON dai fatwa/);
 assert.ok(!tools.includes('create_image') && !tools.includes('create_video'), tools.join());
+// 💘 Cupidon: conoscenze di Manuel + regole (niente manipolazione), niente immagini.
+await (await POST(new Request('https://w/api/chat', { method: 'POST', headers: { authorization: 'Bearer t' }, body: JSON.stringify({ messages: u('Comment aborder une fille ?'), mode: 'love' }) }))).text();
+assert.match(sys, /MODALITÀ CUPIDON/); assert.match(sys, /nessuna manipolazione/); assert.match(sys, /PRIMO APPUNTAMENTO/);
+assert.ok(!tools.includes('create_image'), tools.join());
 console.log('skills OK');
