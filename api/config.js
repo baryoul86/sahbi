@@ -2,6 +2,7 @@ import { json, env, limits } from './_lib.js';
 import { playReady, playSku, playSigningPrints } from './_play.js';
 import { appleSku } from './_apple.js';
 import { lemonPriceLabel } from './_pay.js';
+import { admobSsv } from './_rewards.js';
 
 const adsenseClient = () => env('ADSENSE_CLIENT', 'ca-pub-4750815574904840');
 
@@ -9,7 +10,7 @@ const adsenseClient = () => env('ADSENSE_CLIENT', 'ca-pub-4750815574904840');
 // limiti dei piani, pubblicità e quali pagamenti sono attivi.
 // Con ?file=ads.txt restituisce il file ads.txt di Google AdSense (servito su /ads.txt).
 export async function GET(request) {
-  { const u = new URL(request.url); if (u.searchParams.has('img')) return siteImage(u); }
+  { const u = new URL(request.url); if (u.searchParams.has('img')) return siteImage(u); if (u.searchParams.has('ssv')) return admobSsv(u); }
   // /.well-known/assetlinks.json: collega l'app Android (Google Play) al sito, così si apre a schermo intero.
   // Su Vercel: ANDROID_PACKAGE (es. bond.sahbi.app) e ANDROID_SHA256 (impronte separate da virgola).
   if (new URL(request.url).searchParams.get('file') === 'assetlinks') {
@@ -23,7 +24,7 @@ export async function GET(request) {
       : [];
     return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' } });
   }
-  if (new URL(request.url).searchParams.get('file') === 'ads.txt') {
+  if (['ads.txt', 'app-ads.txt'].includes(new URL(request.url).searchParams.get('file'))) {
     const pub = adsenseClient().replace(/^ca-/, '');
     const body = /^pub-\d+$/.test(pub) ? `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n` : '# AdSense non ancora configurato\n';
     return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });

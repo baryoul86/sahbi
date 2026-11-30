@@ -2116,11 +2116,51 @@ function imageBubble(src, caption, note) {
   }
   m.appendChild(box); msgsEl.appendChild(m); scroll();
 }
-function limitBubble(message) {
+function limitBubble(message, kind) {
   const m = el('div', 'msg bot'); m.appendChild(avatar());
   const d = el('div'); d.appendChild(el('div', 'text', message));
+  // 🎬 Gratuiti nell'app: "guarda un video e ricevi +5 domande / +1 immagine" (al massimo qualche video al giorno).
+  if (kind && canReward(kind)) d.appendChild(rewardBtn(kind));
   const b = el('button', 'inline-cta', 'Voir Sahbi Pro'); b.type = 'button'; b.addEventListener('click', openSheet);
   d.appendChild(b); m.appendChild(d); msgsEl.appendChild(m); scroll();
+}
+
+// ---------- Pubblicità nelle app (AdMob) ----------
+// Le app iPhone e Android forniscono window.SahbiAds (banner, interstitial, rewarded). Sul sito non c'è: resta AdSense.
+const nativeAds = () => (window.SahbiAds && typeof window.SahbiAds === 'object' ? window.SahbiAds : null);
+const canReward = (kind) => !!(nativeAds()?.rewarded && me && !me.pro && me.rewards && me.rewards[kind] > 0);
+function rewardBtn(kind) {
+  const n = me?.rewardAmount?.[kind] || (kind === 'chat' ? 5 : 1);
+  const b = el('button', 'inline-cta reward-cta', kind === 'chat' ? tr('🎬 Regarde une vidéo : +{n} questions', { n }) : tr('🎬 Regarde une vidéo : +{n} image', { n }));
+  b.type = 'button';
+  b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = tr('⏳ Chargement de la vidéo…');
+    try {
+      const r = await nativeAds().rewarded({ userId: me.id, kind });
+      if (!r?.earned) { b.disabled = false; b.textContent = tr('🎬 Vidéo pas terminée. Réessayer'); return; }
+      b.textContent = tr('✅ Merci ! On vérifie ta récompense…');
+      // Il premio lo dà il server (conferma firmata di Google): si aspetta che arrivi.
+      const before = me.remaining?.[kind] ?? 0;
+      for (let k = 0; k < 8; k++) { await new Promise((ok) => setTimeout(ok, 1500)); await refreshMe(); if ((me.remaining?.[kind] ?? 0) > before) break; }
+      b.textContent = kind === 'chat' ? tr('✅ +{n} questions ajoutées !', { n }) : tr('✅ +{n} image ajoutée !', { n });
+      if (kind === 'chat') redoLast();
+    } catch { b.disabled = false; b.textContent = tr('Vidéo indisponible pour le moment.'); }
+  });
+  return b;
+}
+// Interstitial: solo gratuiti, solo nelle pause naturali, mai più di 1 ogni 5 minuti e 6 al giorno.
+let msgsSinceAd = 0;
+const built0 = (t) => /<!doctype html|<html[\s>]/i.test(t || '');
+function maybeInterstitial(reason) {
+  const ads = nativeAds(); if (!ads?.interstitial || !me || me.pro) return;
+  if (reason === 'msg' && ++msgsSinceAd < 8) return;
+  let st; try { st = JSON.parse(localStorage.getItem('sahbi_ia') || '{}'); } catch { st = {}; }
+  const day = new Date().toDateString();
+  if (st.day !== day) st = { day, n: 0, at: 0 };
+  if (st.n >= 6 || Date.now() - st.at < 5 * 60e3) return;
+  st.n++; st.at = Date.now(); msgsSinceAd = 0;
+  try { localStorage.setItem('sahbi_ia', JSON.stringify(st)); } catch { /* privato */ }
+  setTimeout(() => { try { ads.interstitial(); } catch { /* niente pubblicità */ } }, 1200);
 }
 
 const OCCASIONS = [
@@ -2485,7 +2525,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     if (err.error === 'pro') limitBubble(err.message || 'Cette fonction est incluse dans Sahbi Pro.');
     else if (err.error === 'energy') { limitBubble(err.message); energyBar(null, 100); }
     else if (err.error === 'site_limit') limitBubble(`${err.message || ''} ${tr('💾 Ton site est enregistré : reviens demain, on reprend là où on s’est arrêtés.')}${me?.pro ? '' : ' ' + tr('Avec Sahbi Pro tu continues tout de suite et tu as le site complet.')}`.trim());
-    else if (err.error === 'limit') limitBubble(me?.pro ? 'Tu as atteint la limite de messages pour aujourd’hui. Ça se recharge à minuit.' : 'Tu as utilisé tes messages gratuits d’aujourd’hui. Passe à Sahbi Pro pour continuer, ou reviens demain.');
+    else if (err.error === 'limit') limitBubble(me?.pro ? 'Tu as atteint la limite de messages pour aujourd’hui. Ça se recharge à minuit.' : 'Tu as utilisé tes messages gratuits d’aujourd’hui. Passe à Sahbi Pro pour continuer, ou reviens demain.', 'chat');
     else errB(err.message || 'Sahbi ne peut pas répondre maintenant. Réessaie.');
     return '';
   }
@@ -2572,11 +2612,12 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     }
     if (f.type === 'image') {
       imgLeft = f.remaining; imgLimit = f.limit; if (me?.remaining) me.remaining.image = f.remaining;
+      maybeInterstitial('image');
       imageBubble(f.image, f.prompt || tr('Image créée par Sahbi'), f.remaining === 1 ? tr('Il te reste 1 image aujourd’hui') : tr('Il te reste {n} images aujourd’hui', { n: f.remaining }));
       extra.push({ role: 'assistant', kind: 'image', content: f.prompt || 'image', id: f.id || null });
       library = null;
     } else if (f.type === 'image_error') {
-      if (f.error === 'limit') limitBubble(me?.pro ? 'Tu as utilisé tes images d’aujourd’hui. Elles reviennent à minuit.' : 'Tu as utilisé tes images gratuites d’aujourd’hui. Avec Sahbi Pro tu en as beaucoup plus.');
+      if (f.error === 'limit') limitBubble(me?.pro ? 'Tu as utilisé tes images d’aujourd’hui. Elles reviennent à minuit.' : 'Tu as utilisé tes images gratuites d’aujourd’hui. Avec Sahbi Pro tu en as beaucoup plus.', 'image');
       else errB(f.message || 'Impossible de créer l’image maintenant.');
     }
   };
@@ -2619,6 +2660,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     if (!extra.length && !handled && !ctrl.stopped) errB('Je n’ai pas pu répondre. Réessaie.');
   } else {
     current.messages.push({ role: 'assistant', content: reply });
+    if (!built0(reply)) maybeInterstitial('msg');
     linkify(out);
     addTextActions(out, reply);
     const built = !ctrl.stopped && findHtml(reply);
@@ -2628,6 +2670,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
       if (opts.qaFix && M[n - 2]?.hidden && M[n - 3]?.role === 'assistant') { M.splice(n - 3, 2); saveCurrent(); render(); }
       const card = [...msgsEl.querySelectorAll('.site-card')].pop();
       if (card) qualityCheck(built.html, card, opts.qaRound || 0);
+      if (!opts.qaFix) maybeInterstitial('site');
     } else if (built?.partial && !opts.autoRetry && !opts.qaFix) {
       // ✂️ Creazione tagliata: Sahbi riprova da solo una volta, senza che l'utente debba premere.
       setTimeout(() => redoLast({ autoRetry: true }), 800);
@@ -2862,9 +2905,11 @@ function loadAdsense() {
 function updateAds() {
   const show = !!me && !me.pro;
   $('adbar').hidden = !show;
-  if (!show) { clearInterval(houseTimer); return; }
+  if (!show) { clearInterval(houseTimer); try { nativeAds()?.banner?.(false); } catch { /* niente */ } return; }
+  // App con AdMob (window.SahbiAds): banner nativo in basso al posto di AdSense.
+  if (nativeAds()?.banner) { $('adbar').hidden = true; try { nativeAds().banner(true); } catch { /* niente */ } return; }
   // Anche nell'app Android: AdSense funziona dentro una Trusted Web Activity (su Play Console: "Contiene annunci" = Sì).
-  if (IOS_APP) return; // app iPhone: nessuna pubblicità
+  if (IOS_APP) return; // app iPhone senza AdMob: nessuna pubblicità
   if (!loadAdsense()) startHouse();
 }
 

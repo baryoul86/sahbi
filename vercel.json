@@ -90,6 +90,10 @@
       "destination": "/api/config?file=ads.txt"
     },
     {
+      "source": "/app-ads.txt",
+      "destination": "/api/config?file=app-ads.txt"
+    },
+    {
       "source": "/.well-known/assetlinks.json",
       "destination": "/api/config?file=assetlinks"
     },

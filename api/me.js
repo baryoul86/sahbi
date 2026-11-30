@@ -1,4 +1,5 @@
 import { json, fail, getUser, getPlan, remainingCredit, rpc } from './_lib.js';
+import { rewardsLeft, REWARD } from './_rewards.js';
 import { remainingVideo, videoEnabled } from './_video.js';
 import { getMemory, setMemory } from './_memory.js';
 import { isAdmin } from './_alert.js';
@@ -24,10 +25,13 @@ export async function GET(request) {
     getMemory(user.id),
   ]);
   return json({
+    id: user.id,
     email: user.email,
     pro,
     proUntil: profile.pro_until,
     trial, trialUntil: profile.trial_until || null, trialEligible: !!profile.trialEligible,
+    // 🎬 Video bonus ancora disponibili oggi (solo gratuiti): { chat, image } + quanto vale ognuno.
+    rewards: pro ? null : await rewardsLeft(user.id), rewardAmount: { chat: REWARD.chat.amount, image: REWARD.image.amount },
     referralCode: profile.referral_code,
     referrals: profile.referrals,
     referredBy: !!profile.referred_by,
