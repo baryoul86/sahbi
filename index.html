@@ -253,6 +253,30 @@ dialog.report .rbtns button{min-height:44px;padding:0 18px;border-radius:999px;f
 .styles{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .styles button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;white-space:nowrap}
 .styles button:hover{border-color:var(--mint)}
+.site-hero{width:100%;max-width:520px;margin:8px 0 4px;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center;text-align:start;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#34d399 0%,#059669 35%,#064e3b 75%,#022c22 100%);box-shadow:0 18px 40px -18px rgba(5,150,105,.7);position:relative;overflow:hidden}
+.site-hero::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.16) 80%,transparent 90%);animation:shSpin 7s linear infinite;pointer-events:none}
+@keyframes shSpin{to{transform:rotate(360deg)}}
+.sh-mock{flex:0 0 118px;height:150px;border-radius:14px;background:#fff;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);overflow:hidden;position:relative;z-index:1;transform:rotate(-4deg);animation:shFloat 4s ease-in-out infinite}
+@keyframes shFloat{50%{transform:rotate(-2deg) translateY(-4px)}}
+.sh-bar{height:16px;background:#eef2f1;display:flex;align-items:center;gap:3px;padding:0 6px}.sh-bar i{width:5px;height:5px;border-radius:50%;background:#cbd5d1}.sh-bar span{font-size:6px;color:#6b7c76;margin-inline-start:4px;white-space:nowrap;overflow:hidden}
+.sh-body{padding:7px}.sh-hero{height:56px;border-radius:8px;background:linear-gradient(135deg,#f59e0b,#ef4444);padding:7px;display:flex;flex-direction:column;gap:4px}
+.sh-hero b,.sh-hero em,.sh-hero u{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.95);transform-origin:left;animation:shType 3.2s ease-in-out infinite}
+.sh-hero b{width:80%;height:8px}.sh-hero em{width:60%;animation-delay:.25s}.sh-hero u{width:34%;height:10px;border-radius:5px;background:#fff;animation-delay:.5s;margin-top:2px}
+.sh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}.sh-grid s{height:38px;border-radius:6px;background:#e2f3ec;animation:shPop 3.2s ease-in-out infinite}.sh-grid s:nth-child(2){animation-delay:.2s;background:#fde7d3}.sh-grid s:nth-child(3){animation-delay:.4s;background:#e3e8fd}
+@keyframes shType{0%{transform:scaleX(0)}30%,85%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:.4}}
+@keyframes shPop{0%,20%{transform:scale(.6);opacity:0}45%,90%{transform:scale(1);opacity:1}}
+.sh-badge{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:#10b981;display:grid;place-items:center;font-size:13px;animation:shPulse 1.6s ease-in-out infinite}
+@keyframes shPulse{50%{transform:scale(1.15)}}
+.sh-tx{flex:1;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;gap:6px}
+.sh-kicker{font-size:10.5px;font-weight:800;letter-spacing:.08em;opacity:.85}
+.sh-tx h2{margin:0;font-size:21px;line-height:1.15;font-weight:900}
+.sh-tx p{margin:0;font-size:13px;line-height:1.35;opacity:.92}
+.sh-cta{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#065f46;font:inherit;font-weight:900;font-size:15px;box-shadow:0 6px 16px -6px rgba(0,0,0,.4);cursor:pointer}
+.sh-cta:active{transform:scale(.97)}
+.sh-ex{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline-end:-16px;padding-bottom:2px}.sh-ex::-webkit-scrollbar{display:none}
+.sh-ex button{flex:0 0 auto;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+@media (max-width:380px){.sh-mock{flex-basis:92px;height:124px}.sh-tx h2{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.site-hero::after,.sh-mock,.sh-hero *,.sh-grid s,.sh-badge{animation:none}}
 .shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:520px;margin-top:6px}
 .sc{min-height:64px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:start;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .sc:hover{border-color:var(--mint)}
@@ -2198,7 +2222,6 @@ const SHORTCUTS = [
   { ic: 'pray', i: '🕌', t: 'Ramadan & prière', d: 'Horaires, Qibla, Coran expliqué, duʿā', deen: true },
   { ic: 'love', i: '💘', t: 'Cupidon', d: 'Séduire, premier message, premier rendez-vous', love: true },
   { ic: 'comic', i: '💬', t: 'Crée ta BD', d: 'Ton histoire en bande dessinée, prête à publier · Pro', comic: true },
-  { ic: 'web', i: '🌐', t: 'Créer un site internet', d: 'Le code, l’aperçu, et la mise en ligne pas à pas', website: true },
   { ic: 'game', i: '🎮', t: 'Créer un jeu ou une appli', d: 'Joue tout de suite, puis ton app Android', game: true },
   { ic: 'coach', i: '⚖️', t: 'Coach minceur', d: 'Perdre du poids sainement, cuisine du Maghreb', mode: 'coach', h: 'Salam ! Je suis ton coach minceur ⚖️\n\nOn va perdre du poids sainement, sans régime extrême et avec la cuisine de chez nous (couscous, tajine, harira… avec les bonnes portions).\n\nPour te faire ton programme, dis-moi : ton âge, ta taille, ton poids, ton objectif, et ce que tu manges en général dans une journée.\n\n(Je ne remplace pas un médecin.)' },
   { ic: 'bac', i: '🎓', t: 'Aide au Bac', d: 'Quiz, fiches, exercices', bac: true },
@@ -2210,6 +2233,32 @@ const SHORTCUTS = [
   { ic: 'video', i: '🎬', t: 'Créer une vidéo', d: '8 secondes, avec Sahbi Pro', p: 'Fais-moi une vidéo de ' },
   { ic: 'mic', i: '🎙️', t: 'Parler avec Sahbi', d: 'Conversation à voix haute', voice: true },
 ];
+// 🌐 In prima linea: la creazione di siti, grande e animata in cima alla pagina iniziale.
+const SITE_EXAMPLES = [
+  ['🍕', 'Restaurant', 'Crée le site de mon restaurant : menu avec les prix, horaires, réservation sur WhatsApp et plan d’accès.'],
+  ['🛍️', 'Boutique', 'Crée le site de ma boutique avec un catalogue, des filtres et un panier qui commande sur WhatsApp.'],
+  ['💇', 'Salon', 'Crée le site de mon salon de beauté avec les prestations, les prix et la prise de rendez-vous.'],
+  ['📸', 'Portfolio', 'Crée mon portfolio : présentation, galerie de mes travaux et formulaire de contact.'],
+  ['🎮', 'Jeu', 'Crée-moi un jeu en 3D pour téléphone.'],
+];
+function startSiteWith(text) {
+  newSite();
+  setTimeout(() => { ta.value = tr(text); grow(); $('form').requestSubmit(); }, 60);
+}
+function siteHero() {
+  const h = el('section', 'site-hero');
+  const mock = el('div', 'sh-mock'); mock.setAttribute('aria-hidden', 'true');
+  mock.innerHTML = '<div class="sh-bar"><i></i><i></i><i></i><span>tonsite.sahbi.bond</span></div><div class="sh-body"><div class="sh-hero"><b></b><em></em><u></u></div><div class="sh-grid"><s></s><s></s><s></s></div></div><div class="sh-badge">✨</div>';
+  const tx = el('div', 'sh-tx');
+  tx.append(el('span', 'sh-kicker', tr('🌐 SITES INTERNET · JEUX · APPS')), el('h2', '', tr('Crée ton site internet en 1 minute')),
+    el('p', '', tr('Restaurant, boutique, salon, portfolio ou jeu : Sahbi le crée, le vérifie sur téléphone et t’aide à le mettre en ligne.')));
+  const cta = el('button', 'sh-cta', tr('✨ Créer mon site')); cta.type = 'button'; cta.addEventListener('click', showSites);
+  const ex = el('div', 'sh-ex');
+  for (const [i, t, p] of SITE_EXAMPLES) { const b = el('button', '', `${i} ${tr(t)}`); b.type = 'button'; b.addEventListener('click', () => startSiteWith(p)); ex.appendChild(b); }
+  tx.append(cta, ex);
+  h.append(mock, tx);
+  return h;
+}
 function render() {
   msgsEl.replaceChildren();
   if (!current.messages.length) {
@@ -2248,7 +2297,7 @@ function render() {
     }
     const [tt, td] = TIPS[Math.floor(Date.now() / 864e5) % TIPS.length];
     const tip = el('div', 'tip'); tip.append(el('b', '', tr('Astuce du jour · {t} : ', { t: tr(tt) })), document.createTextNode(td));
-    e.append(logo, el('h1', '', 'Salam, ana Sahbi'), el('p', '', 'Écris, parle ou envoie une photo, dans ta langue. Je crée aussi des images, des vidéos et des cartes de vœux.'), chips, el('div', 'label-sm', 'Cartes de vœux à partager'), occ, tip);
+    e.append(logo, el('h1', '', 'Salam, ana Sahbi'), el('p', '', 'Écris, parle ou envoie une photo, dans ta langue. Je crée aussi des images, des vidéos et des cartes de vœux.'), siteHero(), chips, el('div', 'label-sm', 'Cartes de vœux à partager'), occ, tip);
     msgsEl.appendChild(e);
   }
   if (current.temp) msgsEl.prepend(el('div', 'temp-note', tr('🕶️ Discussion temporaire : elle ne sera pas enregistrée et Sahbi ne retiendra rien.')));
