@@ -2074,23 +2074,62 @@ function stopAudio() {
   if (audio) { audio.pause(); URL.revokeObjectURL(audio.src); audio = null; }
   if (audioBtn) { audioBtn.innerHTML = ICONS.speak; audioBtn.classList.remove('on'); audioBtn = null; }
 }
+// 🔊 Lettura veloce: la prima frase parte quasi subito, il resto si prepara mentre Sahbi parla.
+function ttsText(t) {
+  return String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/<!doctype html[\s\S]*$/i, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/https?:\/\/\S+/g, ' ').replace(/[*_#>`|~]+/g, ' ').replace(/^\s*[-•]\s+/gm, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
+}
+function ttsChunks(t) {
+  const sents = ttsText(t).match(/[^.!?؟…\n]+[.!?؟…]*\s*|\n/g) || [];
+  const out = []; let cur = '';
+  for (const x of sents) {
+    const lim = out.length === 0 ? 140 : 700; // primo pezzo corto = parte subito
+    if (cur && (cur + x).length > lim) { out.push(cur.trim()); cur = ''; }
+    cur += x;
+    if (out.length === 0 && cur.trim().length >= 40 && /[.!?؟…]\s*$/.test(cur)) { out.push(cur.trim()); cur = ''; }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.filter((x) => /[\p{L}\p{N}]/u.test(x)).slice(0, 12);
+}
 async function speak(text, b) {
   if (audioBtn === b) { stopAudio(); return; }
   stopAudio();
   if (me && !me.pro && !(me.limits?.tts > 0)) { openSheet(); toast('La voix de Sahbi est incluse dans Sahbi Pro.'); return; }
-  b.classList.add('on'); audioBtn = b;
-  const r = await api('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }).catch(() => null);
-  if (audioBtn !== b) return;
-  if (!r?.ok) {
-    const d = await r?.json().catch(() => ({})) || {};
-    stopAudio();
-    if (d.error === 'pro') { openSheet(); toast('La voix de Sahbi est incluse dans Sahbi Pro.'); } else toast(d.message || 'Lecture impossible pour le moment.');
-    return;
+  const parts = ttsChunks(text);
+  if (!parts.length) { toast('Rien à lire.'); return; }
+  b.classList.add('on'); audioBtn = b; b.innerHTML = ICONS.stop;
+  let token = null;
+  const get = (t) => api('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: t, ...(token ? { token } : {}) }) })
+    .then(async (r) => { if (!r.ok) throw Object.assign(new Error('tts'), { d: await r.json().catch(() => ({})) }); return URL.createObjectURL(await r.blob()); });
+  let first;
+  try {
+    const r = await api('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: parts[0] }) });
+    if (audioBtn !== b) return;
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      stopAudio();
+      if (d.error === 'pro') { openSheet(); toast('La voix de Sahbi est incluse dans Sahbi Pro.'); } else toast(d.message || 'Lecture impossible pour le moment.');
+      return;
+    }
+    token = r.headers.get('x-tts-token');
+    first = URL.createObjectURL(await r.blob());
+  } catch { if (audioBtn === b) { stopAudio(); toast('Pas de connexion.'); } return; }
+  // Il resto si prepara subito, in parallelo, mentre la prima frase suona.
+  const rest = parts.slice(1).map((t) => get(t).catch(() => null));
+  const urls = [Promise.resolve(first), ...rest];
+  for (const p of urls) {
+    const u = await p;
+    if (audioBtn !== b) { if (u) URL.revokeObjectURL(u); return; }
+    if (!u) continue;
+    await new Promise((done) => {
+      audio = new Audio(u);
+      audio.addEventListener('ended', done); audio.addEventListener('error', done); audio.addEventListener('pause', done);
+      audio.play().catch(done);
+    });
+    URL.revokeObjectURL(u);
   }
-  audio = new Audio(URL.createObjectURL(await r.blob()));
-  b.innerHTML = ICONS.stop;
-  audio.addEventListener('ended', stopAudio);
-  audio.play().catch(stopAudio);
+  if (audioBtn === b) stopAudio();
 }
 function addTextActions(textEl, text, last = true) {
   const st = textEl.parentElement; if (!st?.classList.contains('stack')) return;
