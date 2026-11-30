@@ -3411,8 +3411,8 @@ async function transcribe(blob) {
       micState(false);
       for (;;) { const { value, done } = await rd.read(); if (done) break; text += dec.decode(value, { stream: true }); ta.value = before + text.trimStart(); grow(); }
     } else text = (await r.json().catch(() => ({}))).text || '';
-    text = text.trim();
-    if (!text) { toast('Je n’ai pas compris. Réessaie.'); ta.value = before.trimEnd(); }
+    text = cleanSpeech(text);
+    if (!text) { toast('Je n’ai rien entendu. Réessaie.'); ta.value = before.trimEnd(); }
     else ta.value = before + text;
     grow();
     // ➤ "Arrêter et envoyer": il messaggio parte da solo. ■ Stop: il testo resta da rileggere.
@@ -3420,6 +3420,18 @@ async function transcribe(blob) {
     else ta.focus();
   } catch { toast('Pas de connexion.'); }
   finally { micState(false); }
+}
+// 👻 Frasi "fantasma": quando c'è solo silenzio o rumore, il riconoscimento vocale a volte inventa testi
+// (sottotitoli di YouTube, "grazie per la visione", o ripete le istruzioni). Non sono parole dell'utente: si buttano.
+const GHOST = [/sous-?titr/i, /amara\.org/i, /merci d.avoir regard/i, /thanks? (you )?for watching/i, /subtitles? by/i, /sottotitoli/i, /grazie per la visione/i,
+  /abonnez-vous/i, /like and subscribe/i, /اشترك(وا)? في القناة/, /ترجمة\s+نانسي/, /شكرا (لكم )?على المشاهدة/, /transcris exactement/i, /contexte de la conversation/i,
+  /la personne parle souvent/i, /mots fréquents/i, /^\W*(merci|thank you|grazie|شكرا)\W*$/i];
+function cleanSpeech(t) {
+  const x = String(t || '').trim();
+  if (!x) return '';
+  if (GHOST.some((re) => re.test(x))) return '';
+  if (x.replace(/[\s.,!?…\-—'"«»]/g, '').length < 2) return '';
+  return x;
 }
 async function startMic() {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { toast('Le micro n’est pas disponible sur ce navigateur.'); return; }
@@ -3755,17 +3767,17 @@ async function playUrl(url) {
 }
 async function turn(blob) {
   vState('thinking', 'Je transcris…');
-  if (blob.size < 1500) { listen(); return; }
+  if (blob.size < 1500) { V.paused = true; $('voicePause').textContent = 'Reprendre'; vState('', tr('Touche le cercle pour parler')); return; }
   let text = '';
   try {
     const fd = new FormData(); fd.append('audio', blob, 'audio'); fd.append('context', chatContext());
     const r = await api('/api/transcribe', { method: 'POST', body: fd });
     const d = await r.json().catch(() => ({}));
-    if (r.ok) text = (d.text || '').trim();
+    if (r.ok) text = cleanSpeech(d.text);
     else if (d.error === 'limit') { toast(d.message || 'Limite du micro atteinte pour aujourd’hui.'); closeVoice(); return; }
   } catch { /* rete */ }
   if (!V.on) return;
-  if (!text) { vState('listening', 'Je n’ai pas compris, répète…'); setTimeout(listen, 500); return; }
+  if (!text) { V.paused = true; $('voicePause').textContent = 'Reprendre'; vState('', tr('Je n’ai rien entendu. Touche le cercle pour parler.')); return; }
   $('voiceLine').textContent = `« ${text} »`;
   vState('thinking', 'Sahbi réfléchit…');
   // Sahbi comincia a parlare appena la prima frase è pronta (anche prima che la risposta sia finita).
@@ -3783,13 +3795,14 @@ async function turn(blob) {
   const reply = await sendChat(text, null, null, { voice: true, onText }).catch(() => '');
   busy = false; grow();
   if (!V.on) return;
-  if (!reply) { vState('', 'Sahbi n’a pas pu répondre.'); setTimeout(listen, 1200); return; }
+  if (!reply) { V.paused = true; $('voicePause').textContent = 'Reprendre'; vState('', tr('Sahbi n’a pas pu répondre. Touche le cercle pour réessayer.')); return; }
   const rest = firstPlay ? reply.slice(cut).trim() : reply;
   const restUrl = rest ? fetchSpeech(rest) : Promise.resolve(null);
   const interrupted = firstPlay ? await firstPlay : false;
   if (interrupted) restUrl.then((u) => u && URL.revokeObjectURL(u));
   else if (V.on && rest) { vState('speaking', SPEAK, reply.length > 220 ? `${reply.slice(0, 220)}…` : reply); await playUrl(await restUrl); }
-  if (V.on && !V.paused) listen();
+  // Sahbi ha finito di parlare: non riascolta da solo (niente messaggi partiti per sbaglio). Si parla toccando il cercle.
+  if (V.on && !V.paused) { V.paused = true; $('voicePause').textContent = 'Reprendre'; vState('', tr('Touche le cercle pour parler')); }
 }
 function stopTurn() {
   if (V.rec) { V.rec.cancelled = true; if (V.rec.state === 'recording') V.rec.stop(); V.rec = null; }
