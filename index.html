@@ -2619,8 +2619,8 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
         const codeAt = (() => { const f = target.indexOf('```'), d = target.search(/<!doctype html|<html[\s>]/i); return f >= 0 && (d < 0 || f < d) ? f : d; })();
         if (codeAt >= 0 && shown >= codeAt) shown = target.length;
         else {
-          // ~28 caratteri al secondo (si legge comodamente), fino a ~48 se resta molto testo; alla fine al massimo ~70.
-          const cps = fast ? Math.min(70, 34 + back / 25) : 28 + Math.min(20, back / 40);
+          // ~18 caratteri al secondo (come una persona che scrive, si legge con calma), fino a ~28 se resta molto testo; alla fine al massimo ~40.
+          const cps = fast ? Math.min(40, 22 + back / 40) : 18 + Math.min(10, back / 60);
           acc += cps * dt / 1000; const step = Math.floor(acc); acc -= step;
           shown = Math.min(target.length, shown + step);
         }
