@@ -873,7 +873,9 @@ export async function POST(request) {
         const data = line.startsWith('data:') ? line.slice(5).trim() : '';
         if (!data || data === '[DONE]') continue;
         let delta;
-        try { delta = JSON.parse(data).choices?.[0]?.delta; } catch { continue; }
+        let j; try { j = JSON.parse(data); } catch { continue; }
+        if (j.error) { console.error('OpenAI errore nello stream', String(j.error.message || j.error).slice(0, 200)); continue; }
+        delta = j.choices?.[0]?.delta;
         if (delta?.content) { reply += delta.content; controller.enqueue(encoder.encode(delta.content.replaceAll(SEP, ''))); }
         for (const tc of delta?.tool_calls || []) {
           if (tc.index && tc.index > 0) continue; // una sola immagine per messaggio
@@ -901,6 +903,16 @@ export async function POST(request) {
       if (siteMode && !tool.name) {
         const hb2 = setInterval(() => { try { controller.enqueue(encoder.encode(frame({ type: 'ping' }))); } catch { /* chiuso */ } }, 8000);
         try { await finishHtml(controller); } catch (e) { console.error('finishHtml', e?.message); } finally { clearInterval(hb2); }
+      }
+      // 🛟 Mai una risposta vuota: se il modello non ha scritto niente (errore a metà, strumento senza testo…),
+      // si riprova una volta senza strumenti; se ancora niente, un messaggio chiaro (il telefono mostra "Réessayer").
+      if (!reply.trim() && !tool.name) {
+        console.error('Risposta vuota', { mode: body?.mode || 'normal', model: payload.model, pro });
+        try {
+          const r = await call({ model: env('OPENAI_CHAT_MODEL', 'gpt-5-mini'), messages: payload.messages, stream: false });
+          const t = r?.ok ? String((await r.json())?.choices?.[0]?.message?.content || '').trim() : '';
+          if (t) { reply += t; controller.enqueue(encoder.encode(t.replaceAll(SEP, ''))); }
+        } catch (e) { console.error('Riprova risposta vuota', e?.message); }
       }
       if (siteMode && pro) {
         // Il gioco pronto non costa OpenAI: conta solo come un piccolo messaggio.

@@ -2715,7 +2715,8 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   work?.remove(); work = null; out.textContent = reply;
   if (!reply.trim()) {
     out.closest(".msg").remove();
-    if (!extra.length && !handled && !ctrl.stopped) errB('Je n’ai pas pu répondre. Réessaie.');
+    // Niente di visibile (né testo, né immagine, né video): sempre un messaggio con "↻ Réessayer".
+    if (!extra.length && !ctrl.stopped && !msgsEl.querySelector('.msg:last-child .gen, .msg:last-child .err')) errB('Je n’ai pas pu répondre. Réessaie.');
   } else {
     current.messages.push({ role: 'assistant', content: reply });
     if (!built0(reply)) maybeInterstitial('msg');
