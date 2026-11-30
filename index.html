@@ -3664,13 +3664,13 @@ $('supShotFile').addEventListener('change', async (e) => {
 $('supSend').addEventListener('click', async () => {
   const message = $('supText').value.trim();
   if (message.length < 3) { $('supText').focus(); toast(tr('Décris ton problème en quelques mots.')); return; }
-  const btn = $('supSend'); btn.disabled = true; btn.textContent = tr('Envoi…');
+  const btn = $('supSend'); btn.disabled = true; btn.textContent = tr('Envoi… Sahbi lit ton message');
   const r = await api('/api/me?support=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, shot: supShot, meta: await supMeta() }) }).catch(() => null);
   const d = await r?.json().catch(() => ({})) || {};
   btn.disabled = false; btn.textContent = tr('Envoyer');
   if (!r?.ok) { toast(d.message || tr('Envoi impossible. Vérifie ta connexion et réessaie.')); return; }
   $('supText').value = ''; supSetShot(null);
-  toast(tr('Message envoyé ✅ On te répond ici très vite.'));
+  toast(d.reply ? tr('Message envoyé ✅ Voici une première réponse 👇') : tr('Message envoyé ✅ On te répond ici très vite.'));
   supRender((await supCheck(true))?.tickets);
 });
 

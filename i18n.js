@@ -52,6 +52,8 @@ const D = [
 ['🔎 Sahbi cherche sur internet…', '🔎 صاحبي كيقلب فالأنترنت…', '🔎 Sahbi is searching the web…'],
 ['🌤️ Sahbi regarde la météo…', '🌤️ صاحبي كيشوف الطقس…', '🌤️ Sahbi is checking the weather…'],
 ['↻ Réessayer', '↻ أعد المحاولة', '↻ Try again'],
+["Message envoyé ✅ Voici une première réponse 👇", "تم الإرسال ✅ هذا أول رد 👇", "Message sent ✅ Here is a first answer 👇"],
+["Envoi… Sahbi lit ton message", "جاري الإرسال… صاحبي يقرأ رسالتك", "Sending… Sahbi is reading your message"],
 ["🌐 SITES INTERNET · JEUX · APPS", "🌐 مواقع · ألعاب · تطبيقات", "🌐 WEBSITES · GAMES · APPS"],
 ["Crée ton site internet en 1 minute", "أنشئ موقعك في دقيقة واحدة", "Create your website in 1 minute"],
 ["Restaurant, boutique, salon, portfolio ou jeu : Sahbi le crée, le vérifie sur téléphone et t’aide à le mettre en ligne.", "مطعم، متجر، صالون، معرض أعمال أو لعبة: صاحبي ينشئه، يتحقق منه على الهاتف ويساعدك تنشره.", "Restaurant, shop, salon, portfolio or game: Sahbi builds it, checks it on a phone and helps you put it online."],

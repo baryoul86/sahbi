@@ -19,6 +19,38 @@ function cleanMeta(m = {}) {
 }
 
 // ---------- Utente ----------
+// 🤖 Prima risposta automatica (pochi secondi): spiega cosa fare per le domande "come si fa";
+// per i bug e i pagamenti rassicura e lascia il ticket aperto per l'agente di correzione e per Manuel.
+const AUTO_PROMPT = `Sei l'assistenza di Sahbi (app di intelligenza artificiale per il mondo arabo e la diaspora: chat, voce, immagini, video Pro, siti internet e giochi, app Android, fumetti Pro, Ramadan e preghiera, Cupidon, coach, Mode Bac).
+Rispondi al messaggio dell'utente NELLA SUA LINGUA (francese, arabo, darija, inglese, italiano…), in modo breve, gentile e concreto (massimo 6 righe), dando del tu.
+Cose utili da sapere:
+- Limiti gratuiti: messaggi e immagini si ricaricano a mezzanotte; con Sahbi Pro sono molto più alti. Video, fumetti e pubblicazione dei siti sono Pro.
+- Pro comprato sul sito (carta/PayPal) funziona anche nell'app con lo stesso account; nell'app si paga con Google Play o Apple. Per un acquisto non riconosciuto: Impostazioni → "Restaurer mes achats".
+- Annullare l'abbonamento: Google Play → Abbonamenti, oppure iPhone → Impostazioni → Apple ID → Abbonamenti, oppure dal link nell'e-mail di Lemon Squeezy se pagato sul sito.
+- Accesso: se l'e-mail non arriva, guardare negli spam o usare "Continuer avec Google"; il link vale una sola volta.
+- Siti: menu ☰ → scheda "Mes sites" per ritrovarli; pulsante "Publier" (Pro) per metterli online; i siti si modificano scrivendo nella stessa chat.
+- Un errore o una risposta bloccata: premere "↻ Réessayer"; chiudere e riaprire l'app aggiorna Sahbi.
+- Cancellare l'account: Impostazioni → "Supprimer mon compte".
+REGOLE: mai chiedere password, codici o dati di carta; mai promettere rimborsi, regali o date (per soldi e rimborsi scrivi che il responsabile controlla personalmente); non inventare funzioni che non esistono. Se è un errore tecnico (qualcosa che non funziona, schermata vuota, crash, risultato sbagliato), scusati in una frase, dai il rimedio immediato se esiste, e di' che il problema è stato segnalato alla squadra tecnica che lo sta già correggendo.
+Rispondi SOLO in JSON: {"reply":"…","kind":"question|bug|payment|account|other"}`;
+async function autoReply(message, meta) {
+  const key = env('OPENAI_API_KEY', '');
+  if (!key) return null;
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', signal: ctl.signal, headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ model: env('OPENAI_CHAT_MODEL', 'gpt-5-mini'), response_format: { type: 'json_object' }, messages: [
+        { role: 'system', content: AUTO_PROMPT },
+        { role: 'user', content: `Messaggio: ${message}\nContesto: app ${meta.platform || '?'}, lingua ${meta.lang || '?'}${meta.mode ? `, chat ${meta.mode}` : ''}${meta.pro ? ', Pro' : ''}${meta.lastError ? `, ultimo errore: ${meta.lastError}` : ''}` },
+      ] }),
+    });
+    if (!r.ok) return null;
+    const j = JSON.parse((await r.json())?.choices?.[0]?.message?.content || '{}');
+    const reply = clean(j.reply, 1500);
+    return reply ? { reply, kind: ['question', 'bug', 'payment', 'account', 'other'].includes(j.kind) ? j.kind : 'other' } : null;
+  } catch { return null; } finally { clearTimeout(t); }
+}
 export async function userSupport(request, user, pro) {
   if (request.method === 'GET') {
     const r = await fetch(`${REST()}?user_id=eq.${user.id}&select=id,message,status,reply,replied_at,user_seen,created_at&order=created_at.desc&limit=20`, { headers: H() });
@@ -57,8 +89,15 @@ export async function userSupport(request, user, pro) {
     '', message, '',
     'Répondre depuis le panneau : https://www.sahbi.bond/admin.html#support',
   ];
-  await sendMail(`🛟 Sahbi – assistance : ${message.slice(0, 60)}`, lines.filter((l, i) => l !== '' || i > 3).join('\n'), user.email || '');
-  return json({ ok: true, id: row.id });
+  // 🤖 Risposta immediata: le domande semplici sono risolte subito; bug e pagamenti restano aperti per l'agente e per Manuel.
+  const auto = await autoReply(message, meta);
+  if (auto) {
+    const done = auto.kind === 'question' || auto.kind === 'account';
+    await fetch(`${REST()}?id=eq.${row.id}`, { method: 'PATCH', headers: H(), body: JSON.stringify({ reply: `🤖 ${auto.reply}`, replied_at: new Date().toISOString(), status: done ? 'answered' : 'open', user_seen: true, meta: { ...meta, auto: auto.kind } }) }).catch(() => {});
+    lines.push('', `🤖 Réponse automatique envoyée (${auto.kind}${done ? ', ticket résolu' : ', ticket resté ouvert'}) :`, auto.reply);
+  }
+  await sendMail(`🛟 Sahbi – assistance${auto ? ` [${auto.kind}]` : ''} : ${message.slice(0, 60)}`, lines.filter((l, i) => l !== '' || i > 3).join('\n'), user.email || '');
+  return json({ ok: true, id: row.id, reply: auto?.reply || null });
 }
 
 // ---------- Amministratore ----------
