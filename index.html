@@ -254,6 +254,9 @@ dialog.report .rbtns button{min-height:44px;padding:0 18px;border-radius:999px;f
 .styles button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;white-space:nowrap}
 .styles button:hover{border-color:var(--mint)}
 .to-bottom{position:fixed;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));z-index:40;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:800 20px system-ui;box-shadow:0 6px 18px -6px rgba(0,0,0,.35)}
+.site-strip{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 0 6px}.site-strip::-webkit-scrollbar{display:none}
+.site-strip .ss-l{flex:0 0 auto;font-size:12px;color:var(--muted);font-weight:700}
+.site-strip button{flex:0 0 auto;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font:inherit;font-size:12.5px;font-weight:600}
 .site-hero{width:100%;max-width:520px;margin:8px 0 4px;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center;text-align:start;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#34d399 0%,#059669 35%,#064e3b 75%,#022c22 100%);box-shadow:0 18px 40px -18px rgba(5,150,105,.7);position:relative;overflow:hidden}
 .site-hero::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.16) 80%,transparent 90%);animation:shSpin 7s linear infinite;pointer-events:none}
 @keyframes shSpin{to{transform:rotate(360deg)}}
@@ -2501,23 +2504,22 @@ function renderHistory() {
 $('tabChats').addEventListener('click', () => setHistTab('chats'));
 $('tabSites').addEventListener('click', () => setHistTab('sites'));
 function newSite() { startModeChat('website', tr('🌐 Mon site internet'), WEB_HELLO[(navigator.languages?.[0] || navigator.language || '').slice(0, 2).toLowerCase()], tr(WEB_FALLBACK)); }
-// 🌐 Schermata "Mes sites": i siti già creati + "Nouveau site".
+// 🌐 "Créer un site": schermata pulita (nuovo sito) + i siti già fatti in una riga di piccoli bottoni da scorrere.
 function showSites() {
   const sites = chats.filter((c) => isSiteChat(c) && c.messages.some((m) => m.role === 'user'));
-  if (!sites.length) { newSite(); return; }
-  closeAll(); newChat();
-  const box = el('div', 'sites-home');
-  box.append(el('h2', '', tr('🌐 Mes sites')));
-  const nb = el('button', 'new', tr('➕ Nouveau site')); nb.type = 'button'; nb.addEventListener('click', newSite); box.appendChild(nb);
-  for (const c of sites) {
-    const r = el('button', 'site-row'); r.type = 'button';
-    const tt = el('span', 'tt'); const nm = el('b', '', siteName(c)); nm.dataset.noi18n = ''; nm.dir = 'auto';
-    tt.append(nm, el('small', '', new Date(c.updated || Date.now()).toLocaleDateString(document.documentElement.lang || 'fr', { day: 'numeric', month: 'long' })));
-    r.append(el('span', 'ic', '🌐'), tt, el('span', '', '›'));
-    r.addEventListener('click', () => { current = c; recentPhoto = null; render(); renderHistory(); });
-    box.appendChild(r);
-  }
-  msgsEl.replaceChildren(box);
+  newSite();
+  if (!sites.length) return;
+  setTimeout(() => {
+    const first = msgsEl.querySelector('.msg'); if (!first) return;
+    const strip = el('div', 'site-strip');
+    strip.appendChild(el('span', 'ss-l', tr('Tes sites :')));
+    for (const c of sites.slice(0, 30)) {
+      const b = el('button', '', `🌐 ${siteName(c)}`); b.type = 'button'; b.dataset.noi18n = ''; b.dir = 'auto';
+      b.addEventListener('click', () => { current = c; recentPhoto = null; render(); renderHistory(); });
+      strip.appendChild(b);
+    }
+    first.before(strip);
+  }, 0);
 }
 document.addEventListener('click', (e) => { if (openMenu && !openMenu.contains(e.target)) closeHistMenu(); });
 $('histSearch')?.addEventListener('input', () => renderHistory());

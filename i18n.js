@@ -52,6 +52,7 @@ const D = [
 ['🔎 Sahbi cherche sur internet…', '🔎 صاحبي كيقلب فالأنترنت…', '🔎 Sahbi is searching the web…'],
 ['🌤️ Sahbi regarde la météo…', '🌤️ صاحبي كيشوف الطقس…', '🌤️ Sahbi is checking the weather…'],
 ['↻ Réessayer', '↻ أعد المحاولة', '↻ Try again'],
+["Tes sites :", "مواقعك:", "Your sites:"],
 ["🏍️ Moto 3D", "🏍️ دراجة 3D", "🏍️ 3D moto"],
 ["🧱 Blocs", "🧱 مكعبات", "🧱 Blocks"],
 ["🐍 Serpent", "🐍 الثعبان", "🐍 Snake"],
