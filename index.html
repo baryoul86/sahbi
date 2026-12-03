@@ -253,6 +253,7 @@ dialog.report .rbtns button{min-height:44px;padding:0 18px;border-radius:999px;f
 .styles{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .styles button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px;white-space:nowrap}
 .styles button:hover{border-color:var(--mint)}
+.to-bottom{position:fixed;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));z-index:40;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:800 20px system-ui;box-shadow:0 6px 18px -6px rgba(0,0,0,.35)}
 .site-hero{width:100%;max-width:520px;margin:8px 0 4px;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center;text-align:start;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#34d399 0%,#059669 35%,#064e3b 75%,#022c22 100%);box-shadow:0 18px 40px -18px rgba(5,150,105,.7);position:relative;overflow:hidden}
 .site-hero::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.16) 80%,transparent 90%);animation:shSpin 7s linear infinite;pointer-events:none}
 @keyframes shSpin{to{transform:rotate(360deg)}}
@@ -1361,7 +1362,26 @@ function avatar() {
   const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#logo'); s.appendChild(u);
   return s;
 }
-const scroll = () => { thread.scrollTop = thread.scrollHeight; };
+// Scorrimento: segue la risposta SOLO se l'utente è in fondo. Se sale per leggere, Sahbi non lo riporta giù
+// (anche mentre scrive); compare la freccia ↓ per tornare in fondo.
+let stick = true, touching = false;
+const toBottom = el('button', 'to-bottom', '↓'); toBottom.type = 'button'; toBottom.hidden = true; toBottom.setAttribute('aria-label', 'Descendre');
+document.body.appendChild(toBottom);
+const scroll = (force) => {
+  if (force === true) stick = true;
+  if (!stick || touching) return;
+  thread.scrollTop = thread.scrollHeight;
+};
+thread.addEventListener('scroll', () => {
+  const d = thread.scrollHeight - thread.scrollTop - thread.clientHeight;
+  if (d < 60) stick = true; else if (d > 140) stick = false;
+  toBottom.hidden = d < 140;
+}, { passive: true });
+thread.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+thread.addEventListener('touchend', () => { touching = false; }, { passive: true });
+thread.addEventListener('touchcancel', () => { touching = false; }, { passive: true });
+thread.addEventListener('wheel', (e) => { if (e.deltaY < 0) stick = false; }, { passive: true });
+toBottom.addEventListener('click', () => { thread.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' }); stick = true; toBottom.hidden = true; });
 
 function bubble(role, text, extra = '') {
   const m = el('div', `msg ${role === 'user' ? 'me' : 'bot'} ${extra}`);
@@ -1489,6 +1509,16 @@ function deenChips(after) {
     row.appendChild(b);
   }
   after.after(row);
+}
+// 🎮 Un tocco = il gioco parte subito (nessuna domanda).
+const GAME_QUICK = [['🏍️ Moto 3D', 'Crée-moi tout de suite un jeu de moto 3D.'], ['🧱 Blocs', 'Crée-moi tout de suite un jeu de blocs comme Tetris.'], ['🐍 Serpent', 'Crée-moi tout de suite un jeu du serpent.'], ['🏃 Course', 'Crée-moi tout de suite un jeu de course où on saute les obstacles.'], ['❓ Quiz', 'Crée-moi tout de suite un quiz amusant sur le Maghreb.']];
+function gameChips() {
+  setTimeout(() => {
+    const last = msgsEl.querySelector('.msg:last-child'); if (!last) return;
+    const row = el('div', 'choice deen-chips');
+    for (const [l, p] of GAME_QUICK) { const b = el('button', '', tr(l)); b.type = 'button'; b.addEventListener('click', () => { row.remove(); ta.value = tr(p); grow(); $('form').requestSubmit(); }); row.appendChild(b); }
+    last.after(row);
+  }, 0);
 }
 function startModeChat(mode, title, own, fallback) {
   closeAll(); newChat();
@@ -2332,7 +2362,7 @@ function render() {
         if (s.love) { startModeChat('love', tr('💘 Cupidon'), null, tr(LOVE_HELLO)); return; }
         if (s.comic) { if (!me?.pro) { toast(tr('💬 Les BD sont réservées à Sahbi Pro.')); openSheet(); return; } startModeChat('comic', tr('💬 Ma BD'), null, tr(COMIC_HELLO)); return; }
         if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); return; }
-        if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); } return; }
+        if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); gameChips(); } return; }
         if (s.website) { showSites(); return; }
         prefill(s.p);
       });
@@ -2593,6 +2623,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   }
   if (docAtt) msg.doc = docAtt.name;
   if (opts.hidden) msg.hidden = true; // richiesta interna dell'agente qualità: non si mostra
+  if (!opts.hidden) stick = true; // nuovo messaggio dell'utente: si torna a seguire la risposta
   current.messages.push(msg);
   if (opts.hidden) { /* niente bolla */ }
   else if (current.messages.length === 1) { render(); if (pic) msgsEl.lastElementChild?.remove(); }
