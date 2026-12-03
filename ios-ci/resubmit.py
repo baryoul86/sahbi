@@ -121,3 +121,7 @@ if MODE == 'fixes':
         call('PATCH', f"/appStoreReviewDetails/{rd['id']}", json={'data': {'type': 'appStoreReviewDetails', 'id': rd['id'], 'attributes': {'notes': new}}})
         print('Note aggiornate:', len(new))
     else: print('Note già aggiornate')
+
+if MODE == 'release':
+    ver = call('GET', f'/apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS'})['data'][0]
+    print('Uscita dopo approvazione:', ver['attributes'].get('releaseType'), '| stato:', ver['attributes'].get('appStoreState'))
