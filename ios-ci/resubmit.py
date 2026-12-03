@@ -104,3 +104,20 @@ if MODE == 'legal':
         if not l['attributes'].get('privacyPolicyUrl'):
             call('PATCH', f"/appInfoLocalizations/{l['id']}", json={'data': {'type': 'appInfoLocalizations', 'id': l['id'], 'attributes': {'privacyPolicyUrl': PRIV}}})
             print('  → aggiunto')
+
+if MODE == 'fixes':
+    # Risposta ai problemi del 3 dicembre 2026 (5.1.1/5.1.2, 2.1a foto su iPad, 2.1b pulsante abbonamento).
+    ver = call('GET', f'/apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS'})['data'][0]
+    rd = call('GET', f"/appStoreVersions/{ver['id']}/appStoreReviewDetail")['data']
+    notes = rd['attributes'].get('notes') or ''
+    FIX = ('FIXES IN THIS BUILD: (1) 5.1.1/5.1.2: before the first message, photo or voice recording, the app shows a consent screen '
+           '("Avant de commencer") listing the data sent (messages, photos, documents, voice) and the third-party AI services that receive it '
+           '(OpenAI, Anthropic, Pruna AI, deAPI); nothing is sent until the user taps "J\'accepte". The privacy policy lists the same. '
+           '(2) 2.1(a): Camera and Photos now use the native Apple picker (Capacitor Camera plugin). '
+           '(3) 2.1(b): the "S\'abonner - Sahbi Pro" button is now always visible in the Pro screen (Pro button at the top); '
+           'the Paid Apps Agreement is active.')
+    if not notes.startswith('FIXES IN THIS BUILD'):
+        new = (FIX + '\n\n' + notes)[:4000]
+        call('PATCH', f"/appStoreReviewDetails/{rd['id']}", json={'data': {'type': 'appStoreReviewDetails', 'id': rd['id'], 'attributes': {'notes': new}}})
+        print('Note aggiornate:', len(new))
+    else: print('Note già aggiornate')
