@@ -1513,6 +1513,17 @@ function deenChips(after) {
   }
   after.after(row);
 }
+// 🎵 Chat della musica: si apre a parte (come Cupidon), con stili da toccare.
+const MUSIC_HELLO = 'Salam ! 🎵 On crée ta musique ensemble.\n\nDis-moi le style que tu veux (raï, rap, dance house arabe, chaabi, gnawa, pop, berceuse…), pour quelle occasion, et si tu veux des paroles (en quelle langue) ou juste de la musique.\n\nJe la crée tout de suite, environ 1 minute ⏱️';
+const MUSIC_QUICK = [['🎉 Raï festif', 'Une chanson raï festive pour un mariage, en darija.'], ['🕺 Dance house arabe', 'Une musique dance house style arabe, énergique.'], ['🎤 Rap', 'Un rap motivant en français sur la réussite.'], ['🎶 Chaabi', 'Une chanson chaabi joyeuse en darija.'], ['🌙 Instrumental calme', 'Une musique instrumentale calme avec oud et piano, sans paroles.']];
+function musicChips() {
+  setTimeout(() => {
+    const last = msgsEl.querySelector('.msg:last-child'); if (!last) return;
+    const row = el('div', 'choice deen-chips');
+    for (const [l, p] of MUSIC_QUICK) { const b = el('button', '', tr(l)); b.type = 'button'; b.addEventListener('click', () => { row.remove(); ta.value = tr(p); grow(); $('form').requestSubmit(); }); row.appendChild(b); }
+    last.after(row);
+  }, 0);
+}
 // 🎮 Un tocco = il gioco parte subito (nessuna domanda).
 const GAME_QUICK = [['🏍️ Moto 3D', 'Crée-moi tout de suite un jeu de moto 3D.'], ['🧱 Blocs', 'Crée-moi tout de suite un jeu de blocs comme Tetris.'], ['🐍 Serpent', 'Crée-moi tout de suite un jeu du serpent.'], ['🏃 Course', 'Crée-moi tout de suite un jeu de course où on saute les obstacles.'], ['❓ Quiz', 'Crée-moi tout de suite un quiz amusant sur le Maghreb.']];
 function gameChips() {
@@ -2299,7 +2310,7 @@ const SHORTCUTS = [
   { ic: 'travel', i: '🧭', t: 'Agent voyage & Omra', d: 'Vols, hôtels, programme, budget, Omra et Hajj', travel: true },
   { ic: 'pray', i: '🕌', t: 'Ramadan & prière', d: 'Horaires, Qibla, Coran expliqué, duʿā', deen: true },
   { ic: 'love', i: '💘', t: 'Cupidon', d: 'Séduire, premier message, premier rendez-vous', love: true },
-  { ic: 'music', i: '🎵', t: 'Crée ta musique', d: 'Chanson, rap, raï, jingle · Pro', p: 'Fais-moi une chanson ', music: true },
+  { ic: 'music', i: '🎵', t: 'Crée ta musique', d: 'Chanson, rap, raï, jingle · Pro', music: true },
   { ic: 'comic', i: '💬', t: 'Crée ta BD', d: 'Ton histoire en bande dessinée, prête à publier · Pro', comic: true },
   { ic: 'game', i: '🎮', t: 'Créer un jeu ou une appli', d: 'Joue tout de suite, puis ton app Android', game: true },
   { ic: 'coach', i: '⚖️', t: 'Coach minceur', d: 'Perdre du poids sainement, cuisine du Maghreb', mode: 'coach', h: 'Salam ! Je suis ton coach minceur ⚖️\n\nOn va perdre du poids sainement, sans régime extrême et avec la cuisine de chez nous (couscous, tajine, harira… avec les bonnes portions).\n\nPour te faire ton programme, dis-moi : ton âge, ta taille, ton poids, ton objectif, et ce que tu manges en général dans une journée.\n\n(Je ne remplace pas un médecin.)' },
@@ -2361,7 +2372,10 @@ function render() {
         if (s.book) { startBookChat(); return; }
         if (s.travel) { startTravelChat(); return; }
         if (s.deen) { startModeChat('deen', tr('🕌 Ramadan & prière'), null, tr(DEEN_HELLO)); return; }
-        if (s.music && !me?.pro) { toast(tr('🎵 La création de musique est incluse dans Sahbi Pro.')); openSheet(); return; }
+        if (s.music) {
+          if (!me?.pro) { toast(tr('🎵 La création de musique est incluse dans Sahbi Pro.')); openSheet(); return; }
+          startModeChat('music', tr('🎵 Ma musique'), null, tr(MUSIC_HELLO)); musicChips(); return;
+        }
         if (s.love) { startModeChat('love', tr('💘 Cupidon'), null, tr(LOVE_HELLO)); return; }
         if (s.comic) { if (!me?.pro) { toast(tr('💬 Les BD sont réservées à Sahbi Pro.')); openSheet(); return; } startModeChat('comic', tr('💬 Ma BD'), null, tr(COMIC_HELLO)); return; }
         if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); return; }

@@ -40,4 +40,8 @@ pro = true; credit = 9; imgCalled = false;
 const r2 = await POST(new Request('https://w/api/chat', { method: 'POST', headers: { authorization: 'Bearer t' }, body: JSON.stringify({ messages: [{ role: 'user', content: 'Fais-moi une chanson Creami una musica dance house stile arabo.' }] }) }));
 const o2 = await r2.text();
 assert.equal(choice?.function?.name, 'create_music'); assert.equal(imgCalled, false); assert.doesNotMatch(o2, /image_error/);
+// Chat della musica: basta lo stile, il brano parte subito.
+choice = null;
+await (await POST(new Request('https://w/api/chat', { method: 'POST', headers: { authorization: 'Bearer t' }, body: JSON.stringify({ messages: [{ role: 'user', content: 'dance house arabe' }], mode: 'music' }) }))).text();
+assert.equal(choice?.function?.name, 'create_music'); assert.ok(tools.includes('create_music') && !tools.includes('create_image'));
 console.log('music OK');
