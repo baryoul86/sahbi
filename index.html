@@ -438,7 +438,7 @@ a.s-row[hidden]{display:none}
 .gmusic{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#1e1b4b,#be185d);color:#fff;padding:8px;box-sizing:border-box}.gmusic span{font-size:30px}.gmusic small{font-size:11px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .music-card{background:linear-gradient(135deg,#1e1b4b,#4c1d95 55%,#be185d);color:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:260px;max-width:420px}
 .mc-head{display:flex;align-items:center;gap:10px}.mc-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px}.mc-head b{font-size:17px}
-.music-card audio{width:100%}.mc-lyr summary{cursor:pointer;font-weight:700;opacity:.9}.mc-lyr pre{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.45;margin:8px 0 0;max-height:260px;overflow:auto}
+.music-card audio{width:100%}.mc-eq{display:flex;align-items:flex-end;gap:4px;height:46px}.mc-eq i{flex:1;background:rgba(255,255,255,.85);border-radius:3px;height:20%;animation:mcEq 1s ease-in-out infinite}@keyframes mcEq{0%,100%{height:15%}50%{height:100%}}.mc-wait small{opacity:.85}.mc-lyr summary{cursor:pointer;font-weight:700;opacity:.9}.mc-lyr pre{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.45;margin:8px 0 0;max-height:260px;overflow:auto}
 /* BD */
 .comic-gen{max-width:min(560px,100%)}.comic{background:#fff;border-radius:14px;padding:8px;border:1px solid var(--line)}
 .comic-title{font:900 20px/1.2 system-ui,"Noto Sans Arabic",sans-serif;color:#111;text-align:center;padding:4px 6px 8px}
@@ -2675,7 +2675,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   const outMsg = out.closest('.msg'); outMsg.hidden = true;
   const extra = []; let pending = null, handled = 0, raw = '', reply = '';
   // ⏳ Carta "sto lavorando" mentre Sahbi scrive il codice di un sito (il codice lungo non si vede mentre arriva).
-  let work = null;
+  let work = null, musicWin = null;
   const showWork = (label, lines) => {
     if (!work) { wait.remove(); work = el('div', 'work-card'); work.append(el('span', 'wk-spin'), el('span', 'wk-txt')); outMsg.hidden = false; out.after(work); }
     work.querySelector('.wk-txt').textContent = lines ? `${label} · ${lines} ${tr('lignes')}` : label;
@@ -2718,9 +2718,15 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     };
   })();
   const onFrame = (f) => {
-    if (f.type === 'working') { showWork(f.label === 'music' ? tr('🎵 Sahbi compose ta musique… (environ 1 minute)') : tr('⏳ Sahbi prépare le résultat…')); return; }
+    if (f.type === 'working' && f.label === 'music') {
+      // 🎵 La finestra della musica si apre SUBITO: equalizzatore animato e secondi che passano, poi il lettore.
+      wait.remove(); outMsg.hidden = false;
+      if (!musicWin) { musicWin = musicPending(); out.after(musicWin.el); }
+      return;
+    }
+    if (f.type === 'working') { showWork(tr('⏳ Sahbi prépare le résultat…')); return; }
     if (f.type === 'music') {
-      work?.remove?.(); work = null; musicBubble(f.url, f.title, f.lyrics);
+      work?.remove?.(); work = null; musicWin?.stop(); musicWin?.el.remove(); musicWin = null; musicBubble(f.url, f.title, f.lyrics);
       extra.push({ role: 'assistant', kind: 'music', content: f.title || 'Musique', id: f.id || null, lyrics: f.lyrics || '' });
       library = null; return;
     }
@@ -2787,7 +2793,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     scroll();
   }
   // ■ Stop: si tiene solo il testo già mostrato, senza errori.
-  if (ctrl.stopped) { reply = flow.stop(); pending?.remove(); pending = null; work?.remove(); work = null; }
+  if (ctrl.stopped) { reply = flow.stop(); pending?.remove(); pending = null; work?.remove(); work = null; musicWin?.stop(); musicWin?.el.remove(); musicWin = null; }
   if (pending) {
     const img = await recoverImage(sentAt, pending);
     pending.done?.(); pending.remove(); pending = null;
@@ -2799,7 +2805,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   }
   await flow.end();
   wait.remove();
-  work?.remove(); work = null; out.textContent = reply;
+  work?.remove(); work = null; musicWin?.stop(); musicWin?.el.remove(); musicWin = null; out.textContent = reply;
   if (!reply.trim()) {
     out.closest(".msg").remove();
     // Niente di visibile (né testo, né immagine, né video): sempre un messaggio con "↻ Réessayer".
@@ -2879,6 +2885,16 @@ function musicView(url, title, lyrics) {
   );
   box.appendChild(row);
   return box;
+}
+function musicPending() {
+  const box = el('div', 'gen music-gen'); const card = el('div', 'music-card mc-wait');
+  const h = el('div', 'mc-head'); h.append(el('span', 'mc-ic', '🎵'), el('b', '', tr('Sahbi compose ta musique…')));
+  const eq = el('div', 'mc-eq'); for (let i = 0; i < 14; i++) { const b = el('i'); b.style.animationDelay = `${(i * 0.13) % 1}s`; eq.appendChild(b); }
+  const t = el('small', '', ''); const t0 = Date.now();
+  const tick = () => { const sec = Math.round((Date.now() - t0) / 1000); t.textContent = tr('{s} s · environ 1 minute', { s: sec }); };
+  tick(); const iv = setInterval(tick, 1000);
+  card.append(h, eq, t); box.appendChild(card);
+  return { el: box, stop: () => clearInterval(iv) };
 }
 function musicBubble(url, title, lyrics) {
   const m = el('div', 'msg bot'); m.appendChild(avatar()); m.appendChild(musicView(url, title, lyrics)); msgsEl.appendChild(m); scroll();

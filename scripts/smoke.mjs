@@ -22,7 +22,9 @@ await step('Claude per i siti e musica', async () => {
   const h = await (await fetch(`${BASE}/api/admin?health=1`)).json();
   if (h.claude === null) return '⚠️ chiave Claude non messa (siti con OpenAI)';
   must(h.claude === true, `Claude non funziona: ${h.claude}`);
-  return `Claude ok${h.music ? ', musica ok' : ', musica: chiave deAPI non messa'}`;
+  let mus = 'musica: chiave deAPI non messa';
+  if (h.music) { const m = await (await fetch(`${BASE}/api/config?musicprobe=1`)).json(); must(m.ok, `deAPI musica rifiuta: ${m.status} ${m.detail}`); mus = 'musica ok (prezzo deAPI: ' + (m.detail || '').slice(0, 80) + ')'; }
+  return `Claude ok, ${mus}`;
 });
 await step('Salute del server', async () => {
   const r = await fetch(`${BASE}/api/admin?health=1`); const h = await r.json();

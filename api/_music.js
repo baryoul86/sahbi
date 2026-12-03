@@ -102,3 +102,13 @@ export async function makeMusic(userId, raw, { limit, onWait = () => {}, deadlin
     return { ok: false, error: 'upstream', message: 'Impossible de créer la musique maintenant.' };
   }
 }
+
+// Prova senza costi: chiede a deAPI il PREZZO di un brano (verifica chiave, modello e campi). Usata dal controllo completo.
+export async function musicProbe() {
+  if (!musicOn()) return { ok: null };
+  const model = env('DEAPI_MUSIC_MODEL', 'AceStep_1_5_XL_Turbo_INT8');
+  const turbo = /turbo/i.test(model);
+  const r = await fetch(`${API}/audio/music/price`, { method: 'POST', headers: { ...H(), 'content-type': 'application/json' }, body: JSON.stringify({ model, duration: 90, inference_steps: turbo ? 8 : 40, guidance_scale: turbo ? 1 : 5, caption: 'pop, piano', lyrics: '[Instrumental]' }) }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+  const t = await r.text().catch(() => '');
+  return { ok: r.ok, status: r.status, detail: t.slice(0, 300) };
+}
