@@ -43,6 +43,21 @@ async function checkStripe() {
   } catch (e) { return { ok: false, detail: e.message }; }
 }
 
+// 🧠 Claude: la chiave funziona? (lista dei modelli: gratis, nessun token). Risultato tenuto 5 minuti.
+let claudeCache = { at: 0, v: null };
+async function checkClaude() {
+  if (!env('ANTHROPIC_API_KEY')) return null;
+  if (Date.now() - claudeCache.at < 300000) return claudeCache.v;
+  let v = false;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': env('ANTHROPIC_API_KEY'), 'anthropic-version': '2023-06-01' } });
+    if (r.ok) { const ids = ((await r.json()).data || []).map((m) => m.id); const want = env('CLAUDE_SITE_MODEL', 'claude-haiku-5-5'); v = ids.some((id) => id === want || id.startsWith(want)) ? true : `modello ${want} non trovato`; }
+    else v = `errore ${r.status}`;
+  } catch { v = 'rete'; }
+  claudeCache = { at: Date.now(), v };
+  return v;
+}
+
 export async function health(deep) {
   const [db, openai] = await Promise.all([checkDb(), checkOpenAI(deep)]);
   return {
@@ -60,8 +75,8 @@ export async function GET(request) {
   const q = new URL(request.url).searchParams;
 
   if (q.get('health')) {
-    const [h, visits] = await Promise.all([health(false), rpc('visit_stats', {}).then(() => true).catch(() => false)]);
-    return json({ ok: allOk(h), db: h.db.ok, openai: h.openai.ok, video: h.video.ok, visits, at: new Date().toISOString() }, allOk(h) ? 200 : 503);
+    const [h, visits, claude] = await Promise.all([health(false), rpc('visit_stats', {}).then(() => true).catch(() => false), checkClaude()]);
+    return json({ ok: allOk(h), db: h.db.ok, openai: h.openai.ok, video: h.video.ok, visits, claude, music: env('DEAPI_API_KEY') ? true : null, at: new Date().toISOString() }, allOk(h) ? 200 : 503);
   }
 
   if (q.get('cron')) {
