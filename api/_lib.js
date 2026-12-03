@@ -115,6 +115,7 @@ const TRIAL_LIMITS = () => ({
   tts: Number(env('TRIAL_TTS_DAILY_LIMIT', '60')),
   video: 0,
   site: Number(env('TRIAL_SITE_DAILY_LIMIT', '20')),
+  music: Number(env('TRIAL_MUSIC_MONTHLY_LIMIT', '1')),
 });
 export const TRIAL_DAYS = () => Number(env('TRIAL_DAYS', '3'));
 export const limits = (pro = false, trial = false) => (pro && trial ? TRIAL_LIMITS() : pro
@@ -125,6 +126,7 @@ export const limits = (pro = false, trial = false) => (pro && trial ? TRIAL_LIMI
       tts: Number(env('PRO_TTS_DAILY_LIMIT', '100')),
       video: Number(env('PRO_VIDEO_MONTHLY_LIMIT', '3')), // video al MESE (creati con l'IA + caricati nei siti)
       site: Number(env('PRO_SITE_DAILY_LIMIT', '40')), // messaggi al giorno nella chat dei siti (scrivono molto codice)
+      music: Number(env('PRO_MUSIC_MONTHLY_LIMIT', '10')), // brani al MESE
     }
   : {
       chat: Number(env('FREE_CHAT_DAILY_LIMIT', '15')),
@@ -133,6 +135,7 @@ export const limits = (pro = false, trial = false) => (pro && trial ? TRIAL_LIMI
       tts: Number(env('FREE_TTS_DAILY_LIMIT', '0')),
       video: Number(env('FREE_VIDEO_MONTHLY_LIMIT', '0')),
       site: Number(env('FREE_SITE_DAILY_LIMIT', '5')), // messaggi al giorno nella chat "Créer un site internet"
+      music: Number(env('FREE_MUSIC_MONTHLY_LIMIT', '0')),
     });
 
 // Profilo dell'utente (creato se manca) con il campo "pro" già calcolato.

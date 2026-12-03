@@ -430,6 +430,11 @@ a.s-row[hidden]{display:none}
 .msg.me .doc-tag{display:block;font-size:13px;opacity:.85;margin-bottom:4px}
 /* Pulsante conversazione vocale (al posto di "envoyer" quando la casella è vuota) */
 .talk{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;flex:0 0 44px;background:var(--fg);color:var(--night)}
+/* Musica */
+.gmusic{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#1e1b4b,#be185d);color:#fff;padding:8px;box-sizing:border-box}.gmusic span{font-size:30px}.gmusic small{font-size:11px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.music-card{background:linear-gradient(135deg,#1e1b4b,#4c1d95 55%,#be185d);color:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:260px;max-width:420px}
+.mc-head{display:flex;align-items:center;gap:10px}.mc-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px}.mc-head b{font-size:17px}
+.music-card audio{width:100%}.mc-lyr summary{cursor:pointer;font-weight:700;opacity:.9}.mc-lyr pre{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.45;margin:8px 0 0;max-height:260px;overflow:auto}
 /* BD */
 .comic-gen{max-width:min(560px,100%)}.comic{background:#fff;border-radius:14px;padding:8px;border:1px solid var(--line)}
 .comic-title{font:900 20px/1.2 system-ui,"Noto Sans Arabic",sans-serif;color:#111;text-align:center;padding:4px 6px 8px}
@@ -2346,6 +2351,7 @@ function render() {
     else if (m.kind === 'book') bookCard(m);
     else if (m.kind === 'image') storedImageBubble(m);
     else if (m.kind === 'comic') storedComicBubble(m);
+    else if (m.kind === 'music') storedMusicBubble(m);
     else if (m.kind === 'video') videoBubble(m.id, m.content);
     else if (m.role === 'user' && m.photo) userPhotoBubble(m.thumb || null, m.thumb ? m.content : `📷 ${m.content}`);
     else if (m.role === 'user' && m.doc) bubble('user', `📄 ${m.doc}\n${m.content}`);
@@ -2488,6 +2494,7 @@ $('tempChat')?.addEventListener('click', () => { closeAll(); newChat(); current.
 const SEP = '\u001e';
 const toApi = (m, isLast) => {
   if (m.kind === 'image') return { role: 'assistant', content: `[Image créée : ${m.content}]` };
+  if (m.kind === 'music') return { role: 'assistant', content: `[Musique créée : ${m.content}]` };
   if (m.kind === 'comic') return { role: 'assistant', content: `[BD créée : ${m.content}] ${(m.comic?.panels || []).map((p, i) => `(${i + 1}) ${[p.caption, ...(p.bubbles || []).map((b) => (b.who ? b.who + ': ' : '') + b.text)].filter(Boolean).join(' / ')}`).join(' ')}` };
   if (m.kind === 'reminder') return { role: 'assistant', content: `[Rappel créé : ${m.title} le ${m.start}]` };
   if (m.kind === 'book') return { role: 'assistant', content: `[Livre terminé et mis en PDF : ${m.book?.title || ''}]` };
@@ -2675,7 +2682,12 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     };
   })();
   const onFrame = (f) => {
-    if (f.type === 'working') { showWork(tr('⏳ Sahbi prépare le résultat…')); return; }
+    if (f.type === 'working') { showWork(f.label === 'music' ? tr('🎵 Sahbi compose ta musique… (environ 1 minute)') : tr('⏳ Sahbi prépare le résultat…')); return; }
+    if (f.type === 'music') {
+      work?.remove?.(); work = null; musicBubble(f.url, f.title, f.lyrics);
+      extra.push({ role: 'assistant', kind: 'music', content: f.title || 'Musique', id: f.id || null, lyrics: f.lyrics || '' });
+      library = null; return;
+    }
     if (f.type === 'energy') { current.energy = { pct: f.pct, at: Date.now() }; energyBar(outMsg, f.pct); return; }
     if (f.type === 'memory') { toast('🧠 Sahbi s’en souviendra.'); if (me) me.memoryStale = true; return; }
     if (f.type === 'reminder') { const r = { role: 'assistant', kind: 'reminder', content: `📅 ${f.title}`, title: f.title, start: f.start, notes: f.notes || '' }; reminderCard(r); extra.push(r); return; }
@@ -2810,6 +2822,41 @@ async function loadLibrary(force = false) {
   library = (await r.json()).images || [];
   return library;
 }
+// 🎵 Musica: lettore con titolo, testo da aprire, scarica e condividi.
+function musicView(url, title, lyrics) {
+  const box = el('div', 'gen music-gen');
+  const card = el('div', 'music-card');
+  const h = el('div', 'mc-head'); h.append(el('span', 'mc-ic', '🎵'), el('b', '', title || 'Musique')); h.querySelector('b').dataset.noi18n = '';
+  const au = el('audio'); au.controls = true; au.preload = 'metadata'; au.src = url; au.crossOrigin = 'anonymous';
+  card.append(h, au);
+  if (lyrics && !/^\s*\[instrumental\]\s*$/i.test(lyrics)) {
+    const det = el('details', 'mc-lyr'); det.append(el('summary', '', tr('Paroles')));
+    const pre = el('pre', '', lyrics); pre.dir = 'auto'; pre.dataset.noi18n = ''; det.appendChild(pre); card.appendChild(det);
+  }
+  box.appendChild(card);
+  const name = `${(title || 'musique').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40) || 'musique'}.mp3`;
+  const blob = async () => { const r = await fetch(url); if (!r.ok) throw new Error('dl'); return r.blob(); };
+  const row = el('div', 'actions');
+  row.append(
+    actBtn('pdf', tr('⬇️ Télécharger'), async () => { try { const b = await blob(); const a = el('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch { toast(tr('Téléchargement impossible.')); } }, true),
+    actBtn('share', 'Partager', async () => { try { const b = await blob(); const f = new File([b], name, { type: 'audio/mpeg' }); if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], title }); else { const a = el('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); } } catch (e) { if (e?.name !== 'AbortError') toast(tr('Partage impossible.')); } }, true),
+  );
+  box.appendChild(row);
+  return box;
+}
+function musicBubble(url, title, lyrics) {
+  const m = el('div', 'msg bot'); m.appendChild(avatar()); m.appendChild(musicView(url, title, lyrics)); msgsEl.appendChild(m); scroll();
+}
+function storedMusicBubble(m) {
+  const mEl = el('div', 'msg bot'); mEl.appendChild(avatar());
+  const ph = el('div', 'gen'); const p = el('div', 'ph', '🎵'); ph.appendChild(p); mEl.appendChild(ph); msgsEl.appendChild(mEl);
+  if (!m.id) { p.textContent = 'Musique non enregistrée'; p.style.animation = 'none'; return; }
+  loadLibrary().then((list) => {
+    const it = list.find((x) => x.id === m.id);
+    if (!it) { p.textContent = 'Musique supprimée'; p.style.animation = 'none'; return; }
+    ph.replaceWith(musicView(it.url, m.content, m.lyrics));
+  }).catch(() => { p.textContent = 'Musique indisponible'; p.style.animation = 'none'; });
+}
 // 💬 BD: il disegno (senza testo) + i balloon scritti da Sahbi sopra, sempre leggibili (anche in arabo).
 function panelBox(c, i) {
   const col = c.dir === 'rtl' ? 1 - (i % 2) : i % 2, row = Math.floor(i / 2);
@@ -2920,7 +2967,9 @@ async function openLibrary() {
   for (const it of list) {
     const isVid = it.kind === 'video';
     const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', it.prompt || (isVid ? 'Vidéo' : 'Image'));
-    if (isVid) {
+    if (it.kind === 'music') {
+      const t = el('div', 'gmusic'); t.append(el('span', '', '🎵'), el('small', '', (it.prompt || 'Musique').split(' — ')[0])); b.appendChild(t);
+    } else if (isVid) {
       const v = el('video'); v.src = `${it.url}#t=0.5`; v.muted = true; v.playsInline = true; v.preload = 'metadata';
       b.append(v, el('span', 'play', '▶ Vidéo'));
     } else {
@@ -2932,8 +2981,8 @@ async function openLibrary() {
 let viewing = null;
 function openViewer(it) {
   viewing = it; $('viewer').hidden = false;
-  const isVid = it.kind === 'video';
-  $('vTitle').textContent = isVid ? 'Vidéo' : 'Image';
+  const isVid = it.kind === 'video' || it.kind === 'music'; // il lettore video suona anche gli mp3
+  $('vTitle').textContent = it.kind === 'music' ? 'Musique' : isVid ? 'Vidéo' : 'Image';
   $('vImg').hidden = isVid; $('vVid').hidden = !isVid;
   if (isVid) { $('vVid').src = it.url; $('vImg').removeAttribute('src'); }
   else { $('vVid').pause(); $('vVid').removeAttribute('src'); $('vImg').src = it.url; }
@@ -2951,7 +3000,7 @@ $('vDelete').addEventListener('click', async () => {
   const r = await api(`/api/library?id=${encodeURIComponent(viewing.id)}`, { method: 'DELETE' }).catch(() => null);
   if (!r?.ok) { toast('Impossible de supprimer. Réessaie.'); return; }
   library = (library || []).filter((x) => x.id !== viewing.id);
-  $('viewer').hidden = true; $('vVid').pause(); toast(viewing.kind === 'video' ? 'Vidéo supprimée.' : 'Image supprimée.');
+  $('viewer').hidden = true; $('vVid').pause(); toast(viewing.kind === 'music' ? 'Musique supprimée.' : viewing.kind === 'video' ? 'Vidéo supprimée.' : 'Image supprimée.');
   if (!$('gallery').hidden) openLibrary();
 });
 

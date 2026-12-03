@@ -1,4 +1,5 @@
 import { env, fail, getUserId, useCredit, refundCredit, useSiteCredit, refundSiteCredit, getEnergy, addEnergy, SITE_ENERGY, getPlan, openaiHeaders, OPENAI, generateImage, parsePhoto } from './_lib.js';
+import { MUSIC_TOOL, makeMusic, musicOn } from './_music.js';
 import { claudeFetch, claudeOn, isClaude } from './_claude.js';
 import { COMIC_TOOL, COMIC_MODE, comicData, comicPrompt, comicGuide } from './_comic.js';
 import { siteSkill } from './_site_skills.js';
@@ -414,6 +415,7 @@ const TOOLS = [{
 
 const VIDEO_ON = `Video:
 - PUOI creare video di 8 secondi con lo strumento create_video, proprio come crei immagini. Non dire mai che non puoi creare video.
+- PUOI creare canzoni e musiche (mp3, Sahbi Pro) con lo strumento create_music, quando c'è: scrivi tu testo originale e stile. Mai testi di canzoni esistenti.
 - Usalo quando l'utente vuole un VIDEO o un'animazione, in qualsiasi lingua: "fammi un video", "fais une vidéo", "make a video", "anime ma photo", "dir lia video", "اعمل لي فيديو".
 - Chiamalo SUBITO, nella stessa risposta: non chiedere conferme, non proporre opzioni, non mostrare il prompt all'utente. Al massimo una frase breve, per esempio "Je crée ta vidéo, ça prend environ une minute."
 - Nel prompt scrivi in inglese la scena, il movimento, la camera, lo stile e i suoni. Con from_photo = true il video parte dalla foto appena inviata (per animarla).
@@ -711,7 +713,7 @@ export async function POST(request) {
   const imgOpts = (edit) => ({ limit: limits.image, photo: edit ? photo : null, userText: ownWords.slice(0, 1500), history: recent });
   const vidOpts = (fromPhoto) => ({ pro, limit: limits.video, photo: fromPhoto ? photo : null });
   const media = videoEnabled() ? [...TOOLS, VIDEO_TOOL] : TOOLS;
-  const tools = [...media, WEATHER_TOOL, SEARCH_TOOL, REMINDER_TOOL, ...(body?.mode === 'website' ? [GAME_TOOL] : []), ...(body?.mode === 'comic' ? [COMIC_TOOL] : [])];
+  const tools = [...media, WEATHER_TOOL, SEARCH_TOOL, REMINDER_TOOL, ...(body?.mode === 'website' ? [GAME_TOOL] : []), ...(body?.mode === 'comic' ? [COMIC_TOOL] : []), ...(!body?.mode && musicOn() ? [MUSIC_TOOL] : [])];
   const NAMES = media.map((t) => t.function.name); // strumenti che creano immagini o video
   // Esegue lo strumento scelto dal modello e restituisce i messaggi di controllo per il telefono.
   // Foto + "trasformala": si parte SEMPRE dalla foto dell'utente, anche se il modello dimentica edit_photo.
@@ -1053,6 +1055,16 @@ export async function POST(request) {
         const text = `${intro}\n\n\`\`\`html\n${html}\n\`\`\`\n\n${outro}`;
         reply += text;
         controller.enqueue(encoder.encode(text));
+        return;
+      }
+      if (tool.name === 'create_music') {
+        const say = (t) => { reply += t; controller.enqueue(encoder.encode(t)); };
+        if (!pro) { say('🎵 La création de musique est incluse dans Sahbi Pro.'); return; }
+        controller.enqueue(encoder.encode(frame({ type: 'working', label: 'music' })));
+        const r = await makeMusic(userId, parseJSON(tool.args), { limit: limits.music, onWait: () => { try { controller.enqueue(encoder.encode(frame({ type: 'ping' }))); } catch { /* chiuso */ } }, deadline: t0 + 270000 });
+        if (!r.ok) { say(`🎵 ${r.message}`); return; }
+        controller.enqueue(encoder.encode(frame({ type: 'music', id: r.id, url: r.url, title: r.title, lyrics: r.lyrics, remaining: r.remaining, limit: r.limit })));
+        reply += `[Musique créée : ${r.title}]`;
         return;
       }
       if (tool.name === 'create_comic') {
