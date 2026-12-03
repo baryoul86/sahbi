@@ -142,6 +142,9 @@ async function review(request) {
   const d = await r.json().catch(() => ({}));
   const tokenHash = d.hashed_token || d.properties?.hashed_token;
   if (!r.ok || !tokenHash) return json({ ok: false, message: 'Connexion impossible pour le moment.' }, 502);
+  // Il compte de test (Apple + prove automatiche) riparte da zero a ogni accesso: il revisore non trova mai il limite del giorno già finito.
+  const uid = d.id || d.user?.id;
+  if (uid) await fetch(`${supabaseUrl()}/rest/v1/usage?user_id=eq.${encodeURIComponent(uid)}`, { method: 'DELETE', headers: H }).catch(() => {});
   return json({ ok: true, tokenHash });
 }
 

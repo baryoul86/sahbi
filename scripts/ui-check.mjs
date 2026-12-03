@@ -45,7 +45,7 @@ for (const [i, s] of [[2, 1], [3, 5], [4, 15], [5, 30], [6, 50]]) {
   console.log(`dopo ${s}s`, JSON.stringify(st));
 }
 // Schermata Pro: il pulsante d'abbonamento deve essere visibile (Apple 2.1b).
-await page.evaluate(() => { try { openSheet(); } catch (e) { console.log('openSheet', e.message); } });
+await page.evaluate(() => { const b = document.getElementById('plusBtn') || [...document.querySelectorAll('header button, button')].find((x) => /^\s*Pro/.test(x.textContent)); b?.click(); });
 await new Promise((ok) => setTimeout(ok, 1500));
 await page.screenshot({ path: 'ui-shots/7-pro.png' });
 console.log('pro:', JSON.stringify(await page.evaluate(() => ['payApple', 'appleLegal', 'appNote', 'payCard'].map((id) => { const e = document.getElementById(id); return `${id}=${e && !e.hidden && e.offsetParent ? 'VISIBILE' : 'nascosto'}`; }))));
