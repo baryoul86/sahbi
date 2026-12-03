@@ -3860,6 +3860,7 @@ $('supShotFile').addEventListener('change', async (e) => {
 $('supSend').addEventListener('click', async () => {
   const message = $('supText').value.trim();
   if (message.length < 3) { $('supText').focus(); toast(tr('Décris ton problème en quelques mots.')); return; }
+  if (!(await aiConsent())) return; // la risposta automatica dell'assistenza usa OpenAI
   const btn = $('supSend'); btn.disabled = true; btn.textContent = tr('Envoi… Sahbi lit ton message');
   const r = await api('/api/me?support=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, shot: supShot, meta: await supMeta() }) }).catch(() => null);
   const d = await r?.json().catch(() => ({})) || {};

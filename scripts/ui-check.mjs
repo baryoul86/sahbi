@@ -16,7 +16,9 @@ const ref = new URL(cfg.supabaseUrl).hostname.split('.')[0];
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-await page.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36');
+const IPAD = process.env.UI_DEVICE === 'ipad';
+if (IPAD) await page.setViewport({ width: 820, height: 1180, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await page.setUserAgent(IPAD ? 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 SahbiIOS' : 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36');
 page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log(`[console.${m.type()}]`, m.text().slice(0, 300)); });
 page.on('pageerror', (e) => console.log('[pageerror]', String(e.message || e).slice(0, 400)));
 page.on('requestfailed', (q) => console.log('[requestfailed]', q.url().slice(0, 120), q.failure()?.errorText));
@@ -32,10 +34,19 @@ await new Promise((ok) => setTimeout(ok, 1500));
 await page.screenshot({ path: 'ui-shots/1-open.png' });
 await page.type('#msg', TEXT);
 await page.evaluate(() => document.getElementById('form').requestSubmit());
+await new Promise((ok) => setTimeout(ok, 1200));
+await page.screenshot({ path: 'ui-shots/1b-consent.png' });
+const yes = await page.evaluate(() => { const b = document.querySelector('.aiok .yes'); if (!b) return 'nessuna finestra'; const r = b.getBoundingClientRect(), cs = getComputedStyle(b); b.click(); return `pulsante ${Math.round(r.width)}x${Math.round(r.height)} sfondo ${cs.backgroundColor} testo ${cs.color}`; });
+console.log('consenso:', yes);
 for (const [i, s] of [[2, 1], [3, 5], [4, 15], [5, 30], [6, 50]]) {
   await new Promise((ok) => setTimeout(ok, (s - (i === 2 ? 0 : [0, 0, 1, 5, 15, 30][i - 1])) * 1000));
   await page.screenshot({ path: `ui-shots/${i}-after-${s}s.png` });
   const st = await page.evaluate(() => ({ loading: !!document.querySelector('.msg.loading'), bots: document.querySelectorAll('.msg.bot').length, last: (document.querySelector('#msgs .msg:last-child')?.innerText || '').slice(0, 160) }));
   console.log(`dopo ${s}s`, JSON.stringify(st));
 }
+// Schermata Pro: il pulsante d'abbonamento deve essere visibile (Apple 2.1b).
+await page.evaluate(() => { try { openSheet(); } catch (e) { console.log('openSheet', e.message); } });
+await new Promise((ok) => setTimeout(ok, 1500));
+await page.screenshot({ path: 'ui-shots/7-pro.png' });
+console.log('pro:', JSON.stringify(await page.evaluate(() => ['payApple', 'appleLegal', 'appNote', 'payCard'].map((id) => { const e = document.getElementById(id); return `${id}=${e && !e.hidden && e.offsetParent ? 'VISIBILE' : 'nascosto'}`; }))));
 await browser.close();

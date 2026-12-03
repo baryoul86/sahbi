@@ -5,6 +5,7 @@ on:
     inputs:
       shortcut: { description: 'Scorciatoia', default: 'Cupidon' }
       text: { description: 'Messaggio', default: 'Quindi perché sono single? Come devo interagire con una ragazza?' }
+      device: { description: 'phone o ipad', default: 'phone' }
 permissions:
   contents: read
 jobs:
@@ -17,6 +18,7 @@ jobs:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       UI_SHORTCUT: ${{ inputs.shortcut }}
       UI_TEXT: ${{ inputs.text }}
+      UI_DEVICE: ${{ inputs.device }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
