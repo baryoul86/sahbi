@@ -3212,9 +3212,9 @@ function renderSheet() {
   // App Android: Google Play Billing (il pulsante appare solo se l'app lo supporta).
   $('payPlay').hidden = !playOk; $('appNote').hidden = playOk;
   // App iPhone: abbonamento Apple (StoreKit).
-  $('payApple').hidden = !appleOk; $('appleLegal').hidden = !appleOk; if (appleOk) $('appNote').hidden = true;
-  // iPhone: niente frase "arriva presto" (Apple la considera un contenuto provvisorio). Se l'App Store non risponde, si riprova.
-  if (IOS_APP && !appleOk) { $('appNote').textContent = tr('Connexion à l’App Store… Si le bouton n’apparaît pas, vérifie ta connexion et rouvre cette page.'); initApple().then(() => { if (appleOk && !$('sheet').hidden) openSheet(); }); }
+  // App iPhone/iPad: il pulsante Apple è SEMPRE visibile (Apple 2.1b); il prezzo arriva appena l'App Store risponde.
+  $('payApple').hidden = !IOS_APP && !appleOk; $('appleLegal').hidden = !IOS_APP && !appleOk; if (appleOk || IOS_APP) $('appNote').hidden = true;
+  if (IOS_APP && !appleOk) initApple().then(() => { if (appleOk && !$('sheet').hidden) openSheet(); });
   if (applePrice) $('payAppleSub').textContent = tr('{p} par mois', { p: applePrice });
   if (playPrice) $('payPlaySub').textContent = tr('{p} par mois', { p: playPrice });
   // 🎁 Prova gratuita: sul sito (Lemon Squeezy) per chi non è mai stato Pro; su Android se Google Play la propone.
@@ -3291,8 +3291,9 @@ async function sendApple(jws) {
   return { ok: !!r?.ok, message: d.message };
 }
 async function payWithApple(b) {
-  if (!appleOk) { toast(tr('Le paiement Apple n’est pas disponible pour le moment.')); return; }
   b.disabled = true;
+  if (!appleOk) await initApple();
+  if (!appleOk) { b.disabled = false; toast(tr('Le paiement Apple n’est pas disponible pour le moment.')); return; }
   try {
     const r = await appleStore.buy({ id: cfg.payments.appleSku, user: userId || '' });
     if (r?.status === 'ok' && r.jws) {
