@@ -1,0 +1,13 @@
+# Legge un indirizzo pubblico di sahbi.bond e stampa la risposta (diagnosi).
+name: Prova indirizzo
+on:
+  workflow_dispatch:
+    inputs:
+      path: { description: 'Percorso (es. /api/config?musicprobe=1)', required: true }
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s -m 60 "https://www.sahbi.bond${{ inputs.path }}"; echo

@@ -104,11 +104,23 @@ export async function makeMusic(userId, raw, { limit, onWait = () => {}, deadlin
 }
 
 // Prova senza costi: chiede a deAPI il PREZZO di un brano (verifica chiave, modello e campi). Usata dal controllo completo.
-export async function musicProbe() {
+export async function musicProbe(submit = false) {
+  if (submit) return musicSubmitProbe();
   if (!musicOn()) return { ok: null };
   const model = env('DEAPI_MUSIC_MODEL', 'AceStep_1_5_XL_Turbo_INT8');
   const turbo = /turbo/i.test(model);
   const r = await fetch(`${API}/audio/music/price`, { method: 'POST', headers: { ...H(), 'content-type': 'application/json' }, body: JSON.stringify({ model, duration: 90, inference_steps: turbo ? 8 : 40, guidance_scale: turbo ? 1 : 5, caption: 'pop, piano', lyrics: '[Instrumental]' }) }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
   const t = await r.text().catch(() => '');
   return { ok: r.ok, status: r.status, detail: t.slice(0, 300) };
+}
+
+// Prova vera (brano di 10 s, costo minimo), al massimo una ogni 10 minuti: mostra l'errore esatto di deAPI.
+async function musicSubmitProbe() {
+  if (!musicOn()) return { ok: null };
+  try { const go = await rpc('admin_alert', { p_kind: 'music_probe', p_message: 'prova musica', p_every_minutes: 10 }); if (go === false) return { ok: null, detail: 'attendre 10 minutes' }; } catch { /* db */ }
+  const model = env('DEAPI_MUSIC_MODEL', 'AceStep_1_5_XL_Turbo_INT8'); const turbo = /turbo/i.test(model);
+  const fd = new FormData();
+  for (const [k, v] of Object.entries({ model, caption: 'pop, piano, calm', lyrics: '[Instrumental]', duration: '10', inference_steps: turbo ? '8' : '40', guidance_scale: turbo ? '1' : '5', seed: '-1', format: 'mp3' })) fd.append(k, v);
+  const r = await fetch(`${API}/audio/music`, { method: 'POST', headers: H(), body: fd }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+  return { ok: r.ok, status: r.status, detail: (await r.text().catch(() => '')).slice(0, 400) };
 }
