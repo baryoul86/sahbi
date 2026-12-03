@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 'k', OPENAI_API_KEY: 'sk-test', DEAPI_API_KEY: 'deapi-test', MEMORY_ENABLED: 'false' });
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
 const args = { title: 'Nour', caption: 'raï, festive, mandole, darbuka, male vocals, 110 bpm', lyrics: '[verse]\nYa layla\n[chorus]\nNour nour', duration: 500, vocal_language: 'ar' };
-let pro = true, sent = null, uploaded = null, tools = [], credit = 9;
+let pro = true, sent = null, uploaded = null, tools = [], credit = 9, choice = null, imgCalled = false;
 globalThis.fetch = async (url, opt = {}) => {
   if (url.startsWith('https://sb.test/auth/v1/user')) return J({ id: '11111111-1111-4111-8111-111111111111' });
   if (url.includes('/rpc/get_profile')) return J(pro ? { pro_until: '2099-01-01' } : {});
@@ -14,8 +14,9 @@ globalThis.fetch = async (url, opt = {}) => {
   if (url === 'https://cdn.deapi.test/x.mp3') return new Response('ID3MP3');
   if (url.includes('/storage/v1/object/sign/')) return J({ signedURL: '/object/sign/images/u/x.mp3?token=1' });
   if (url.includes('/storage/v1/object/images/')) { uploaded = opt.headers['content-type']; return J({}); }
+  if (url.endsWith('/images/generations') || url.endsWith('/images/edits')) { imgCalled = true; return J({ data: [] }); }
   if (url.endsWith('/chat/completions')) {
-    tools = (JSON.parse(opt.body).tools || []).map((t) => t.function.name);
+    const bb = JSON.parse(opt.body); tools = (bb.tools || []).map((t) => t.function.name); choice = bb.tool_choice;
     const d = { choices: [{ delta: { tool_calls: [{ index: 0, id: 'm1', function: { name: 'create_music', arguments: JSON.stringify(args) } }] } }] };
     return new Response(`data: ${JSON.stringify(d)}\n\ndata: [DONE]\n\n`);
   }
@@ -34,4 +35,9 @@ credit = -1; out = await (await POST(req())).text(); assert.match(out, /toutes t
 // Gratuiti: niente brano.
 pro = false; sent = null; credit = 9; out = await (await POST(req())).text();
 assert.equal(sent, null); assert.match(out, /Sahbi Pro/);
+// Il caso dello screenshot: "stile arabo" → brano, mai immagine.
+pro = true; credit = 9; imgCalled = false;
+const r2 = await POST(new Request('https://w/api/chat', { method: 'POST', headers: { authorization: 'Bearer t' }, body: JSON.stringify({ messages: [{ role: 'user', content: 'Fais-moi une chanson Creami una musica dance house stile arabo.' }] }) }));
+const o2 = await r2.text();
+assert.equal(choice?.function?.name, 'create_music'); assert.equal(imgCalled, false); assert.doesNotMatch(o2, /image_error/);
 console.log('music OK');

@@ -29,6 +29,9 @@ function detectLang(text) {
 }
 // Richieste chiarissime di immagine: lo strumento si chiama SUBITO, senza testo né domande.
 const STYLE_ASK = /(trasform|transform|stile|style|disney|pixar|dreamworks|ghibli|cartoon|cartone|anime|manga|3d|aquarell|acquerell|watercolor|bande dessin|fumetto|comic|sfondo|fond\b|arrière-plan|background|détour|detour|scontorn|ritaglia|togli|rimuovi|enlève|enleve|retire|remove|aggiungi|ajoute|add |cambia|change|modifi|metti|mets|put |colora|colorie|ringiovan|invecchia|sorrid|حوّل|حول|ستايل|كرتون|خلفية|احذف|شيل|زيد|بدّل|بدل|غيّر|غير)/i;
+// 🎵 Richiesta di musica (verbo + canzone/musica): si crea il brano, MAI un'immagine.
+const MUSIC_WORDS = /(chanson|musique|musica|canzone|brano|\bsong|\bmusic|jingle|\brap\b|\bra[iï]\b|\bbeat\b|instrumental|m[ée]lodie|melodia|berceuse|ninna ?nanna|lullaby|أغنية|اغنية|اغنيه|موسيقى|موسيقي|ghnya|ghenya|ghania|mousi9a|mosi9a)/i;
+const MUSIC_REQ = new RegExp(`(fais|fait|crée|cree|compose|écris|ecris|génère|genere|fammi|fai|crea|creami|componi|scrivi|genera|voglio|vorrei|make|create|compose|write|generate|i want|اصنع|اعمل|سوي|ألف|الف|بغيت|dir ?li|bghit|3mel).{0,60}${MUSIC_WORDS.source}`, 'i');
 const NOT_IMAGE = /(vid[ée]o|فيديو|\banime[rz]?\s+(ma|la|cette|mon)|\banima|\bprompt\b)/i;
 const IMAGE_REQ = /^(dessine|disegna|draw|ارسم|rsem|rsemli|zeichne|dibuja|desenha|çiz|нарисуй)\b|^(?!.*\bprompt\b).*(fammi|fai|crea|creami|disegna|disegnami|genera|voglio|vorrei|dessine|fais[- ]moi|fait[- ]moi|crée|cree|génère|genere|je veux|je voudrais|draw|make me|create|generate|i want|i'?d like|haz|hazme|crea|dibuja|genera|faz|cria|erstelle|mach|zeichne|oluştur|çiz|yap|создай|нарисуй|сделай|ارسم|اصنع|اعمل لي|اعملي|سوي لي|بدي|بغيت|عايز|ابغى|dir ?li|dirli|sawer|rsem|3mel li|bghit).{0,40}(immagine|image|imagen|imagem|bild|resim|görsel|изображени|картин|foto|photo|dessin|disegno|dibujo|desenho|picture|drawing|صورة|صوره|رسم|tswira|tsawer|poster|affiche|logo|sticker|carte|biglietto)/i;
 // "Rifalla", "encore", "again", "3awed"... e le conferme "sì / oui / ok".
@@ -419,7 +422,7 @@ const TOOLS = [{
 
 const VIDEO_ON = `Video:
 - PUOI creare video di 8 secondi con lo strumento create_video, proprio come crei immagini. Non dire mai che non puoi creare video.
-- PUOI creare canzoni e musiche (mp3, Sahbi Pro) con lo strumento create_music, quando c'è: scrivi tu testo originale e stile. Mai testi di canzoni esistenti.
+- PUOI creare canzoni e musiche (mp3, Sahbi Pro) con lo strumento create_music, quando c'è: ZERO DOMANDE, chiamalo SUBITO scegliendo tu titolo, stile, durata (90 s) e lingua del canto (quella dell'utente; per "stile arabo" canta in arabo/darija con strumenti arabi); scrivi tu un testo originale. Mai testi di canzoni esistenti.
 - Usalo quando l'utente vuole un VIDEO o un'animazione, in qualsiasi lingua: "fammi un video", "fais une vidéo", "make a video", "anime ma photo", "dir lia video", "اعمل لي فيديو".
 - Chiamalo SUBITO, nella stessa risposta: non chiedere conferme, non proporre opzioni, non mostrare il prompt all'utente. Al massimo una frase breve, per esempio "Je crée ta vidéo, ça prend environ une minute."
 - Nel prompt scrivi in inglese la scena, il movimento, la camera, lo stile e i suoni. Con from_photo = true il video parte dalla foto appena inviata (per animarla).
@@ -760,8 +763,9 @@ export async function POST(request) {
   const modeChat = ['website', 'book', 'travel', 'business', 'whatsapp', 'coach', 'deen', 'comic', 'love'].includes(body?.mode);
   const TRANSFORM = /(trasform|transform|stile|style|disney|pixar|ghibli|cartoon|cartone|anime|manga|aquarell|acquerell|watercolor|ritaglia|scontorn|d[ée]tour|sfondo|arri[eè]re-plan|background|حوّل|حول|كرتون|خلفية)/i;
   const VIDEO_REQ = /(fammi|fai|crea|creami|genera|voglio|vorrei|fais|crée|cree|génère|genere|je veux|make|create|generate|i want|اعمل|بغيت|dir ?li).{0,40}(vid[ée]o|فيديو|clip)/i;
-  const askImg = (body?.mode === 'website' ? EXPLICIT_IMG.test(nowText) : (EXPLICIT_IMG.test(nowText) || (!NOT_IMAGE.test(nowText) && IMAGE_REQ.test(nowText))))
-    || (!!photo && TRANSFORM.test(nowText)) || VIDEO_REQ.test(nowText);
+  const musicAsk = !body?.mode && musicOn() && MUSIC_REQ.test(nowText);
+  const askImg = !musicAsk && ((body?.mode === 'website' ? EXPLICIT_IMG.test(nowText) : (EXPLICIT_IMG.test(nowText) || (!NOT_IMAGE.test(nowText) && IMAGE_REQ.test(nowText))))
+    || (!!photo && TRANSFORM.test(nowText)) || VIDEO_REQ.test(nowText));
   const offTopicImg = modeChat && body?.mode !== 'business' && !sitePhoto && !(body?.mode === 'website' && IN_SITE.test(nowText)) && askImg;
   // Nell'agente social le immagini dei post servono: lì restano attive.
   const noImage = (modeChat && body?.mode !== 'business') || siteEdit;
@@ -773,7 +777,7 @@ export async function POST(request) {
   const payload = {
     model, stream: true, tools: noImage ? tools.filter((t) => t.function.name !== 'create_image' && t.function.name !== 'create_video') : tools,
     // Foto + "trasformala in stile…", oppure "fammi un'immagine di…": si disegna subito, senza domande.
-    tool_choice: !sitePhoto && !noImage && (again || (!NOT_IMAGE.test(nowText) && ((photo && !body?.photoEarlier && STYLE_ASK.test(nowText)) || ((!photo || body?.photoEarlier) && IMAGE_REQ.test(nowText)))))
+    tool_choice: musicAsk && pro ? { type: 'function', function: { name: 'create_music' } } : !musicAsk && !sitePhoto && !noImage && (again || (!NOT_IMAGE.test(nowText) && ((photo && !body?.photoEarlier && STYLE_ASK.test(nowText)) || ((!photo || body?.photoEarlier) && IMAGE_REQ.test(nowText)))))
       ? { type: 'function', function: { name: 'create_image' } } : 'auto',
     messages: [{ role: 'system', content: SYSTEM.replace('{{VIDEO}}', videoEnabled() ? VIDEO_ON : VIDEO_OFF) + memoryPrompt(memory) + uiLangPrompt(body?.lang) + todayPrompt() + clientNowPrompt(body?.now) + langPrompt(detectLang(nowText) ? nowText : (again ? prevUserText : nowText)) + (body?.voice === true ? VOICE_STYLE : '') + (body?.mode === 'book' ? BOOK_MODE : body?.mode === 'travel' ? TRAVEL_MODE + countryHint(request) : body?.mode === 'website' ? WEBSITE_MODE + (pro ? WEBSITE_PRO : WEBSITE_FREE) + skill.prompt + (Number(body?.sitePhotos) > 0 ? `\n- In questa chat l'utente ha già mandato ${Math.min(12, Number(body.sitePhotos) | 0)} foto: foto1.jpg … foto${Math.min(12, Number(body.sitePhotos) | 0)}.jpg. Usale tutte nel sito.` : '') + (Number(body?.siteVideos) > 0 ? `\n- L'utente ha mandato anche ${Math.min(5, Number(body.siteVideos) | 0)} video: video1.mp4 … video${Math.min(5, Number(body.siteVideos) | 0)}.mp4. Mettili nel sito.` : '') : body?.mode === 'business' ? BUSINESS_MODE + countryHint(request) : body?.mode === 'whatsapp' ? WHATSAPP_MODE : body?.mode === 'coach' ? COACH_MODE : body?.mode === 'deen' ? DEEN_MODE : body?.mode === 'love' ? LOVE_MODE : body?.mode === 'comic' ? COMIC_MODE : (pro ? '' : WEBSITE_FREE_CHAT)) + (sitePhoto ? SITE_PHOTO_NOW(Number(body?.sitePhotos) | 0) : '') + (offTopicImg ? OFF_TOPIC_IMG_BASE + (body?.mode === 'website' ? `Se invece vuole quell'immagine DENTRO il sito, basta dirlo ("mettila nel sito").\n` : '') : siteEdit ? SITE_EDIT_NOW(body?.mode === 'website') : '') }, ...messages],
   };
@@ -864,6 +868,8 @@ export async function POST(request) {
     // L'utente ha mandato una foto e chiede di trasformarla: si crea l'immagine anche se il modello ha rifiutato o chiesto conferma.
     if (!tool.name && photo && !sitePhoto && !body?.photoEarlier && STYLE_ASK.test(lastText)) return 'create_image';
     if (tool.name || !PROMISE.test(reply) || REFUSAL.test(reply)) return null;
+    // Una canzone non è un'immagine ("stile arabo" non vuol dire disegno).
+    if (MUSIC_WORDS.test(lastText) || musicAsk) return null;
     // Un sito o una pagina web non è un'immagine: in quel caso si fa scrivere il codice (deliverNow).
     if (/(sito|site|pagina|page web|landing|html|codice|موقع)/i.test(reply + ' ' + lastText) && !/(image|immagine|photo|foto|صورة)/i.test(lastText)) return null;
     if (!noImage && videoEnabled() && VIDEO_WORDS.test(reply) && asked(VIDEO_WORDS)) return 'create_video';
@@ -912,7 +918,7 @@ export async function POST(request) {
       // Mentre si crea l'immagine (fino a 1-2 minuti) si manda un piccolo segnale ogni 8 secondi:
       // così il telefono e la rete non chiudono la connessione credendola ferma.
       const hb = setInterval(() => { try { controller.enqueue(encoder.encode(frame({ type: 'ping' }))); } catch { /* chiuso */ } }, 8000);
-      try { await finishTools(controller); if (!tool.name && !promised() && (DELIVER_PROMISE.test(reply) || PROMISE.test(reply)) && !OFFER.test(reply) && !reply.includes('```')) await deliverNow(controller); }
+      try { await finishTools(controller); if (!tool.name && !musicAsk && !promised() && (DELIVER_PROMISE.test(reply) || PROMISE.test(reply)) && !OFFER.test(reply) && !reply.includes('```')) await deliverNow(controller); }
       catch (e) {
         console.error('Strumento', e?.message);
         const video = tool.name === 'create_video';
