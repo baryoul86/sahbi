@@ -1,4 +1,5 @@
 import { env, fail, getUserId, useCredit, refundCredit, useSiteCredit, refundSiteCredit, getEnergy, addEnergy, SITE_ENERGY, getPlan, openaiHeaders, OPENAI, generateImage, parsePhoto } from './_lib.js';
+import { claudeFetch, claudeOn, isClaude } from './_claude.js';
 import { COMIC_TOOL, COMIC_MODE, comicData, comicPrompt, comicGuide } from './_comic.js';
 import { siteSkill } from './_site_skills.js';
 import { startVideo, videoEnabled } from './_video.js';
@@ -759,7 +760,9 @@ export async function POST(request) {
   const noImage = modeChat || siteEdit;
   const baseModel = pro ? env('OPENAI_CHAT_MODEL_PRO', env('OPENAI_CHAT_MODEL', 'gpt-5-mini')) : env('OPENAI_CHAT_MODEL', 'gpt-5-mini');
   // Siti e giochi dei Pro: modello più forte (codice migliore, meno errori). Se non è disponibile, si torna al modello normale.
-  const model = siteMode && pro ? env('OPENAI_SITE_MODEL', 'gpt-5') : baseModel;
+  // Siti e giochi: Claude (se c'è la chiave ANTHROPIC_API_KEY su Vercel), altrimenti OpenAI come prima.
+  const openaiSite = siteMode && pro ? env('OPENAI_SITE_MODEL', 'gpt-5') : baseModel;
+  const model = siteMode && claudeOn() ? env('CLAUDE_SITE_MODEL', 'claude-haiku-5-5') : openaiSite;
   const payload = {
     model, stream: true, tools: noImage ? tools.filter((t) => t.function.name !== 'create_image' && t.function.name !== 'create_video') : tools,
     // Foto + "trasformala in stile…", oppure "fammi un'immagine di…": si disegna subito, senza domande.
@@ -771,11 +774,20 @@ export async function POST(request) {
   // Siti: un po' più di riflessione = struttura e design molto migliori (costo un po' più alto, coperto dall'energia).
   if (model.startsWith('gpt-5') && body?.mode === 'website') payload.reasoning_effort = env('OPENAI_SITE_REASONING', 'low');
 
-  const call = (p) => fetch(`${OPENAI}/chat/completions`, {
-    method: 'POST',
-    headers: openaiHeaders({ 'content-type': 'application/json' }),
-    body: JSON.stringify(p),
-  });
+  const call = async (p) => {
+    if (isClaude(p.model)) {
+      const r = await claudeFetch(p).catch((e) => { console.error('Claude rete', e?.message); return null; });
+      if (r?.ok) return r;
+      // Claude non risponde (chiave, credito, modello): si continua con OpenAI, l'utente non se ne accorge.
+      console.error('Claude errore', r?.status, (await r?.text().catch(() => ''))?.slice(0, 200));
+      p = { ...p, model: openaiSite, ...(openaiSite.startsWith('gpt-5') ? { reasoning_effort: 'low' } : {}) };
+    }
+    return fetch(`${OPENAI}/chat/completions`, {
+      method: 'POST',
+      headers: openaiHeaders({ 'content-type': 'application/json' }),
+      body: JSON.stringify(p),
+    });
+  };
   const headers = { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-remaining': String(left) };
   // La memoria si aggiorna in parallelo alla risposta (solo se il messaggio parla dell'utente).
   const learning = temp ? Promise.resolve(null) : learnFromMessage(userId, userText, memory, messages.slice(0, -1));
