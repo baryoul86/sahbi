@@ -18,6 +18,12 @@ await step('Configurazione', async () => {
   const r = await fetch(`${BASE}/api/config`); cfg = await r.json();
   must(cfg.supabaseUrl && cfg.supabaseAnonKey, 'supabaseUrl/anonKey mancanti'); return `pagamenti: ${Object.entries(cfg.payments || {}).filter(([, v]) => v === true).map(([k]) => k).join(', ')}`;
 });
+await step('Claude per i siti e musica', async () => {
+  const h = await (await fetch(`${BASE}/api/admin?health=1`)).json();
+  if (h.claude === null) return '⚠️ chiave Claude non messa (siti con OpenAI)';
+  must(h.claude === true, `Claude non funziona: ${h.claude}`);
+  return `Claude ok${h.music ? ', musica ok' : ', musica: chiave deAPI non messa'}`;
+});
 await step('Salute del server', async () => {
   const r = await fetch(`${BASE}/api/admin?health=1`); const h = await r.json();
   must(h.db && h.openai, `db=${h.db} openai=${h.openai} video=${h.video}`); return `db ok, OpenAI ok, video ${h.video ? 'ok' : 'non configurato'}`;
