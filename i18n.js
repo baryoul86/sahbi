@@ -3,6 +3,13 @@
 // {x} = parte variabile (numero, data, nome...).
 (() => {
 const D = [
+['Impossible d’ouvrir les photos. Vérifie l’autorisation dans Réglages.', 'ما قدرناش نحلّو الصور. شوف الإذن في الإعدادات.', 'Could not open photos. Check the permission in Settings.'],
+['Avant de commencer', 'قبل ما نبداو', 'Before you start'],
+['Pour te répondre, Sahbi envoie tes messages, photos, documents et enregistrements vocaux à des services d’intelligence artificielle : OpenAI (réponses, images, voix), Anthropic (création de sites et jeux), Pruna AI (vidéos) et deAPI (musique). Ils les reçoivent uniquement pour produire la réponse. Ton e-mail n’est jamais envoyé.', 'باش يجاوبك، صاحبي يبعث رسائلك، صورك، ملفاتك وتسجيلاتك الصوتية لخدمات ذكاء اصطناعي: OpenAI (الأجوبة، الصور، الصوت)، Anthropic (صنع المواقع والألعاب)، Pruna AI (الفيديوهات) وdeAPI (الموسيقى). يستقبلوها غير باش يصنعو الجواب. الإيميل ديالك ما يتبعثش أبداً.', 'To answer you, Sahbi sends your messages, photos, documents and voice recordings to artificial intelligence services: OpenAI (answers, images, voice), Anthropic (building websites and games), Pruna AI (videos) and deAPI (music). They receive them only to produce the answer. Your email is never sent.'],
+['J’accepte', 'موافق', 'I agree'],
+['Non merci', 'لا شكراً', 'No thanks'],
+['Politique de confidentialité', 'سياسة الخصوصية', 'Privacy policy'],
+['Sans ton accord, Sahbi ne peut pas répondre. Tu peux accepter quand tu veux.', 'بلا موافقتك، صاحبي ما يقدرش يجاوب. تقدر توافق وقتما بغيت.', 'Without your consent, Sahbi cannot answer. You can agree whenever you want.'],
 ['Le jeu/site a une erreur. Écris « corrige l’erreur : {m} » et Sahbi la répare.', 'في اللعبة/الموقع خطأ. اكتب « صحّح الخطأ: {m} » وصاحبي يصلحه.', 'The game/site has an error. Type “fix the error: {m}” and Sahbi will repair it.'],
 ['Coach minceur', 'مدرب الرشاقة', 'Weight-loss coach'],
 ['Perdre du poids sainement, cuisine du Maghreb', 'خسارة الوزن بطريقة صحية، بالمطبخ المغاربي', 'Lose weight the healthy way, with Maghreb food'],

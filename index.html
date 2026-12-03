@@ -200,6 +200,7 @@ footer.composer .col{padding-block:10px 12px;display:flex;flex-direction:column;
 .plus-card{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--night);text-align:start}
 .plus-card b{font-family:var(--brand);font-size:20px;font-weight:800}
 .plus-card span{color:var(--muted);font-size:14px}
+.aiok{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}.aiok .box{background:var(--panel);border-radius:24px 24px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom,0px));max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px}.aiok h2{margin:0;font-size:20px}.aiok p{margin:0;line-height:1.5}.aiok button{border:0;border-radius:14px;padding:14px;font:inherit;font-weight:600}.aiok .yes{background:var(--brand,#1f9d55);color:#fff}.aiok .no{background:transparent;color:inherit;border:1px solid var(--line)}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--panel);border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:22px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .sheet .col{display:flex;flex-direction:column;gap:14px;max-width:480px}
 .sheet h2{margin:0;font-family:var(--brand);font-weight:800;font-size:30px;line-height:1.1}
@@ -2628,7 +2629,20 @@ async function recoverImage(since, ph) {
   }
   return null;
 }
+// Consenso (Apple 5.1.1/5.1.2): prima del primo invio l'utente vede a chi vanno i suoi dati e accetta.
+let aiOk = (() => { try { return localStorage.getItem('sahbi-ai-ok') === '1'; } catch { return false; } })();
+function aiConsent() {
+  if (aiOk) return Promise.resolve(true);
+  return new Promise((done) => {
+    const w = document.createElement('div'); w.className = 'aiok'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    w.innerHTML = `<div class="box"><h2>${tr('Avant de commencer')}</h2><p>${tr('Pour te répondre, Sahbi envoie tes messages, photos, documents et enregistrements vocaux à des services d’intelligence artificielle : OpenAI (réponses, images, voix), Anthropic (création de sites et jeux), Pruna AI (vidéos) et deAPI (musique). Ils les reçoivent uniquement pour produire la réponse. Ton e-mail n’est jamais envoyé.')}</p><a href="/confidentialite.html" target="_blank" rel="noopener">${tr('Politique de confidentialité')}</a><button type="button" class="yes">${tr('J’accepte')}</button><button type="button" class="no">${tr('Non merci')}</button></div>`;
+    const end = (ok) => { w.remove(); if (ok) { aiOk = true; try { localStorage.setItem('sahbi-ai-ok', '1'); } catch { /* privato */ } } else toast(tr('Sans ton accord, Sahbi ne peut pas répondre. Tu peux accepter quand tu veux.')); done(ok); };
+    w.querySelector('.yes').onclick = () => end(true); w.querySelector('.no').onclick = () => end(false);
+    document.body.appendChild(w);
+  });
+}
 async function sendChat(text, pic = null, docAtt = null, opts = {}) {
+  if (!opts.hidden && !(await aiConsent())) return;
   const msg = { role: 'user', content: text, at: Date.now() };
   if (pic) { msg.photo = true; msg.thumb = await makeThumb(pic) || undefined; }
   // Foto per un sito: nella chat dei siti, o in una chat che contiene già un sito e chiede di usarla (logo, sfondo, galleria…).
@@ -3260,7 +3274,8 @@ async function initApple() {
   try {
     appleStore = sahbiNative();
     if (!appleStore) return;
-    const p = await appleStore.product({ id: cfg.payments.appleSku });
+    let p = null;
+    for (let i = 0; i < 3 && !p?.id; i++) { p = await appleStore.product({ id: cfg.payments.appleSku }).catch(() => null); if (!p?.id) await new Promise((r) => setTimeout(r, 1500)); }
     if (!p?.id) return;
     appleOk = true; applePrice = p.price || '';
     if (!appleListen) { appleListen = true; appleStore.addListener?.('transaction', (e) => { if (e?.jws) sendApple(e.jws); }); }
@@ -3388,8 +3403,21 @@ $('attach').addEventListener('click', (e) => {
   $('pickVideo').hidden = current?.mode !== 'website';
   if (open) $('pickCam').focus();
 });
-$('pickCam').addEventListener('click', () => { closeAttachMenu(); $('camFile').click(); });
-$('pickPhoto').addEventListener('click', () => { closeAttachMenu(); $('file').click(); });
+// App iPhone/iPad: foto e fotocamera con il selettore nativo di Apple (plugin Camera), più stabile su iPad.
+async function nativePhoto(source) {
+  const C = window.Capacitor;
+  if (!IOS_APP || typeof C?.nativePromise !== 'function' || !C.isPluginAvailable?.('Camera')) return false;
+  try {
+    const r = await C.nativePromise('Camera', 'getPhoto', { source, resultType: 'base64', quality: 85, width: 2048, height: 2048, correctOrientation: true, saveToGallery: false, allowEditing: false, presentationStyle: 'fullscreen' });
+    if (!r?.base64String) return true;
+    const bin = atob(r.base64String), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    await usePhotoFile(new File([u8], 'photo.' + (r.format || 'jpeg'), { type: 'image/' + (r.format || 'jpeg') }));
+  } catch (e) { if (!/cancel/i.test(String(e?.message || e))) toast(tr('Impossible d’ouvrir les photos. Vérifie l’autorisation dans Réglages.')); }
+  return true;
+}
+$('pickCam').addEventListener('click', async () => { closeAttachMenu(); if (!(await nativePhoto('CAMERA'))) $('camFile').click(); });
+$('pickPhoto').addEventListener('click', async () => { closeAttachMenu(); if (!(await nativePhoto('PHOTOS'))) $('file').click(); });
 $('pickFile').addEventListener('click', () => { closeAttachMenu(); pickDoc(); });
 // 🎬 Video per il sito (Pro): va direttamente dal telefono al nostro archivio, con la barra di avanzamento.
 $('pickVideo').addEventListener('click', () => {
@@ -3588,6 +3616,7 @@ function cleanSpeech(t) {
   return x;
 }
 async function startMic() {
+  if (!(await aiConsent())) return;
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { toast('Le micro n’est pas disponible sur ce navigateur.'); return; }
   fetch('/api/transcribe', { method: 'GET' }).catch(() => {}); // sveglia il server mentre parli
   let stream;
@@ -3853,6 +3882,7 @@ function level() {
 }
 async function openVoice() {
   closeAll();
+  if (!(await aiConsent())) return;
   if (me && !me.pro) { openSheet(); toast('La conversation vocale est incluse dans Sahbi Pro.'); return; }
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { toast('Le micro n’est pas disponible sur ce navigateur.'); return; }
   // La finestra si apre subito; intanto si "svegliano" i server di trascrizione, chat e voce.

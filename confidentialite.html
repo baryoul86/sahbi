@@ -33,7 +33,7 @@ a{color:var(--mint)}
 <table>
   <tr><th>Donnée</th><th>Pourquoi</th><th>Où et combien de temps</th></tr>
   <tr><td>Adresse e-mail</td><td>Créer ton compte et te connecter</td><td>Supabase (Europe), jusqu'à la suppression du compte</td></tr>
-  <tr><td>Messages, photos, documents (texte des PDF et Word) et enregistrements vocaux envoyés</td><td>Produire la réponse, l'image ou la transcription</td><td>Transmis à OpenAI (et à Pruna AI pour les vidéos) pour le traitement, non conservés par Sahbi</td></tr>
+  <tr><td>Messages, photos, documents (texte des PDF et Word) et enregistrements vocaux envoyés</td><td>Produire la réponse, l'image ou la transcription</td><td>Transmis, seulement après ton accord dans l'app, à OpenAI, Anthropic (sites et jeux), Pruna AI (vidéos) et deAPI (musique) pour le traitement, non conservés par Sahbi</td></tr>
   <tr><td>Historique des discussions</td><td>Te permettre de reprendre une discussion</td><td>Uniquement sur ton téléphone ; tu peux l'effacer dans Paramètres</td></tr>
   <tr><td>Images et vidéos créées</td><td>Ta galerie « Images et vidéos »</td><td>Supabase (Europe), jusqu'à ce que tu les supprimes ou supprimes ton compte</td></tr>
   <tr><td>Souvenirs de Sahbi (prénom, ville, études, préférences que tu lui dis)</td><td>Personnaliser les réponses d'une discussion à l'autre</td><td>Supabase (Europe) ; tu les vois et les effaces dans Paramètres → « Ce que Sahbi retient ». Aucune donnée sensible (santé, religion, opinions…) n'est retenue.</td></tr>
@@ -49,6 +49,8 @@ a{color:var(--mint)}
   <li><b>Supabase</b> : comptes, base de données et stockage des images (serveurs en Europe).</li>
   <li><b>Vercel</b> : hébergement de l'application.</li>
   <li><b>OpenAI</b> : production des réponses, des images, de la voix et des transcriptions. Selon ses conditions pour les services professionnels, les données envoyées par l'API ne servent pas à entraîner ses modèles par défaut.</li>
+  <li><b>Anthropic</b> (Claude) : création des sites et des jeux. Reçoit ta demande et le code du site ; les données envoyées par l'API ne servent pas à entraîner ses modèles par défaut.</li>
+  <li><b>deAPI</b> : création de la musique (abonnés Pro). Reçoit uniquement la description et les paroles du morceau.</li>
   <li><b>AlAdhan.com</b> : horaires de prière. Reçoit uniquement le nom de la ville et le pays que tu choisis, directement depuis ton téléphone.</li>
   <li><b>MET Norway</b> (api.met.no) : prévisions météo. Reçoit uniquement les coordonnées approximatives de la ville demandée, jamais ton nom ni tes messages.</li>
   <li><b>Pruna AI</b> : création des vidéos de 8 secondes (abonnés Pro). Reçoit la description de la vidéo et, si tu le demandes, la photo à animer. Les vidéos créées sont ensuite enregistrées dans ton compte Sahbi.</li>
