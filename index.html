@@ -1022,10 +1022,6 @@ html[lang=ar] body{line-height:1.7}
         <p class="s-note">Les compteurs se rechargent chaque jour à minuit (heure du Maghreb). Les vidéos, le 1er de chaque mois.</p>
       </div>
 
-      <div class="s-group app-only android-only">
-        <h3>Bouton Bluetooth</h3>
-        <p class="s-note">Parle à Sahbi sans toucher le téléphone : connecte un écouteur ou un bouton Bluetooth, puis maintiens son bouton appuyé. La première fois, choisis « Sahbi » puis « Toujours ». Tu peux aussi le régler dans les paramètres Android → Applications par défaut → Assistant numérique.</p>
-      </div>
 
       <div class="s-group">
         <h3>Invite tes amis</h3>
@@ -1131,7 +1127,8 @@ const IN_APP = (() => {
 let pendingAction = new URLSearchParams(location.search).get('action');
 function runPendingAction() {
   const a = pendingAction; pendingAction = null;
-  if (a === 'voice') openVoice(); else if (a === 'bac') openBac();
+  // Il bottone Bluetooth / assistente NON avvia più la voce da solo (richiesta del proprietario): la voce parte solo col tocco.
+  if (a === 'bac') openBac();
 }
 if (pendingAction || new URLSearchParams(location.search).get('source')) history.replaceState(null, '', location.pathname);
 
@@ -3608,7 +3605,8 @@ async function transcribe(blob) {
 // (sottotitoli di YouTube, "grazie per la visione", o ripete le istruzioni). Non sono parole dell'utente: si buttano.
 const GHOST = [/sous-?titr/i, /amara\.org/i, /merci d.avoir regard/i, /thanks? (you )?for watching/i, /subtitles? by/i, /sottotitoli/i, /grazie per la visione/i,
   /abonnez-vous/i, /like and subscribe/i, /اشترك(وا)? في القناة/, /ترجمة\s+نانسي/, /شكرا (لكم )?على المشاهدة/, /transcris exactement/i, /contexte de la conversation/i,
-  /la personne parle souvent/i, /mots fréquents/i, /^\W*(merci|thank you|grazie|شكرا)\W*$/i];
+  /la personne parle souvent/i, /mots fréquents/i, /^\W*(merci|thank you|grazie|شكرا)\W*$/i,
+  /^\W*(بسم الله( الرحمن الرحيم)?|السلام عليكم|bismillah)\W*$/i]; // frasi che il riconoscimento inventa dal silenzio
 function cleanSpeech(t) {
   const x = String(t || '').trim();
   if (!x) return '';
