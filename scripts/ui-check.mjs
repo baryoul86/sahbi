@@ -41,7 +41,7 @@ console.log('consenso:', yes);
 for (const [i, s] of [[2, 1], [3, 5], [4, 15], [5, 30], [6, 50]]) {
   await new Promise((ok) => setTimeout(ok, (s - (i === 2 ? 0 : [0, 0, 1, 5, 15, 30][i - 1])) * 1000));
   await page.screenshot({ path: `ui-shots/${i}-after-${s}s.png` });
-  const st = await page.evaluate(() => ({ loading: !!document.querySelector('.msg.loading'), bots: document.querySelectorAll('.msg.bot').length, last: (document.querySelector('#msgs .msg:last-child')?.innerText || '').slice(0, 160) }));
+  const st = await page.evaluate(() => ({ loading: !!document.querySelector('.msg.loading'), bots: document.querySelectorAll('.msg.bot').length, last: (document.querySelector('#msgs .msg:last-child')?.innerText || '').slice(0, 160), buttons: [...document.querySelectorAll('#msgs .msg:last-child .act')].map((b) => b.getAttribute('aria-label')).join('|'), first: (document.querySelector('#msgs .msg.bot')?.innerText || '').slice(0, 80) }));
   console.log(`dopo ${s}s`, JSON.stringify(st));
 }
 // Schermata Pro: il pulsante d'abbonamento deve essere visibile (Apple 2.1b).
