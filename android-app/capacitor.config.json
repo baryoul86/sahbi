@@ -1,0 +1,14 @@
+{
+  "appId": "bond.sahbi.app",
+  "appName": "Sahbi",
+  "webDir": "www",
+  "backgroundColor": "#0F2E24",
+  "server": {
+    "url": "https://www.sahbi.bond/?source=android",
+    "allowNavigation": ["www.sahbi.bond", "sahbi.bond"]
+  },
+  "android": {
+    "appendUserAgent": "SahbiAndroid",
+    "allowMixedContent": false
+  }
+}

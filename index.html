@@ -1097,6 +1097,15 @@ let supabase = null, busy = false, imgLeft = null, imgLimit = 2, userId = null, 
 // nasconderebbe i pagamenti anche nel browser normale dopo aver aperto l'app una volta.
 // App iPhone (Capacitor, App Store): niente pagamenti del sito, niente pubblicità, accesso con e-mail.
 const IOS_APP = /SahbiIOS/.test(navigator.userAgent);
+// Nuova app Android (Capacitor, senza Chrome): AdMob e Google Play Billing con il plugin nativo "SahbiAndroid".
+const ANDROID_CAP = /SahbiAndroid/.test(navigator.userAgent);
+const CAP_APP = IOS_APP || ANDROID_CAP;
+function droidNative(m, opts = {}) {
+  const C = window.Capacitor;
+  if (!ANDROID_CAP || typeof C?.nativePromise !== 'function') return Promise.reject(new Error('no native'));
+  return C.nativePromise('SahbiAndroid', m, opts);
+}
+if (ANDROID_CAP) window.SahbiAds = { rewarded: ({ userId, kind }) => droidNative('rewarded', { userId, kind }) };
 // Video dimostrativa per Apple: letta subito, prima che l'indirizzo venga ripulito.
 // Errori visti dall'utente → mandati in automatico (senza dati personali) per il controllo del mattino.
 const errSent = new Set();
@@ -1104,7 +1113,7 @@ function reportErr(kind, message) {
   const m = String(message || '').slice(0, 400);
   if (!m || errSent.has(kind + m) || errSent.size >= 8 || DEMO_APPLE) return;
   errSent.add(kind + m);
-  const app = IOS_APP ? 'ios' : (/Android/i.test(navigator.userAgent) && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) ? 'android-app' : 'web';
+  const app = IOS_APP ? 'ios' : ANDROID_CAP ? 'android-cap' : (/Android/i.test(navigator.userAgent) && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) ? 'android-app' : 'web';
   fetch('/api/config?err=1', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
     body: JSON.stringify({ kind, message: m, meta: { app, lang: document.documentElement.lang || '', ua: navigator.userAgent } }) }).catch(() => {});
 }
@@ -1114,7 +1123,7 @@ const DEMO_APPLE = IOS_APP && new URLSearchParams(location.search).get('demo') =
 const DEMO_PW = DEMO_APPLE ? decodeURIComponent((location.hash.match(/pw=([^&]+)/) || [])[1] || '') : '';
 if (IOS_APP) document.documentElement.classList.add('ios-app');
 const IN_APP = (() => {
-  if (IOS_APP) { document.documentElement.classList.add('in-app'); return true; }
+  if (CAP_APP) { document.documentElement.classList.add('in-app'); return true; }
   let v = false;
   try { localStorage.removeItem('sahbi-android'); v = sessionStorage.getItem('sahbi-android') === '1'; } catch { /* ignorato */ }
   if (document.referrer.startsWith('android-app://') || new URLSearchParams(location.search).get('source') === 'android') {
@@ -1171,7 +1180,7 @@ async function iosAuthFromUrl(u) {
     else if (q.get('error_description')) $('emailErr').textContent = tr('Lien expiré ou déjà utilisé. Demande un nouveau lien.');
   } catch { $('emailErr').textContent = tr('Connexion impossible. Demande un nouveau lien.'); }
 }
-if (IOS_APP) {
+if (CAP_APP) {
   const capApp = window.Capacitor?.Plugins?.App;
   if (capApp) {
     capApp.addListener('appUrlOpen', (e) => iosAuthFromUrl(e?.url));
@@ -1214,7 +1223,7 @@ $('googleBtn').addEventListener('click', async () => {
   $('googleBtn').disabled = true;
   await ready.catch(() => {});
   // App iPhone: Google si apre in una finestra Safari e torna nell'app con bond.sahbi.app://auth (via /app-login.html).
-  if (IOS_APP) {
+  if (CAP_APP) {
     const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/app-login.html`, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } });
     const br = window.Capacitor?.Plugins?.Browser;
     if (!error && data?.url) { if (br) await br.open({ url: data.url }).catch(() => { location.href = data.url; }); else location.href = data.url; }
@@ -1254,14 +1263,14 @@ async function token() {
 let pendingEmail = '';
 async function sendLink(email) {
   // 1) E-mail mandata da Sahbi (link su sahbi.bond: funziona anche dove supabase.co è bloccato).
-  const r = await fetch('/api/config?login=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, ios: IOS_APP, lang: LANG }) }).catch(() => null);
+  const r = await fetch('/api/config?login=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, ios: CAP_APP, lang: LANG }) }).catch(() => null);
   const d = await r?.json().catch(() => ({})) || {};
   if (r?.ok && d.ok) return '';
   if (r && !d.fallback && d.message) { if (r.status !== 429 && r.status !== 400) reportErr('login', `sahbi ${r.status}: ${d.message}`); return tr(d.message); }
   reportErr('login', `sahbi-mail ${r ? r.status : 'réseau'} ${d.why || ''}`);
   // 2) Riserva: e-mail di Supabase.
   await ready.catch(() => {});
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: IOS_APP ? `${location.origin}/app-login.html` : location.origin } });
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: CAP_APP ? `${location.origin}/app-login.html` : location.origin } });
   if (!error) return '';
   reportErr('login', `supabase-otp ${error.status ?? '?'} ${error.name || ''} ${error.message || ''}`);
   return error.status === 429 ? 'Trop de demandes. Attends une minute et réessaie.' : 'Impossible d’envoyer l’e-mail. Vérifie l’adresse et réessaie.';
@@ -3117,7 +3126,7 @@ function startHouse() {
   houseTimer = setInterval(() => { if (!document.hidden) showHouse(++houseI); }, 60000);
 }
 function loadAdsense() {
-  if (IOS_APP) return false; // AdSense non è permesso dentro un'app iPhone
+  if (CAP_APP) return false; // AdSense non è permesso dentro un'app iPhone
   const a = cfg.ads || {};
   if (!a.client || !a.slot) return false;
   if (!adsenseLoaded) {
@@ -3246,6 +3255,16 @@ function renderSheet() {
 // ---------- Google Play Billing (solo nell'app Android del Play Store) ----------
 let playOk = false, playPrice = '', playSvc = null, playTrial = '';
 async function initPlay() {
+  if (ANDROID_CAP && cfg.payments?.googleplay) {
+    try {
+      const p = await droidNative('product', { id: cfg.payments.playSku });
+      if (!p?.id) return;
+      playOk = true; playPrice = p.price || ''; playTrial = p.trial || '';
+      const { purchases = [] } = await droidNative('owned');
+      for (const x of purchases) await sendPlay(x.token, x.sku || cfg.payments.playSku);
+    } catch { /* Play Billing non disponibile */ }
+    return;
+  }
   if (!IN_APP || !cfg.payments?.googleplay || !('getDigitalGoodsService' in window)) return;
   try {
     playSvc = await window.getDigitalGoodsService('https://play.google.com/billing');
@@ -3265,6 +3284,14 @@ async function sendPlay(token, sku) {
   return { ok: !!r?.ok, message: d.message };
 }
 async function payWithPlay(b) {
+  if (ANDROID_CAP) {
+    b.disabled = true;
+    try {
+      const r = await droidNative('buy');
+      if (r?.token) { const v = await sendPlay(r.token, r.sku || cfg.payments.playSku); if (v.ok) { closeAll(); toast('Bienvenue dans Sahbi Pro ! 🎉'); } else toast(v.message || 'Le paiement n’a pas pu être confirmé. Réessaie.'); }
+    } catch { toast('Le paiement Google Play n’a pas pu démarrer.'); }
+    b.disabled = false; return;
+  }
   if (!playSvc) { toast('Mets à jour Sahbi depuis Google Play pour t’abonner.'); return; }
   b.disabled = true;
   try {

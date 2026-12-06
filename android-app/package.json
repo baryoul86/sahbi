@@ -1,0 +1,17 @@
+{
+  "name": "sahbi-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sahbi – app Android (Capacitor): apre www.sahbi.bond in una vera app, con AdMob e Google Play Billing nativi.",
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/browser": "^8.0.0",
+    "@capacitor/camera": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/assets": "^3.0.5"
+  }
+}
