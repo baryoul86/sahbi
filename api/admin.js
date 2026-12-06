@@ -91,6 +91,8 @@ export async function GET(request) {
       if (h.openai.detail === 'crédit épuisé') await alert('openai_quota', 'Le crédit OpenAI est épuisé : Sahbi ne peut plus répondre ni créer d’images. Recharge ici : https://platform.openai.com/settings/organization/billing/overview', 60);
       else await alert('openai_down', `Contrôle automatique : OpenAI ne marche pas (${h.openai.detail}).`, 60);
     }
+    // Post Facebook/Instagram programmati dagli utenti (Agent IA).
+    try { const { runDuePosts } = await import('./_meta.js'); await runDuePosts(); } catch (e) { console.error('social cron', e.message); }
     let due = false;
     try { due = await rpc('admin_alert', { p_kind: 'daily_report', p_message: 'résumé du jour', p_every_minutes: 1200 }); } catch { /* db giù */ }
     if (due) {

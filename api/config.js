@@ -4,6 +4,7 @@ import { appleSku } from './_apple.js';
 import { lemonPriceLabel } from './_pay.js';
 import { admobSsv } from './_rewards.js';
 import { musicProbe } from './_music.js';
+import { metaRoute, metaOn } from './_meta.js';
 
 const adsenseClient = () => env('ADSENSE_CLIENT', 'ca-pub-4750815574904840');
 
@@ -11,7 +12,7 @@ const adsenseClient = () => env('ADSENSE_CLIENT', 'ca-pub-4750815574904840');
 // limiti dei piani, pubblicità e quali pagamenti sono attivi.
 // Con ?file=ads.txt restituisce il file ads.txt di Google AdSense (servito su /ads.txt).
 export async function GET(request) {
-  { const u = new URL(request.url); if (u.searchParams.has('img')) return siteImage(u); if (u.searchParams.has('ssv')) return admobSsv(u); if (u.searchParams.has('musicprobe')) return json(await musicProbe(u.searchParams.get('musicprobe') === 'submit')); }
+  { const u = new URL(request.url); if (u.searchParams.has('img')) return siteImage(u); if (u.searchParams.has('ssv')) return admobSsv(u); if (u.searchParams.get('meta') === 'cb') return metaRoute(request, 'cb'); if (u.searchParams.has('musicprobe')) return json(await musicProbe(u.searchParams.get('musicprobe') === 'submit')); }
   // /.well-known/assetlinks.json: collega l'app Android (Google Play) al sito, così si apre a schermo intero.
   // Su Vercel: ANDROID_PACKAGE (es. bond.sahbi.app) e ANDROID_SHA256 (impronte separate da virgola).
   if (new URL(request.url).searchParams.get('file') === 'assetlinks') {
@@ -38,6 +39,7 @@ export async function GET(request) {
     limits: { free: limits(false), pro: limits(true), trial: limits(true, true) },
     // Google AdSense per chi non è Pro (senza "slot" = solo promozioni di Sahbi).
     ads: { client: adsenseClient(), slot: env('ADSENSE_SLOT', '1479809952') },
+    social: metaOn(),
     payments: {
       stripe: !!(env('STRIPE_SECRET_KEY') && env('STRIPE_PRICE_ID')),
       chargily: !!env('CHARGILY_SECRET_KEY'),
@@ -84,6 +86,7 @@ export async function POST(request) {
   const url = new URL(request.url);
   const origin = request.headers.get('origin') || '';
   if (origin && new URL(origin).host !== url.host) return json({ ok: false }, 403);
+  if (url.searchParams.get('meta')) return metaRoute(request, url.searchParams.get('meta'));
   if (url.searchParams.get('contact') === '1') return contact(request);
   if (url.searchParams.get('report') === '1') return report(request);
   if (url.searchParams.get('review') === '1') return review(request);

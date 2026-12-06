@@ -1520,6 +1520,71 @@ function deenChips(after) {
   }
   after.after(row);
 }
+// 🔗 Agent IA: collegamento ufficiale Facebook / Instagram e pubblicazione dei post (sempre dopo conferma).
+let social = null;
+async function socialStatus(force = false) {
+  if (social && !force) return social;
+  const r = await api('/api/config?meta=status', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => null);
+  social = r?.ok ? await r.json().catch(() => null) : null;
+  return social;
+}
+async function socialConnect() {
+  if (!(await aiConsent())) return;
+  const r = await api('/api/config?meta=start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: CAP_APP }) }).catch(() => null);
+  const d = await r?.json().catch(() => ({})) || {};
+  if (!d.url) { toast(d.message || tr('La connexion Facebook / Instagram arrive bientôt.')); return; }
+  const br = window.Capacitor?.Plugins?.Browser;
+  if (CAP_APP && br) await br.open({ url: d.url }).catch(() => { location.href = d.url; }); else location.href = d.url;
+}
+function socialChips() {
+  setTimeout(() => {
+    const last = msgsEl.querySelector('.msg:last-child'); if (!last) return;
+    const row = el('div', 'choice deen-chips');
+    const items = [[tr('🔗 Connecter Facebook & Instagram'), socialConnect], [tr('📱 Un post pour mon activité'), () => { ta.value = tr('Fais-moi un post Instagram avec une image pour mon activité.'); grow(); $('form').requestSubmit(); }], [tr('✉️ Un e-mail pour un client'), () => { ta.value = tr('Écris un e-mail à un client.'); grow(); ta.focus(); }]];
+    for (const [l, fn] of items) { const b = el('button', '', l); b.type = 'button'; b.addEventListener('click', () => { if (fn !== socialConnect) row.remove(); fn(); }); row.appendChild(b); }
+    last.after(row);
+  }, 0);
+}
+// Testo del post pulito: senza grassetto/titoli markdown e senza la domanda finale dell'agente.
+function postText(t) {
+  return String(t || '').replace(/\*\*|__|^#+\s*/gm, '').replace(/\n{3,}/g, '\n\n').split(/\n\s*-{3,}\s*\n/)[0].trim().slice(0, 2200);
+}
+function lastChatImage(from) {
+  let m = from?.closest('.msg');
+  while (m) { const im = m.querySelector('img.gen, .img-wrap img, img'); if (im && /^https?:/.test(im.src) && !/avatar|logo/.test(im.className)) return im.src; m = m.previousElementSibling; }
+  return '';
+}
+const hEsc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+async function openPublish(text, fromEl) {
+  const st = await socialStatus(true);
+  const acc = st?.accounts || [];
+  const w = document.createElement('div'); w.className = 'aiok'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+  const img = lastChatImage(fromEl);
+  const has = (p) => acc.some((a) => a.provider === p);
+  w.innerHTML = `<div class="box"><h2>${tr('📤 Publier ce post')}</h2>
+    ${acc.length ? '' : `<p>${tr('Connecte d’abord ta Page Facebook (et ton Instagram professionnel).')}</p><button type="button" class="yes" data-c>${tr('🔗 Connecter Facebook & Instagram')}</button>`}
+    <textarea rows="7" style="width:100%;border-radius:12px;padding:10px;font:inherit;border:1px solid var(--line)">${hEsc(postText(text))}</textarea>
+    ${img ? `<img src="${hEsc(img)}" alt="" style="max-height:140px;border-radius:12px;object-fit:cover">` : `<p style="opacity:.75">${tr('Pas d’image : seul Facebook est possible. Pour Instagram, demande d’abord une image.')}</p>`}
+    <label><input type="checkbox" data-t="facebook" ${has('facebook') ? 'checked' : 'disabled'}> Facebook ${hEsc(acc.filter((a) => a.provider === 'facebook').map((a) => a.name).join(', '))}</label>
+    <label><input type="checkbox" data-t="instagram" ${has('instagram') && img ? 'checked' : 'disabled'}> Instagram ${hEsc(acc.filter((a) => a.provider === 'instagram').map((a) => a.name).join(', '))}</label>
+    <label>${tr('Quand ?')} <input type="datetime-local" data-at style="font:inherit"> <small>${tr('(vide = maintenant)')}</small></label>
+    ${acc.length ? `<button type="button" class="yes" data-go>${tr('Publier')}</button>` : ''}
+    <button type="button" class="no" data-x>${tr('Annuler')}</button></div>`;
+  document.body.appendChild(w);
+  w.querySelector('[data-x]').onclick = () => w.remove();
+  w.querySelector('[data-c]')?.addEventListener('click', () => { w.remove(); socialConnect(); });
+  w.querySelector('[data-go]')?.addEventListener('click', async (e) => {
+    const targets = [...w.querySelectorAll('[data-t]:checked')].map((x) => x.dataset.t);
+    if (!targets.length) { toast(tr('Choisis Facebook ou Instagram.')); return; }
+    const atV = w.querySelector('[data-at]').value;
+    e.target.disabled = true; e.target.textContent = tr('⏳ Publication…');
+    const r = await api('/api/config?meta=publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: w.querySelector('textarea').value, image: img, targets, at: atV ? new Date(atV).toISOString() : null }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({})) || {};
+    w.remove();
+    toast(d.scheduled ? tr('✅ Programmé ! Il sera publié à l’heure choisie (dans l’heure qui suit).') : d.ok ? tr('✅ Publié sur tes réseaux !') : (d.message || tr('Publication impossible. Réessaie.')));
+  });
+}
+if (/[?&]social=ok/.test(location.search)) setTimeout(() => toast(tr('✅ Facebook / Instagram connectés ! Demande un post à l’Agent IA puis touche « Publier ».')), 1500);
 // 🎵 Chat della musica: si apre a parte (come Cupidon), con stili da toccare.
 const MUSIC_HELLO = 'Salam ! 🎵 On crée ta musique ensemble.\n\nDis-moi le style que tu veux (raï, rap, dance house arabe, chaabi, gnawa, pop, berceuse…), pour quelle occasion, et si tu veux des paroles (en quelle langue) ou juste de la musique.\n\nJe la crée tout de suite, environ 1 minute ⏱️';
 const MUSIC_QUICK = [['🎉 Raï festif', 'Une chanson raï festive pour un mariage, en darija.'], ['🕺 Dance house arabe', 'Une musique dance house style arabe, énergique.'], ['🎤 Rap', 'Un rap motivant en français sur la réussite.'], ['🎶 Chaabi', 'Une chanson chaabi joyeuse en darija.'], ['🌙 Instrumental calme', 'Une musique instrumentale calme avec oud et piano, sans paroles.']];
@@ -2210,6 +2275,7 @@ function addTextActions(textEl, text, last = true) {
     actBtn('flag', 'Signaler', () => reportContent('text', text, st.closest('.msg'))),
   );
   // ✉️ E-mail preparato dall'agente: "À : …" / "Objet : …" / testo / riga "---" → si apre l'app Mail già compilata.
+  if (current?.mode === 'business' && cfg.social && !mailDraft(text) && String(text).length > 80) row.prepend(actBtn('share', tr('Publier'), () => openPublish(text, st), true));
   const em = mailDraft(text);
   if (em) row.prepend(actBtn('mail', tr('Ouvrir dans Mail'), () => { location.href = `mailto:${encodeURIComponent(em.to).replace(/%40/g, '@')}?subject=${encodeURIComponent(em.subject)}&body=${encodeURIComponent(em.body)}`; }, true));
   // 🌐 Codice di un sito (```html … ```): anteprima e download del file index.html.
@@ -2398,7 +2464,7 @@ function render() {
         }
         if (s.love) { startModeChat('love', tr('💘 Cupidon'), null, tr(LOVE_HELLO)); return; }
         if (s.comic) { if (!me?.pro) { toast(tr('💬 Les BD sont réservées à Sahbi Pro.')); openSheet(); return; } startModeChat('comic', tr('💬 Ma BD'), null, tr(COMIC_HELLO)); return; }
-        if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); return; }
+        if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); if (s.mode === 'business') socialChips(); return; }
         if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); gameChips(); } return; }
         if (s.website) { showSites(); return; }
         prefill(s.p);
