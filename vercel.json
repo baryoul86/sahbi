@@ -82,6 +82,10 @@
   ],
   "rewrites": [
     {
+      "source": "/admob-reward",
+      "destination": "/api/config?ssv=1"
+    },
+    {
       "source": "/conditions-utilisation",
       "destination": "/conditions-utilisation.html"
     },
