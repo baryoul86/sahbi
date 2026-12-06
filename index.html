@@ -1540,7 +1540,7 @@ function socialChips() {
   setTimeout(() => {
     const last = msgsEl.querySelector('.msg:last-child'); if (!last) return;
     const row = el('div', 'choice deen-chips');
-    const items = [[tr('🔗 Connecter Facebook & Instagram'), socialConnect], [tr('📱 Un post pour mon activité'), () => { ta.value = tr('Fais-moi un post Instagram avec une image pour mon activité.'); grow(); $('form').requestSubmit(); }], [tr('✉️ Un e-mail pour un client'), () => { ta.value = tr('Écris un e-mail à un client.'); grow(); ta.focus(); }]];
+    const items = [...(cfg.social ? [[tr('🔗 Connecter Facebook & Instagram'), socialConnect]] : []), [tr('📱 Un post pour mon activité'), () => { ta.value = tr('Fais-moi un post Instagram avec une image pour mon activité.'); grow(); $('form').requestSubmit(); }], [tr('✉️ Un e-mail pour un client'), () => { ta.value = tr('Écris un e-mail à un client.'); grow(); ta.focus(); }]];
     for (const [l, fn] of items) { const b = el('button', '', l); b.type = 'button'; b.addEventListener('click', () => { if (fn !== socialConnect) row.remove(); fn(); }); row.appendChild(b); }
     last.after(row);
   }, 0);
