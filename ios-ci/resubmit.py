@@ -110,14 +110,16 @@ if MODE == 'fixes':
     ver = call('GET', f'/apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS'})['data'][0]
     rd = call('GET', f"/appStoreVersions/{ver['id']}/appStoreReviewDetail")['data']
     notes = rd['attributes'].get('notes') or ''
-    FIX = ('FIXES IN THIS BUILD: (1) 5.1.1/5.1.2: before the first message, photo or voice recording, the app shows a consent screen '
-           '("Avant de commencer") listing the data sent (messages, photos, documents, voice) and the third-party AI services that receive it '
-           '(OpenAI, Anthropic, Pruna AI, deAPI); nothing is sent until the user taps "J\'accepte". The privacy policy lists the same. '
-           '(2) 2.1(a): Camera and Photos now use the native Apple picker (Capacitor Camera plugin). '
-           '(3) 2.1(b): the "S\'abonner - Sahbi Pro" button is now always visible in the Pro screen (Pro button at the top); '
-           'the Paid Apps Agreement is active.')
-    if not notes.startswith('FIXES IN THIS BUILD'):
-        new = (FIX + '\n\n' + notes)[:4000]
+    FIX = ('FIXES IN THIS BUILD (1.0 build 7), answer to the review of December 8, 2026 on iPad Air 11-inch (M3), iPadOS 27.2.1: '
+           '(1) 2.1(a) Sign in with Apple: the native Apple sign-in sheet is now presented in the active window scene of the app '
+           '(on iPadOS 26+ it was attached to no visible window, so nothing appeared). '
+           '(2) 2.1(b) Subscribe: the StoreKit purchase sheet now uses Product.purchase(confirmIn: activeScene), required on iPad, '
+           'so tapping "S\'abonner - Sahbi Pro" opens the standard Apple purchase sheet (sandbox). The Paid Apps Agreement is active. '
+           'Previous fixes kept: consent screen before any data is sent (5.1.1/5.1.2), native Camera/Photos picker on iPad, '
+           'Subscribe button always visible. You can also sign in with the demo e-mail account given below.')
+    body = notes.split('\n\n', 1)[1] if notes.startswith('FIXES IN THIS BUILD') and '\n\n' in notes else notes
+    new = (FIX + '\n\n' + body)[:4000]
+    if notes != new:
         call('PATCH', f"/appStoreReviewDetails/{rd['id']}", json={'data': {'type': 'appStoreReviewDetails', 'id': rd['id'], 'attributes': {'notes': new}}})
         print('Note aggiornate:', len(new))
     else: print('Note già aggiornate')
