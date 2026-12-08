@@ -243,6 +243,9 @@ export async function generateImage(userId, rawPrompt, { limit, photo = null, us
   const clear = directed?.transparent === true || /(sans fond|fond transparent|transparent background|remove (the )?background|senza sfondo|togli (lo )?sfondo|rimuovi (lo )?sfondo|sfondo trasparente|بدون خلفية|حيد الخلفية|احذف الخلفية)/i.test(String(userText));
   const fmt = clear ? 'png' : 'jpeg';
   let upstream;
+  const t0 = Date.now();
+  // 🔁 Un errore rapido di OpenAI (rete, 429, 5xx) si riprova una volta da solo, se c'è ancora tempo.
+  for (let attempt = 0; attempt < 2; attempt++) {
   if (photo) {
     // Trasforma la foto dell'utente (stile cartone, anime, ecc.).
     const form = new FormData();
@@ -255,13 +258,18 @@ export async function generateImage(userId, rawPrompt, { limit, photo = null, us
     form.append('quality', quality);
     form.append('output_format', fmt);
     if (clear) form.append('background', 'transparent');
-    upstream = await fetch(`${OPENAI}/images/edits`, { method: 'POST', headers: openaiHeaders(), body: form, signal: AbortSignal.timeout(250000) }).catch((e) => ({ failed: e }));
+    upstream = await fetch(`${OPENAI}/images/edits`, { method: 'POST', headers: openaiHeaders(), body: form, signal: AbortSignal.timeout(attempt ? 220000 : 250000) }).catch((e) => ({ failed: e }));
   } else {
     upstream = await fetch(`${OPENAI}/images/generations`, {
-      method: 'POST', signal: AbortSignal.timeout(250000),
+      method: 'POST', signal: AbortSignal.timeout(attempt ? 220000 : 250000),
       headers: openaiHeaders({ 'content-type': 'application/json' }),
       body: JSON.stringify({ model, prompt, size, quality, output_format: fmt, n: 1, ...(clear ? { background: 'transparent' } : {}) }),
     }).catch((e) => ({ failed: e }));
+  }
+  const quick = Date.now() - t0 < 30000;
+  const transient = upstream.failed ? !['TimeoutError', 'AbortError'].includes(upstream.failed?.name) : (upstream.status === 429 || upstream.status >= 500);
+  if (attempt === 0 && quick && transient) { console.error('Immagine: riprovo', upstream.status || upstream.failed?.message); await new Promise((r) => setTimeout(r, 2000)); continue; }
+  break;
   }
   if (upstream.failed) {
     // Nessuna risposta da OpenAI: troppo lento (timeout) oppure errore di rete. Si avvisa l'amministratore con il motivo.

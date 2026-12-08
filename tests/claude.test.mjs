@@ -37,9 +37,9 @@ const req = (mode) => new Request('https://w/api/chat', { method: 'POST', header
 let out = (await (await POST(req('website'))).text()).replace(/\u001e[^\u001e]*\u001e/g, '');
 assert.equal(claudeBody.model, 'claude-haiku-5-5'); assert.ok(claudeBody.system.length > 100); assert.ok(claudeBody.stream);
 assert.match(out, /<!doctype html><html><body>ok<\/body><\/html>/); assert.equal(openaiModel, null);
-// Chat normale: resta OpenAI.
-claudeBody = null; out = await (await POST(req())).text();
-assert.equal(claudeBody, null); assert.ok(openaiModel);
+// Chat normale: ora risponde Claude (OpenAI solo come riserva).
+claudeBody = null; openaiModel = null; out = await (await POST(req())).text();
+assert.ok(claudeBody); assert.equal(claudeBody.model, 'claude-haiku-5-5'); assert.equal(openaiModel, null);
 // Claude in errore: si continua con OpenAI.
 claudeFail = true; openaiModel = null;
 out = (await (await POST(req('website'))).text()).replace(/\u001e[^\u001e]*\u001e/g, '');
@@ -48,4 +48,25 @@ assert.ok(openaiModel && !/claude/.test(openaiModel)); assert.match(out, /Da Ope
 claudeFail = false; claudeTool = true;
 out = (await (await POST(req('website'))).text()).replace(/\u001e[^\u001e]*\u001e/g, '');
 assert.match(out, /blocks-best-/); assert.ok(claudeBody.tools.some((t) => t.name === 'create_game' && t.input_schema));
+// "tool_choice none" con una chiamata già nella conversazione: gli strumenti restano dichiarati.
+const { claudeBody: cb, jsonText, textFetch } = await import('../api/_claude.js');
+const nb = cb({ model: 'claude-haiku-5-5', tool_choice: 'none', tools: [{ type: 'function', function: { name: 'x', parameters: { type: 'object', properties: {} } } }], messages: [{ role: 'user', content: 'a' }] });
+assert.deepEqual(nb.tool_choice, { type: 'none' }); assert.equal(nb.tools.length, 1);
+// Istruzione dopo la risposta dell'assistente: diventa un messaggio, la conversazione non finisce con l'assistente.
+const late = toClaude([{ role: 'system', content: 'S' }, { role: 'user', content: 'u' }, { role: 'assistant', content: 'r' }, { role: 'system', content: 'ora fallo' }]);
+assert.equal(late.system, 'S'); assert.equal(late.messages.at(-1).role, 'user'); assert.equal(late.messages.at(-1).content[0].text, 'ora fallo');
+assert.equal(toClaude([{ role: 'user', content: 'u' }, { role: 'assistant', content: 'r' }]).messages.at(-1).role, 'user');
+// JSON con ``` intorno.
+assert.equal(jsonText('```json\n{"a":1}\n```'), '{"a":1}'); assert.equal(jsonText('Ecco: {"a":1} fine'), '{"a":1}');
+// Testi (memoria, libri, assistenza): Claude prima, OpenAI se Claude fallisce.
+globalThis.fetch = async (url, opt = {}) => {
+  if (url === 'https://api.anthropic.com/v1/messages') { claudeBody = JSON.parse(opt.body); return claudeFail ? J({}, 529) : J({ content: [{ type: 'text', text: '```json\n{"reply":"ok"}\n```' }], stop_reason: 'end_turn' }); }
+  openaiModel = JSON.parse(opt.body).model; return J({ choices: [{ message: { content: '{"reply":"oa"}' } }] });
+};
+claudeFail = false; openaiModel = null;
+let tr = await (await textFetch({ model: 'gpt-5-mini', reasoning_effort: 'minimal', response_format: { type: 'json_object' }, messages: [{ role: 'user', content: 'x' }] })).json();
+assert.equal(JSON.parse(tr.choices[0].message.content).reply, 'ok'); assert.equal(openaiModel, null); assert.ok(!('reasoning_effort' in claudeBody));
+claudeFail = true;
+tr = await (await textFetch({ model: 'gpt-5-mini', messages: [{ role: 'user', content: 'x' }] })).json();
+assert.equal(openaiModel, 'gpt-5-mini'); assert.equal(tr.choices[0].message.content, '{"reply":"oa"}');
 console.log('claude OK');

@@ -3,6 +3,7 @@
 // Un controllo automatico (ogni mattina) legge i problemi nuovi, senza dati personali, con una chiave segreta.
 import { json, fail, env, supabaseUrl, serviceHeaders, rpc, signPath, BUCKET } from './_lib.js';
 import { sendMail } from './_alert.js';
+import { textFetch } from './_claude.js';
 
 const REST = () => `${supabaseUrl()}/rest/v1/support_tickets`;
 const H = (extra = {}) => serviceHeaders({ 'content-type': 'application/json', ...extra });
@@ -34,17 +35,13 @@ Cose utili da sapere:
 REGOLE: mai chiedere password, codici o dati di carta; mai promettere rimborsi, regali o date (per soldi e rimborsi scrivi che il responsabile controlla personalmente); non inventare funzioni che non esistono. Se è un errore tecnico (qualcosa che non funziona, schermata vuota, crash, risultato sbagliato), scusati in una frase, dai il rimedio immediato se esiste, e di' che il problema è stato segnalato alla squadra tecnica che lo sta già correggendo.
 Rispondi SOLO in JSON: {"reply":"…","kind":"question|bug|payment|account|other"}`;
 async function autoReply(message, meta) {
-  const key = env('OPENAI_API_KEY', '');
-  if (!key) return null;
+  if (!env('OPENAI_API_KEY', '') && !env('ANTHROPIC_API_KEY', '')) return null;
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
   try {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', signal: ctl.signal, headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env('OPENAI_CHAT_MODEL', 'gpt-5-mini'), response_format: { type: 'json_object' }, messages: [
+    const r = await textFetch({ model: env('OPENAI_CHAT_MODEL', 'gpt-5-mini'), response_format: { type: 'json_object' }, messages: [
         { role: 'system', content: AUTO_PROMPT },
         { role: 'user', content: `Messaggio: ${message}\nContesto: app ${meta.platform || '?'}, lingua ${meta.lang || '?'}${meta.mode ? `, chat ${meta.mode}` : ''}${meta.pro ? ', Pro' : ''}${meta.lastError ? `, ultimo errore: ${meta.lastError}` : ''}` },
-      ] }),
-    });
+      ] }, { signal: ctl.signal });
     if (!r.ok) return null;
     const j = JSON.parse((await r.json())?.choices?.[0]?.message?.content || '{}');
     const reply = clean(j.reply, 1500);

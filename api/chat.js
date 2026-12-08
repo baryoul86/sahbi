@@ -1,6 +1,6 @@
 import { env, fail, getUserId, useCredit, refundCredit, useSiteCredit, refundSiteCredit, getEnergy, addEnergy, SITE_ENERGY, getPlan, openaiHeaders, OPENAI, generateImage, parsePhoto } from './_lib.js';
 import { MUSIC_TOOL, makeMusic, musicOn } from './_music.js';
-import { claudeFetch, claudeOn, isClaude } from './_claude.js';
+import { claudeFetch, claudeOn, isClaude, claudeChatModel } from './_claude.js';
 import { COMIC_TOOL, COMIC_MODE, comicData, comicPrompt, comicGuide } from './_comic.js';
 import { siteSkill } from './_site_skills.js';
 import { startVideo, videoEnabled } from './_video.js';
@@ -787,7 +787,9 @@ export async function POST(request) {
   // Siti e giochi dei Pro: modello più forte (codice migliore, meno errori). Se non è disponibile, si torna al modello normale.
   // Siti e giochi: Claude (se c'è la chiave ANTHROPIC_API_KEY su Vercel), altrimenti OpenAI come prima.
   const openaiSite = siteMode && pro ? env('OPENAI_SITE_MODEL', 'gpt-5') : baseModel;
-  const model = siteMode && claudeOn() ? env('CLAUDE_SITE_MODEL', 'claude-haiku-5-5') : openaiSite;
+  // 🧠 Claude risponde a tutto (chat, agenti, siti) se c'è ANTHROPIC_API_KEY; OpenAI resta solo come riserva
+  // (se Claude non risponde) e per immagini, voce e ricerca internet.
+  const model = !claudeOn() ? openaiSite : siteMode ? env('CLAUDE_SITE_MODEL', 'claude-haiku-5-5') : claudeChatModel(pro);
   const payload = {
     model, stream: true, tools: noImage ? tools.filter((t) => t.function.name !== 'create_image' && t.function.name !== 'create_video') : tools,
     // Foto + "trasformala in stile…", oppure "fammi un'immagine di…": si disegna subito, senza domande.
