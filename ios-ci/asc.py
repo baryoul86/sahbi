@@ -17,7 +17,16 @@ A = 'https://api.appstoreconnect.apple.com/v1'
 def H():
     t = jwt.encode({'iss': ISS, 'iat': int(time.time()), 'exp': int(time.time()) + 900, 'aud': 'appstoreconnect-v1'}, P8_PEM, algorithm='ES256', headers={'kid': KID, 'typ': 'JWT'})
     return {'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json'}
+RETRY_WAIT = (5, 20)  # Apple a volte risponde 500/503/429 per un attimo: le letture (GET) si riprovano 2 volte
 def call(m, p, **kw):
-    r = requests.request(m, A + p, headers=H(), **kw)
+    for wait in (RETRY_WAIT if m == 'GET' else ()) + (None,):
+        try:
+            r = requests.request(m, A + p, headers=H(), timeout=60, **kw)
+        except requests.exceptions.RequestException as e:
+            if wait is None: raise
+            print(m, p, 'rete:', type(e).__name__, f'- nuovo tentativo tra {wait}s'); time.sleep(wait); continue
+        if wait is not None and (r.status_code == 429 or r.status_code >= 500):
+            print(m, p, r.status_code, f'- errore temporaneo di Apple, nuovo tentativo tra {wait}s'); time.sleep(wait); continue
+        break
     if r.status_code >= 400: print(m, p, r.status_code, r.text[:600]); r.raise_for_status()
     return r.json() if r.text else {}
