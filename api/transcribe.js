@@ -31,7 +31,11 @@ export async function POST(request) {
   // Il controllo del limite e la trascrizione partono INSIEME (prima erano uno dopo l'altro).
   const credit = getPlan(userId).then(({ limits }) => useCredit(userId, 'voice', limits.voice));
   const out = new FormData();
-  const name = (audio.type || '').includes('mp4') ? 'audio.mp4' : 'audio.webm';
+  // Nome del file = formato per OpenAI. I vocali di WhatsApp sono .opus (cioè ogg) → audio.ogg.
+  const ext = (String(audio.name || '').match(/\.([a-z0-9]{2,4})$/i) || [])[1]?.toLowerCase();
+  const known = { opus: 'ogg', ogg: 'ogg', oga: 'ogg', m4a: 'm4a', mp3: 'mp3', mp4: 'mp4', aac: 'm4a', wav: 'wav', webm: 'webm', mpeg: 'mpeg', flac: 'flac' };
+  const type = String(audio.type || '');
+  const name = known[ext] ? `audio.${known[ext]}` : type.includes('ogg') || type.includes('opus') ? 'audio.ogg' : type.includes('mp4') || type.includes('m4a') || type.includes('aac') ? 'audio.mp4' : type.includes('mpeg') ? 'audio.mp3' : type.includes('wav') ? 'audio.wav' : 'audio.webm';
   out.append('file', audio, name);
   out.append('model', model);
   // Istruzioni per il trascrittore: lingue mischiate, darija scritta come la scrive l'utente, parole tipiche.
