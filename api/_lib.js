@@ -226,6 +226,11 @@ function photoSize(photo) {
   } catch { return null; }
 }
 
+// 🖼️ Modelli d'immagine spenti da OpenAI (gpt-image-1-mini e gpt-image-1.5 dal 1° dicembre 2026, gpt-image-1 da ottobre):
+// anche se su Vercel è rimasto il vecchio nome, si usa il sostituto consigliato. gpt-image-2 si spegne il 10/02/2027.
+const RETIRED_IMAGE = /^(gpt-image-1(-mini|\.5)?|chatgpt-image-latest|dall-e-[23]|gpt-image-2(-2026-04-21)?)$/i;
+export const imageModel = (name) => (!name || RETIRED_IMAGE.test(String(name).trim()) ? 'gpt-image-2.6-flare' : String(name).trim());
+
 export async function generateImage(userId, rawPrompt, { limit, photo = null, userText = '', history = '', raw = false, size: wantSize = null } = {}) {
   const base = String(rawPrompt || '').trim().slice(0, raw ? 4000 : 2000);
   if (!base) return { ok: false, error: 'bad_request', status: 400, message: "Décris l'image que tu veux." };
@@ -236,32 +241,45 @@ export async function generateImage(userId, rawPrompt, { limit, photo = null, us
   const left = await useCredit(userId, 'image', limit ?? limits(false).image);
   if (left < 0) return { ok: false, error: 'limit', status: 429, message: "Tu as utilisé tes images d'aujourd'hui." };
 
-  const model = env('OPENAI_IMAGE_MODEL', 'gpt-image-1-mini');
+  const model = imageModel(env('OPENAI_IMAGE_MODEL', 'gpt-image-2.6-flare'));
   const size = wantSize || (photo && photoSize(photo)) || directed?.size || env('OPENAI_IMAGE_SIZE', '1024x1024');
-  const quality = env('OPENAI_IMAGE_QUALITY', 'medium');
+  const quality = env('OPENAI_IMAGE_QUALITY', 'low'); // con 2.6 Flare "low" è già migliore del vecchio "medium" e costa meno
   // Sfondo trasparente (richiesto dall'utente): PNG invece di JPEG.
   const clear = directed?.transparent === true || /(sans fond|fond transparent|transparent background|remove (the )?background|senza sfondo|togli (lo )?sfondo|rimuovi (lo )?sfondo|sfondo trasparente|بدون خلفية|حيد الخلفية|احذف الخلفية)/i.test(String(userText));
-  const fmt = clear ? 'png' : 'jpeg';
-  let upstream;
+  let fmt = clear ? 'png' : 'jpeg';
+  let upstream, safe = false;
+  // 🔁 Se OpenAI rifiuta un parametro (400 invalid_value / unknown_parameter: un modello o un valore cambiato),
+  // si riprova una volta con i soli parametri essenziali, così l'utente riceve comunque la sua immagine.
+  for (let attempt = 0; attempt < 2; attempt++) {
   if (photo) {
     // Trasforma la foto dell'utente (stile cartone, anime, ecc.).
     const form = new FormData();
     const ext = photo.mime.split('/')[1];
     form.append('image', new Blob([Buffer.from(photo.b64, 'base64')], { type: photo.mime }), `photo.${ext}`);
-    form.append('model', env('OPENAI_IMAGE_EDIT_MODEL', model));
+    form.append('model', imageModel(env('OPENAI_IMAGE_EDIT_MODEL', model)));
     if (env('OPENAI_IMAGE_EDIT_FIDELITY')) form.append('input_fidelity', env('OPENAI_IMAGE_EDIT_FIDELITY'));
     form.append('prompt', `${prompt}\n\nApply ONLY the requested change. Everything the request does not ask to change must stay exactly as in the input photo: same people, face, expression, pose, hands, framing, camera angle, proportions, clothes, colors and background.`);
-    form.append('size', size);
-    form.append('quality', quality);
-    form.append('output_format', fmt);
-    if (clear) form.append('background', 'transparent');
+    form.append('size', safe ? '1024x1024' : size);
+    if (!safe) { form.append('quality', quality); form.append('output_format', fmt); if (clear) form.append('background', 'transparent'); }
     upstream = await fetch(`${OPENAI}/images/edits`, { method: 'POST', headers: openaiHeaders(), body: form, signal: AbortSignal.timeout(250000) }).catch((e) => ({ failed: e }));
   } else {
     upstream = await fetch(`${OPENAI}/images/generations`, {
       method: 'POST', signal: AbortSignal.timeout(250000),
       headers: openaiHeaders({ 'content-type': 'application/json' }),
-      body: JSON.stringify({ model, prompt, size, quality, output_format: fmt, n: 1, ...(clear ? { background: 'transparent' } : {}) }),
+      body: JSON.stringify(safe ? { model, prompt, size: '1024x1024', n: 1 } : { model, prompt, size, quality, output_format: fmt, n: 1, ...(clear ? { background: 'transparent' } : {}) }),
     }).catch((e) => ({ failed: e }));
+  }
+  if (attempt === 0 && !upstream.failed && upstream.status === 400) {
+    const peek = await upstream.clone().json().catch(() => null);
+    const code = peek?.error?.code || '';
+    if (/invalid_value|unknown_parameter|unsupported/.test(code) || /parameter|value/i.test(peek?.error?.message || '') && code !== 'moderation_blocked') {
+      console.error('Immagine: parametro rifiutato, riprovo semplice', code, peek?.error?.param, String(peek?.error?.message || '').slice(0, 200));
+      const { alert } = await import('./_alert.js');
+      await alert('image_param', `OpenAI rifiuta un parametro dell'immagine (${code} ${peek?.error?.param || ''}) : ${String(peek?.error?.message || '').slice(0, 160)}`, 120).catch(() => {});
+      safe = true; fmt = 'png'; continue;
+    }
+  }
+  break;
   }
   if (upstream.failed) {
     // Nessuna risposta da OpenAI: troppo lento (timeout) oppure errore di rete. Si avvisa l'amministratore con il motivo.
@@ -275,10 +293,13 @@ export async function generateImage(userId, rawPrompt, { limit, photo = null, us
   const b64 = data?.data?.[0]?.b64_json;
   if (!upstream.ok || !b64) {
     await refundCredit(userId, 'image').catch(() => {});
-    console.error('OpenAI image error', upstream.status, data?.error?.code);
+    console.error('OpenAI image error', upstream.status, data?.error?.code, data?.error?.param, String(data?.error?.message || '').slice(0, 200));
+    // Un avviso per OGNI tipo di errore (stato/codice/parametro): il dettaglio non resta nascosto dietro un avviso più vecchio.
+    { const { alert } = await import('./_alert.js'); const k = `img_${upstream.status}_${data?.error?.code || 'x'}_${data?.error?.param || 'x'}`.replace(/[^a-z0-9_]/gi, '').slice(0, 60);
+      await alert(k, `Image OpenAI ${upstream.status} ${data?.error?.code || ''} param=${data?.error?.param || ''} modèle=${model} : ${String(data?.error?.message || '').slice(0, 220)}`, 30).catch(() => {}); }
     if (data?.error?.code !== 'moderation_blocked') {
       const { openaiAlert, alert } = await import('./_alert.js');
-      await (openaiAlert(upstream.status, JSON.stringify(data?.error || {})) || alert('image_fail', `La création d'image a échoué (${upstream.status} ${data?.error?.code || ''}).`, 120));
+      await (openaiAlert(upstream.status, JSON.stringify(data?.error || {})) || alert('image_fail', `La création d'image a échoué (${upstream.status} ${data?.error?.code || ''} ${data?.error?.param || ''}) : ${String(data?.error?.message || '').slice(0, 160)}`, 120));
     }
     return data?.error?.code === 'moderation_blocked'
       ? { ok: false, error: 'blocked', status: 400, message: "Je ne peux pas créer cette image. Essaie une autre description." }

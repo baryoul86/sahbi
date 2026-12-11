@@ -2,7 +2,7 @@
 //   GET /api/admin            → numeri, incassi, avvisi, salute (solo per le e-mail in ADMIN_EMAIL)
 //   GET /api/admin?health=1   → controllo pubblico (sì/no per ogni servizio, niente dati personali)
 //   GET /api/admin?cron=1     → resoconto quotidiano per e-mail (chiamato dal cron di Vercel)
-import { json, fail, env, getUser, rpc, openaiHeaders, OPENAI } from './_lib.js';
+import { json, fail, env, getUser, rpc, openaiHeaders, OPENAI, imageModel } from './_lib.js';
 import { isAdmin, alert, sendMail, adminEmails } from './_alert.js';
 import { stripe } from './_pay.js';
 import { videoEnabled } from './_video.js';
@@ -115,7 +115,7 @@ export async function GET(request) {
     }
     // Problemi delle ultime 2 ore (senza dati personali), per capire subito cosa non va.
     const recent = await rpc('admin_stats', {}).then((x) => (x?.alerts || []).filter((a) => !/^(daily_report|probe_)/.test(a.kind) && Date.now() - new Date(a.last_at).getTime() < 2 * 3600e3).map((a) => `${a.kind}: ${a.message}`)).catch(() => []);
-    const img = { model: env('OPENAI_IMAGE_MODEL', 'gpt-image-1-mini'), edit: env('OPENAI_IMAGE_EDIT_MODEL', '') || 'idem', fidelity: env('OPENAI_IMAGE_EDIT_FIDELITY', '') || 'par défaut', quality: env('OPENAI_IMAGE_QUALITY', 'medium') };
+    const img = { model: imageModel(env('OPENAI_IMAGE_MODEL', 'gpt-image-2.6-flare')), edit: env('OPENAI_IMAGE_EDIT_MODEL', '') || 'idem', fidelity: env('OPENAI_IMAGE_EDIT_FIDELITY', '') || 'par défaut', quality: env('OPENAI_IMAGE_QUALITY', 'medium') };
     const chat = { free: env('OPENAI_CHAT_MODEL', 'gpt-5-mini'), pro: env('OPENAI_CHAT_MODEL_PRO', '') || env('OPENAI_CHAT_MODEL', 'gpt-5-mini'), proLimits: `${env('PRO_CHAT_DAILY_LIMIT', '150')} msg / ${env('PRO_IMAGE_DAILY_LIMIT', '5')} img` };
     // Collegamenti esterni (senza mostrare chiavi): pagamenti, Google Play, e-mail, AdSense, app Android.
     const links = { lemon: !!env('LEMONSQUEEZY_API_KEY'), lemonWebhook: !!env('LEMONSQUEEZY_WEBHOOK_SECRET'), googlePlay: await playCheck(), emails: !!(env('RESEND_API_KEY') && env('ADMIN_EMAIL')), androidLink: !!env('ANDROID_SHA256'), video: videoEnabled() };
