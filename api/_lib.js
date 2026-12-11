@@ -1,8 +1,12 @@
 // Funzioni condivise dal server. I file che iniziano con "_" non diventano pagine su Vercel.
 
+// Modelli di testo spenti da OpenAI (gpt-5 e gpt-5-mini l'11 dicembre 2026): anche se il vecchio nome
+// è ancora su Vercel o nel codice, si usa il sostituto consigliato da OpenAI.
+const RETIRED_TEXT = { 'gpt-5-mini': 'gpt-6.1-terra', 'gpt-5-mini-2025-08-07': 'gpt-6.1-terra', 'gpt-5': 'gpt-6.1-sol', 'gpt-5-2025-08-07': 'gpt-6.1-sol' };
 export const env = (name, fallback) => {
-  const v = process.env[name];
-  return v === undefined || v === '' ? fallback : v;
+  const raw = process.env[name];
+  const v = raw === undefined || raw === '' ? fallback : raw;
+  return /MODEL/.test(name) && typeof v === 'string' && RETIRED_TEXT[v.trim()] ? RETIRED_TEXT[v.trim()] : v;
 };
 
 export function json(data, status = 200) {

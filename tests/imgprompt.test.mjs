@@ -10,7 +10,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (url.includes('/storage/v1/object/')) return J({ Key: 'k' });
   if (url.includes('/rest/v1/images')) return J([{ id: '22222222-2222-4222-8222-222222222222' }], 201);
   if (url.includes('/object/sign/')) return J({ signedURL: '/s' });
-  if (url.endsWith('/chat/completions') && JSON.parse(opt.body).response_format) { const b = JSON.parse(opt.body); directorSaw = b.messages[1].content; assert.equal(b.model, 'gpt-5-mini'); return J({ choices: [{ message: { content: JSON.stringify({ prompt: 'Two black cats sitting on a sandy beach by the sea, with the word "Sahbi" written in the sand', format: 'landscape' }) } }] }); }
+  if (url.endsWith('/chat/completions') && JSON.parse(opt.body).response_format) { const b = JSON.parse(opt.body); directorSaw = b.messages[1].content; assert.equal(b.model, 'gpt-6.1-terra'); return J({ choices: [{ message: { content: JSON.stringify({ prompt: 'Two black cats sitting on a sandy beach by the sea, with the word "Sahbi" written in the sand', format: 'landscape' }) } }] }); }
   if (url.endsWith('/chat/completions')) return sse([{ choices: [{ delta: { tool_calls: [{ index: 0, id: 'c', function: { name: 'create_image', arguments: '{"prompt":"a cat on a beach","edit_photo":false}' } }] } }] }]);
   return J([]);
 };
