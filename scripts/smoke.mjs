@@ -52,6 +52,17 @@ if (logged) {
   await step('Chat normale', async () => {
     const t = await chat('Réponds juste: bonjour'); must(t.trim().length > 2, 'risposta vuota'); return `“${t.trim().slice(0, 60)}”`;
   });
+  // 🖼️ Immagine dall'agente business (come l'utente che ha visto "Impossible de créer l'image").
+  await step('Immagine (agente business)', async () => {
+    const t0 = Date.now();
+    const r = await api('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: 'Fais-moi un post Instagram avec une image pour ma pâtisserie à Lyon.' }], lang: 'fr', mode: 'business' }) });
+    const raw = await r.text(); must(r.ok, `HTTP ${r.status} ${raw.slice(0, 200)}`);
+    const frames = [...raw.matchAll(/\u001e([^\u001e]*)\u001e/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return {}; } });
+    const err = frames.find((f) => /error/.test(f.type || ''));
+    must(!err, `errore: ${JSON.stringify(err).slice(0, 250)}`);
+    must(frames.some((f) => f.type === 'image' || f.image || f.id), `nessuna immagine (frame: ${frames.map((f) => f.type).join(',')}; testo: ${raw.replace(/\u001e[^\u001e]*\u001e/g, '').slice(0, 120)})`);
+    return `in ${Math.round((Date.now() - t0) / 1000)} s`;
+  });
   await step('Creazione di un sito (chat dei siti)', async () => {
     const t0 = Date.now();
     const t = await chat('Crée maintenant, sans me poser de questions, un site d’une seule page pour la boulangerie « Chez Amine » à Lyon : accueil, 3 produits avec photo, horaires, contact. Envoie le code complet.', { mode: 'website' });
