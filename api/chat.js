@@ -1,6 +1,6 @@
 import { env, fail, getUserId, useCredit, refundCredit, useSiteCredit, refundSiteCredit, getEnergy, addEnergy, SITE_ENERGY, getPlan, openaiHeaders, OPENAI, generateImage, parsePhoto } from './_lib.js';
 import { MUSIC_TOOL, makeMusic, musicOn } from './_music.js';
-import { claudeFetch, claudeOn, isClaude } from './_claude.js';
+import { claudeFetch, claudeOn, isClaude, claudeChatModel } from './_claude.js';
 import { COMIC_TOOL, COMIC_MODE, comicData, comicPrompt, comicGuide } from './_comic.js';
 import { siteSkill } from './_site_skills.js';
 import { startVideo, videoEnabled } from './_video.js';
@@ -13,19 +13,27 @@ const MAX_DOC_CHARS = 60000;
 const UI_LANG = { fr: 'francese', ar: 'arabo', en: 'inglese' };
 // Lingua dell'ultimo messaggio (solo quando è chiara): l'istruzione va in fondo, così vince su cronologia e ricordi.
 const LANG_WORDS = {
-  italiano: /\b(il|lo|gli|che|per|una|sono|questa|questo|voglio|fammi|trasformami|come|perché|anche|della|nella|mi|ciao|grazie|puoi|vorrei|rifarla|rifalla|rifai|ancora|sì|va bene|dai|perfetto|bene)\b/gi,
+  italiano: /\b(il|lo|gli|che|per|una|sono|questa|questo|voglio|fammi|trasformami|come|perché|anche|della|nella|mi|ciao|grazie|puoi|vorrei|rifarla|rifalla|rifai|ancora|sì|va bene|dai|perfetto|bene|non|ho|hai|di|niente|cosa|sei|tutto|molto|oggi|domani|spiega|spiegami|capito)\b/gi,
   francese: /\b(le|les|des|une|est|pas|pour|avec|je|tu|vous|qui|que|dans|sur|fais|moi|bonjour|merci|peux|veux|c'est|ça|oui|refais|encore|d'accord|vas-y)\b/gi,
   inglese: /\b(the|and|is|are|you|what|how|can|please|make|with|this|that|my|me|for|hello|thanks|want|could|yes|again|redo)\b/gi,
   spagnolo: /\b(el|los|las|una|es|por|para|con|que|hola|gracias|quiero|puedes|esta|este|hazme|cómo)\b/gi,
   tedesco: /\b(der|die|das|und|ist|nicht|ich|du|mit|bitte|danke|kannst|mach|mein|eine)\b/gi,
 };
 const DARIJA = /\b(wach|wesh|rak|rah|bghit|bghina|kifach|chno|chnou|3la|dyal|dial|ntaa|nta3|bezzaf|khoya|sahbi|labas|wakha|safi|daba|kayen|ma3ndich|shlonak|ezayak|3amel|ana|enta|ntia)\b|[a-z][2379][a-z]/i;
+// Una parola araba o darija ("Sahbi", "inshallah", "habibi", "صاحبي") in mezzo a una frase italiana/francese/inglese
+// NON cambia la lingua: conta la lingua della maggior parte delle parole.
+const ARAB_WORD = (w) => /[\u0600-\u06FF]/.test(w) || DARIJA.test(w) || /^(inshallah|inchallah|insha'?allah|habibi|habibti|hamdoulilah|hamdulillah|alhamdulillah|mashallah|machallah|wallah|wallahi|yalla|salam|salamalikoum|bismillah|choukran|shukran|sahbi)$/i.test(w.replace(/[^\p{L}'0-9]/gu, ''));
 function detectLang(text) {
   const t = String(text || '');
-  if (!t.trim() || /[\u0600-\u06FF]/.test(t) || DARIJA.test(t)) return null; // arabo e darija: ci pensa il prompt
-  const scores = Object.entries(LANG_WORDS).map(([k, re]) => [k, (t.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
-  const short = t.trim().split(/\s+/).length <= 5; // "Puoi rifarla?", "Oui", "Thanks!"
-  return (scores[0][1] >= 2 && scores[0][1] >= scores[1][1] * 2) || (short && scores[0][1] >= 1 && scores[1][1] === 0) ? scores[0][0] : null;
+  if (!t.trim()) return null;
+  const words = t.trim().split(/\s+/);
+  const arab = words.filter(ARAB_WORD).length;
+  // Messaggio arabo o darija (o metà e metà): ci pensa il prompt.
+  if (arab && (arab * 2 >= words.length || words.length - arab < 3)) return null;
+  const rest = arab ? words.filter((w) => !ARAB_WORD(w)).join(' ') : t;
+  const scores = Object.entries(LANG_WORDS).map(([k, re]) => [k, (rest.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
+  const short = words.length <= 5; // "Puoi rifarla?", "Oui", "Thanks!"
+  return (scores[0][1] >= 2 && scores[0][1] >= scores[1][1] * 2) || (!arab && short && scores[0][1] >= 1 && scores[1][1] === 0) ? scores[0][0] : null;
 }
 // Richieste chiarissime di immagine: lo strumento si chiama SUBITO, senza testo né domande.
 const STYLE_ASK = /(trasform|transform|stile|style|disney|pixar|dreamworks|ghibli|cartoon|cartone|anime|manga|3d|aquarell|acquerell|watercolor|bande dessin|fumetto|comic|sfondo|fond\b|arrière-plan|background|détour|detour|scontorn|ritaglia|togli|rimuovi|enlève|enleve|retire|remove|aggiungi|ajoute|add |cambia|change|modifi|metti|mets|put |colora|colorie|ringiovan|invecchia|sorrid|حوّل|حول|ستايل|كرتون|خلفية|احذف|شيل|زيد|بدّل|بدل|غيّر|غير)/i;
@@ -37,7 +45,7 @@ const IMAGE_REQ = /^(dessine|disegna|draw|ارسم|rsem|rsemli|zeichne|dibuja|de
 // "Rifalla", "encore", "again", "3awed"... e le conferme "sì / oui / ok".
 const RETRY = /(rifa|rifai|rifarla|rifalla|rifallo|rifammela|riprova|di nuovo|un'altra volta|ancora|again|redo|retry|one more|another one|try again|refai|refais|refaire|recommence|réessaie|reessaie|encore|une autre|rehaz|otra vez|de nuevo|nochmal|noch ?einmal|wiederhol|de novo|refaz|outra vez|tekrar|3awed|3awd|3awdi|3awdha|3awedha|3awdhali|mara (khra|okhra|ukhra)|\btani\b|\btany\b|e3melha|عاود|عاودها|(?:^|\s)(?:أعد|اعد)(?:ها)?(?=\s|$|[؟?!.])|عيدها|مرة أخرى|مرة اخرى|مرة ثانية|مره ثانيه|تاني|كمان مرة|سويها)/i;
 const CONFIRM = /^(s[iìí]|oui|ok|okay|yes|yep|yeah|ouais|vas-?y|vai|go|d'?accord|ja|sim|evet|wakha|wah|iyeh|ih|ewa|eyh|aywa|ayh|tamam|نعم|إيه|ايه|واخا|ايوا|أيوة|ايوه|يلا|تمام|اوكي)(\s|[!.?,]|$)/i;
-const langPrompt = (text) => { const l = detectLang(text); return l ? `\n\nLINGUA DI QUESTA RISPOSTA: l'ultimo messaggio dell'utente è in ${l}. Rispondi in ${l}, anche se la cronologia, i ricordi o l'interfaccia sono in un'altra lingua.` : ''; };
+const langPrompt = (text) => { const l = detectLang(text); return l ? `\n\nLINGUA DI QUESTA RISPOSTA: l'ultimo messaggio dell'utente è in ${l}. Rispondi in ${l}, anche se la cronologia, i ricordi o l'interfaccia sono in un'altra lingua, e anche se il messaggio contiene qualche parola araba o darija (es. "Sahbi", "inshallah", "habibi", "wallah"): quelle parole non cambiano la lingua della risposta.` : ''; };
 const uiLangPrompt = (l) => (UI_LANG[l] ? `\n\nL'interfaccia dell'app è in ${UI_LANG[l]}: se dall'ultimo messaggio non si capisce la lingua, rispondi in ${UI_LANG[l]}.` : '');
 // Documento allegato (testo già estratto dal telefono, da PDF o Word): { name, text }.
 function parseDoc(value) {
@@ -323,6 +331,7 @@ const SYSTEM = `Sei Sahbi (صاحبي), "amico mio": un assistente di intelligen
 
 Lingua:
 - Rispondi SEMPRE nella stessa lingua e nello stesso registro dell'ultimo messaggio dell'utente.
+- Messaggio con lingue mischiate: conta la lingua della MAGGIOR PARTE delle parole. Una o due parole arabe o darija dentro una frase italiana, francese o inglese (es. "Sahbi, fammi un riassunto inshallah", "merci habibi") NON cambiano la lingua: rispondi in italiano/francese/inglese, con lettere latine.
 - Se l'utente scrive in darija, rispondi in darija dello stesso paese (algerina, marocchina o tunisina), con lo stesso alfabeto: lettere latine e numeri (arabizi, es. "wach rak", "3lach") se lui usa quelle, alfabeto arabo se usa quello.
 - Se l'utente scrive in dialetto egiziano (masri, es. "ezayak", "3amel eh", "عامل ايه", "ازيك") rispondi in egiziano; se scrive in dialetto del Golfo (khaleeji: emiratino, saudita, qatariota, kuwaitiano, es. "shlonak", "wesh tabi", "شلونك", "وش تبي", "ابغى"; anche Oman e Bahrein) rispondi nello stesso dialetto del Golfo. Stesso alfabeto dell'utente.
 - Altri dialetti arabi: rispondi SEMPRE nello stesso dialetto, mai in arabo standard al suo posto:
@@ -787,7 +796,9 @@ export async function POST(request) {
   // Siti e giochi dei Pro: modello più forte (codice migliore, meno errori). Se non è disponibile, si torna al modello normale.
   // Siti e giochi: Claude (se c'è la chiave ANTHROPIC_API_KEY su Vercel), altrimenti OpenAI come prima.
   const openaiSite = siteMode && pro ? env('OPENAI_SITE_MODEL', 'gpt-5') : baseModel;
-  const model = siteMode && claudeOn() ? env('CLAUDE_SITE_MODEL', 'claude-haiku-5-5') : openaiSite;
+  // 🧠 Claude risponde a tutto (chat, agenti, siti) se c'è ANTHROPIC_API_KEY; OpenAI resta solo come riserva
+  // (se Claude non risponde) e per immagini, voce e ricerca internet.
+  const model = !claudeOn() ? openaiSite : siteMode ? env('CLAUDE_SITE_MODEL', 'claude-haiku-5-5') : claudeChatModel(pro);
   const payload = {
     model, stream: true, tools: noImage ? tools.filter((t) => t.function.name !== 'create_image' && t.function.name !== 'create_video') : tools,
     // Foto + "trasformala in stile…", oppure "fammi un'immagine di…": si disegna subito, senza domande.

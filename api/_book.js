@@ -1,6 +1,7 @@
 // Studio "Écrire un livre": 1) struttura del libro (titolo, sottotitolo, capitoli con riassunto),
 // 2) scrittura di un capitolo alla volta (in streaming), coerente con i capitoli già scritti.
-import { env, fail, json, useCredit, refundCredit, getPlan, openaiHeaders, OPENAI } from './_lib.js';
+import { env, fail, json, useCredit, refundCredit, getPlan } from './_lib.js';
+import { textFetch } from './_claude.js';
 
 const S = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const LANGS = { fr: 'français', ar: 'arabe standard (fusha), simple et élégant', darija: 'darija (dialecte maghrébin) en lettres arabes', eg: 'arabe égyptien', en: 'anglais', it: 'italien', es: 'espagnol' };
@@ -18,16 +19,13 @@ function brief(b) {
 
 async function outline(b) {
   const n = Math.min(20, Math.max(3, Number(b.chapters) || 8));
-  const r = await fetch(`${OPENAI}/chat/completions`, {
-    method: 'POST', headers: openaiHeaders({ 'content-type': 'application/json' }),
-    body: JSON.stringify({
+  const r = await textFetch({
       model: model(), reasoning_effort: 'low', response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: `Tu es un éditeur professionnel. Tu construis la STRUCTURE d'un livre à partir de l'idée de l'auteur : un titre accrocheur (garde celui de l'auteur s'il en donne un), un sous-titre, un court résumé (4e de couverture, 3-4 phrases), et exactement ${n} chapitres. Chaque chapitre a un titre et un résumé de 2-3 phrases qui fait avancer l'histoire ou le sujet de façon logique (début, développement, fin). Tout est écrit dans la langue d'écriture demandée. Contenu respectueux : pas de sexe explicite, pas de haine, pas de violence gratuite. Réponds uniquement en JSON : {"title":"","subtitle":"","blurb":"","chapters":[{"title":"","summary":""}]}` },
         { role: 'user', content: brief(b) },
       ],
-    }),
-  });
+    });
   const d = await r.json().catch(() => null);
   if (!r.ok) throw Object.assign(new Error('upstream'), { status: r.status });
   const o = JSON.parse(d?.choices?.[0]?.message?.content || '{}');
@@ -40,16 +38,13 @@ async function chapterStream(b) {
   const list = (Array.isArray(b.toc) ? b.toc : []).slice(0, 20).map((c, i) => `${i + 1}. ${S(c?.title, 140)} — ${S(c?.summary, 400)}`).join('\n');
   const i = Math.max(0, Math.min(19, Number(b.index) || 0));
   const before = S(b.before, 3000);
-  return fetch(`${OPENAI}/chat/completions`, {
-    method: 'POST', headers: openaiHeaders({ 'content-type': 'application/json' }),
-    body: JSON.stringify({
+  return textFetch({
       model: model(), reasoning_effort: 'low', stream: true, max_completion_tokens: 6000,
       messages: [
         { role: 'system', content: `Tu es un écrivain professionnel. Tu écris UN chapitre complet d'un livre, dans la langue d'écriture demandée, avec un vrai style (descriptions, dialogues si c'est une histoire, exemples concrets si c'est un guide). Longueur : environ 1200 à 1800 mots. Respecte le plan, les personnages, les noms et le ton des chapitres précédents. Commence directement par le texte du chapitre, sans répéter son numéro ni son titre, sans introduction du type « Voici le chapitre ». Paragraphes séparés par une ligne vide. Pas de Markdown (ni #, ni **). Contenu respectueux et adapté au public.` },
         { role: 'user', content: `${brief(b)}\n\nPLAN DU LIVRE :\n${list}\n\n${before ? `RÉSUMÉ DE CE QUI EST DÉJÀ ÉCRIT :\n${before}\n\n` : ''}${b.notes ? `Consignes de l'auteur pour ce chapitre : ${S(b.notes, 600)}\n\n` : ''}Écris maintenant le chapitre ${i + 1} : « ${S(b.toc?.[i]?.title, 140)} ».` },
       ],
-    }),
-  });
+    });
 }
 
 // "FIN": tutta la chat diventa il libro finale. Formato testo semplice (in streaming), letto dal telefono:
@@ -58,9 +53,7 @@ async function compileStream(b) {
   const msgs = (Array.isArray(b.messages) ? b.messages : []).filter((m) => m && typeof m.content === 'string')
     .map((m) => `${m.role === 'user' ? 'AUTEUR' : 'SAHBI'} : ${m.content.slice(0, 4000)}`);
   let convo = msgs.join('\n\n'); if (convo.length > 60000) convo = convo.slice(-60000);
-  return fetch(`${OPENAI}/chat/completions`, {
-    method: 'POST', headers: openaiHeaders({ 'content-type': 'application/json' }),
-    body: JSON.stringify({
+  return textFetch({
       model: model(), reasoning_effort: 'low', stream: true, max_completion_tokens: 16000,
       messages: [
         { role: 'system', content: `Tu es un éditeur et écrivain professionnel. À partir de la CONVERSATION entre l'auteur et Sahbi, rédige le LIVRE FINAL complet, prêt à être imprimé.
@@ -78,8 +71,7 @@ paragraphes…
 paragraphes…` },
         { role: 'user', content: `CONVERSATION :\n${convo}\n\nRédige maintenant le livre final.` },
       ],
-    }),
-  });
+    });
 }
 
 export async function bookHandler(userId, b) {

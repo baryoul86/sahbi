@@ -14,7 +14,7 @@ const recent = [{ role: 'user', content: 'Je veux ouvrir un café à Oran' }, { 
 const r = await learnFromMessage('u1', 'Mémorise notre discussion', [], recent);
 assert.ok(ask.messages[1].content.includes('CONVERSAZIONE RECENTE'), 'contexte envoyé');
 assert.match(ask.messages[1].content, /café à Oran/);
-assert.equal(ask.model, 'gpt-5-mini');
+assert.equal(ask.model, 'gpt-6.1-terra');
 assert.ok(Array.isArray(r) && r.includes('Projet : ouvrir un café à Oran'));
 ask = null; await learnFromMessage('u1', 'Quelle heure est-il ?', [], recent); assert.equal(ask, null, 'pas de mémoire pour une question normale');
 console.log('memory OK');

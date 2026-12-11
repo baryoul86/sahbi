@@ -1,8 +1,12 @@
 // Funzioni condivise dal server. I file che iniziano con "_" non diventano pagine su Vercel.
 
+// Modelli di testo spenti da OpenAI (gpt-5 e gpt-5-mini l'11 dicembre 2026): anche se il vecchio nome
+// è ancora su Vercel o nel codice, si usa il sostituto consigliato da OpenAI.
+const RETIRED_TEXT = { 'gpt-5-mini': 'gpt-6.1-terra', 'gpt-5-mini-2025-08-07': 'gpt-6.1-terra', 'gpt-5': 'gpt-6.1-sol', 'gpt-5-2025-08-07': 'gpt-6.1-sol' };
 export const env = (name, fallback) => {
-  const v = process.env[name];
-  return v === undefined || v === '' ? fallback : v;
+  const raw = process.env[name];
+  const v = raw === undefined || raw === '' ? fallback : raw;
+  return /MODEL/.test(name) && typeof v === 'string' && RETIRED_TEXT[v.trim()] ? RETIRED_TEXT[v.trim()] : v;
 };
 
 export function json(data, status = 200) {
@@ -248,6 +252,7 @@ export async function generateImage(userId, rawPrompt, { limit, photo = null, us
   const clear = directed?.transparent === true || /(sans fond|fond transparent|transparent background|remove (the )?background|senza sfondo|togli (lo )?sfondo|rimuovi (lo )?sfondo|sfondo trasparente|بدون خلفية|حيد الخلفية|احذف الخلفية)/i.test(String(userText));
   let fmt = clear ? 'png' : 'jpeg';
   let upstream, safe = false;
+  const t0 = Date.now();
   // 🔁 Se OpenAI rifiuta un parametro (400 invalid_value / unknown_parameter: un modello o un valore cambiato),
   // si riprova una volta con i soli parametri essenziali, così l'utente riceve comunque la sua immagine.
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -261,13 +266,17 @@ export async function generateImage(userId, rawPrompt, { limit, photo = null, us
     form.append('prompt', `${prompt}\n\nApply ONLY the requested change. Everything the request does not ask to change must stay exactly as in the input photo: same people, face, expression, pose, hands, framing, camera angle, proportions, clothes, colors and background.`);
     form.append('size', safe ? '1024x1024' : size);
     if (!safe) { form.append('quality', quality); form.append('output_format', fmt); if (clear) form.append('background', 'transparent'); }
-    upstream = await fetch(`${OPENAI}/images/edits`, { method: 'POST', headers: openaiHeaders(), body: form, signal: AbortSignal.timeout(250000) }).catch((e) => ({ failed: e }));
+    upstream = await fetch(`${OPENAI}/images/edits`, { method: 'POST', headers: openaiHeaders(), body: form, signal: AbortSignal.timeout(attempt ? 220000 : 250000) }).catch((e) => ({ failed: e }));
   } else {
     upstream = await fetch(`${OPENAI}/images/generations`, {
-      method: 'POST', signal: AbortSignal.timeout(250000),
+      method: 'POST', signal: AbortSignal.timeout(attempt ? 220000 : 250000),
       headers: openaiHeaders({ 'content-type': 'application/json' }),
       body: JSON.stringify(safe ? { model, prompt, size: '1024x1024', n: 1 } : { model, prompt, size, quality, output_format: fmt, n: 1, ...(clear ? { background: 'transparent' } : {}) }),
     }).catch((e) => ({ failed: e }));
+  }
+  // 🔁 Errore rapido (rete, 429, 5xx): si riprova una volta da solo, se c'è ancora tempo.
+  if (attempt === 0 && Date.now() - t0 < 30000 && (upstream.failed ? !['TimeoutError', 'AbortError'].includes(upstream.failed?.name) : (upstream.status === 429 || upstream.status >= 500))) {
+    console.error('Immagine: riprovo', upstream.status || upstream.failed?.message); await new Promise((r) => setTimeout(r, 2000)); continue;
   }
   if (attempt === 0 && !upstream.failed && upstream.status === 400) {
     const peek = await upstream.clone().json().catch(() => null);

@@ -1153,8 +1153,14 @@ const ready = (async () => {
   const { data } = await supabase.auth.getSession();
   onSession(data.session);
   // "Continuer avec Google" appare solo se Google è attivato in Supabase.
-  fetch(`${cfg.supabaseUrl}/auth/v1/settings`, { headers: { apikey: cfg.supabaseAnonKey } })
-    .then((r) => r.json()).then(async (s) => {
+  // Rete lenta o instabile: si riprova 2 volte prima di segnalare un errore.
+  const authSettings = async () => {
+    for (let k = 0; ; k++) {
+      try { return await (await fetch(`${cfg.supabaseUrl}/auth/v1/settings`, { headers: { apikey: cfg.supabaseAnonKey } })).json(); }
+      catch (e) { if (k >= 2) throw e; await new Promise((r) => setTimeout(r, 1500 * (k + 1))); }
+    }
+  };
+  authSettings().then(async (s) => {
       // App iPhone: "Continuer avec Apple" (natif). Google solo se c'è anche Apple (regola Apple 4.8).
       const apple = IOS_APP && !!s?.external?.apple && await appleReady();
       const google = !!s?.external?.google && (!IOS_APP || apple);
@@ -1236,15 +1242,21 @@ $('googleBtn').addEventListener('click', async () => {
 // Ritorno da Google con un errore (es. annullato): si mostra un messaggio chiaro.
 if (/error_description=/.test(location.hash + location.search)) {
   const ed = new URLSearchParams((location.search + '&' + location.hash.slice(1)).replace(/^\?/, '')).get('error_description') || '';
-  reportErr('login', `google retour: ${ed}`);
-  setTimeout(() => { $('emailErr').textContent = 'Connexion Google annulée ou impossible. Réessaie ou utilise ton e-mail.'; }, 500);
   history.replaceState(null, '', location.pathname);
+  // ⏱️ "OAuth state expired": la pagina di Google è rimasta aperta troppo a lungo. Sahbi rifà il login da solo (una volta).
+  let again = false; try { again = /state/i.test(ed) && !sessionStorage.getItem('sahbi-g-retry'); if (again) sessionStorage.setItem('sahbi-g-retry', '1'); } catch { /* niente storage */ }
+  if (again) setTimeout(() => $('googleBtn').click(), 700);
+  else {
+    reportErr('login', `google retour: ${ed}`);
+    setTimeout(() => { $('emailErr').textContent = 'Connexion Google annulée ou impossible. Réessaie ou utilise ton e-mail.'; }, 500);
+  }
 }
 
 function onSession(session) {
   const id = session?.user?.id || null;
   if (!id) { userId = null; document.documentElement.classList.remove('has-session'); $('auth').hidden = false; return; }
   $('auth').hidden = true; document.documentElement.classList.add('has-session');
+  try { sessionStorage.removeItem('sahbi-g-retry'); } catch { /* niente storage */ }
   $('who').textContent = session.user.email || '';
   if (id === userId) return;
   userId = id; library = null;
@@ -2889,7 +2901,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   for (;;) {
     let chunk;
     // Connessione interrotta (rete o server troppo lento): si tiene il testo già arrivato.
-    try { chunk = await reader.read(); lastTick = Date.now(); } catch { if (!ctrl.stopped && !pending && !reply.trim()) errB('La connexion a été coupée. Réessaie.'); break; }
+    try { chunk = await reader.read(); lastTick = Date.now(); } catch { if (!ctrl.stopped && !pending && !reply.trim() && opts.autoRetry) errB('La connexion a été coupée. Réessaie.'); break; }
     const { done, value } = chunk;
     if (done) break;
     raw += dec.decode(value, { stream: true });
@@ -2922,7 +2934,11 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   if (!reply.trim()) {
     out.closest(".msg").remove();
     // Niente di visibile (né testo, né immagine, né video): sempre un messaggio con "↻ Réessayer".
-    if (!extra.length && !ctrl.stopped && !msgsEl.querySelector('.msg:last-child .gen, .msg:last-child .err')) errB('Je n’ai pas pu répondre. Réessaie.');
+    // 🔁 Prima volta: Sahbi riprova da solo, in silenzio. Solo se fallisce di nuovo si mostra "Réessayer".
+    if (!extra.length && !ctrl.stopped && !msgsEl.querySelector('.msg:last-child .gen, .msg:last-child .err')) {
+      if (!opts.autoRetry && !opts.qaFix && !opts.hidden) setTimeout(() => redoLast({ autoRetry: true }), 800);
+      else errB('Je n’ai pas pu répondre. Réessaie.');
+    }
   } else {
     current.messages.push({ role: 'assistant', content: reply });
     if (!built0(reply)) maybeInterstitial('msg');

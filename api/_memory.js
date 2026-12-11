@@ -1,6 +1,7 @@
 // Memoria di Sahbi: poche cose utili sull'utente (nome, città, studi, lavoro, preferenze).
 // I ricordi si vedono e si cancellano in Paramètres. Niente dati sensibili.
-import { env, supabaseUrl, serviceHeaders, openaiHeaders, OPENAI } from './_lib.js';
+import { env, supabaseUrl, serviceHeaders } from './_lib.js';
+import { textFetch } from './_claude.js';
 
 const MAX_FACTS = 30;
 const MAX_FACT = 160;
@@ -50,10 +51,7 @@ export async function learnFromMessage(userId, userText, known, recent = []) {
   const convo = whole ? recent.filter((m) => typeof m?.content === 'string').slice(-12).map((m) => `${m.role === 'user' ? 'Utente' : 'Sahbi'}: ${m.content.slice(0, 600)}`).join('\n').slice(-6000) : '';
   try {
     const model = env('OPENAI_MEMORY_MODEL', explicit ? 'gpt-5-mini' : 'gpt-5-nano');
-    const res = await fetch(`${OPENAI}/chat/completions`, {
-      method: 'POST',
-      headers: openaiHeaders({ 'content-type': 'application/json' }),
-      body: JSON.stringify({
+    const res = await textFetch({
         model,
         ...(model.startsWith('gpt-5') ? { reasoning_effort: 'minimal' } : {}),
         response_format: { type: 'json_object' },
@@ -61,8 +59,7 @@ export async function learnFromMessage(userId, userText, known, recent = []) {
           { role: 'system', content: EXTRACT },
           { role: 'user', content: `FATTI GIÀ NOTI:\n${known.map((f) => `- ${f}`).join('\n') || '(nessuno)'}${whole ? `\n\nCONVERSAZIONE RECENTE:\n${convo}` : ''}\n\nMESSAGGIO DELL'UTENTE:\n${userText.slice(0, 2000)}` },
         ],
-      }),
-    });
+      });
     if (!res.ok) return null;
     const d = JSON.parse((await res.json())?.choices?.[0]?.message?.content || '{}');
     const add = (Array.isArray(d.add) ? d.add : []).filter((f) => typeof f === 'string' && f.trim()).slice(0, whole ? 5 : 3);
