@@ -59,7 +59,7 @@ if (logged) {
     const raw = await r.text(); must(r.ok, `HTTP ${r.status} ${raw.slice(0, 200)}`);
     const frames = [...raw.matchAll(/\u001e([^\u001e]*)\u001e/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return {}; } });
     const err = frames.find((f) => /error/.test(f.type || ''));
-    must(!err, `errore: ${JSON.stringify(err).slice(0, 250)}`);
+    must(!err, `errore: ${String(JSON.stringify(err)).slice(0, 250)}`);
     must(frames.some((f) => f.type === 'image' || f.image || f.id), `nessuna immagine (frame: ${frames.map((f) => f.type).join(',')}; testo: ${raw.replace(/\u001e[^\u001e]*\u001e/g, '').slice(0, 120)})`);
     return `in ${Math.round((Date.now() - t0) / 1000)} s`;
   });
