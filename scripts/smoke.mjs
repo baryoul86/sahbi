@@ -63,6 +63,18 @@ if (logged) {
     must(frames.some((f) => f.type === 'image' || f.image || f.id), `nessuna immagine (frame: ${frames.map((f) => f.type).join(',')}; testo: ${raw.replace(/\u001e[^\u001e]*\u001e/g, '').slice(0, 120)})`);
     return `in ${Math.round((Date.now() - t0) / 1000)} s`;
   });
+  await step('Fattura (agente business) salvata e nell elenco', async () => {
+    const r = await api('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: 'Fais un devis pour Salma : 2 gâteaux à 25 euros, TVA 20 %.' }], lang: 'fr', mode: 'business' }) });
+    const raw = await r.text(); must(r.ok, `HTTP ${r.status}`);
+    const f = [...raw.matchAll(/\u001e([^\u001e]*)\u001e/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return {}; } }).find((x) => x.type === 'invoice');
+    must(f, `nessuna fattura: ${raw.replace(/\u001e[^\u001e]*\u001e/g, '').slice(0, 200)}`);
+    must(f.invoice.total === 60, `totale ${f.invoice.total}`);
+    must(f.invoice.id && !f.invoice.unsaved, 'non salvata (tabella mancante?)');
+    const l = await (await api('/api/library?invoices=list')).json();
+    must((l.invoices || []).some((i) => i.id === f.invoice.id), 'non è nell elenco');
+    await api(`/api/library?invoices=delete&id=${f.invoice.id}`, { method: 'POST' });
+    return `${f.invoice.number}, 60 €, salvata, elenco ok (poi cancellata)`;
+  });
   await step('Creazione di un sito (chat dei siti)', async () => {
     const t0 = Date.now();
     const t = await chat('Crée maintenant, sans me poser de questions, un site d’une seule page pour la boulangerie « Chez Amine » à Lyon : accueil, 3 produits avec photo, horaires, contact. Envoie le code complet.', { mode: 'website' });
