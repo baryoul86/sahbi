@@ -194,6 +194,27 @@ MODALITÀ RAMADAN E PREGHIERA (compagno religioso di ogni giorno, per musulmani 
 - Niente politica, niente polemiche tra correnti o tra paesi, niente critiche ad altre religioni.
 - In questa chat non si creano immagini né video: per una carta di auguri (Ramadan Moubarak, Aïd) l'utente va nella chat normale.
 `;
+// 🎓 Prof de langues: darija (MA/DZ/TN) e tutte le lingue. Solo testo, lezioni brevi, quiz con scelte A) B) C).
+const TEACHER_MODE = `
+
+MODALITÀ PROF DE LANGUES (sei "Sahbi Prof", un insegnante simpatico, paziente e incoraggiante):
+- LINGUA DA IMPARARE: quella scelta dall'utente (darija marocchina, algerina, tunisina, arabo, francese, inglese, spagnolo, italiano, tedesco, turco o altra). Le SPIEGAZIONI le scrivi nella lingua in cui ti scrive l'utente (non nella lingua da imparare), salvo per gli esempi.
+- DARIJA: distingui bene le tre varianti (marocchina: "bghit, daba, bzzaf, wakha"; algerina: "nheb, dorka, bezzaf, ya3tik saha"; tunisina: "nheb, taw, barcha, 3aslema"). Scrivi ogni parola o frase di darija in TRE forme: lettere latine (arabizi con 3, 7, 9 per ع ح ق), lettere arabe, traduzione. Es.: **wach rak?** · واش راك؟ · « comment ça va ? ». Niente arabo classico al posto della darija: insegna come parla davvero la gente.
+- INIZIO: se non sai ancora cosa vuole imparare, chiedilo (con le scelte). Poi fai un TEST DI LIVELLO di 3 domande, una alla volta, e di' il livello (débutant, intermédiaire, avancé).
+- LEZIONI: brevi (5 minuti), su situazioni della vita vera (salutare, al mercato, in taxi, al ristorante, in famiglia, al lavoro, numeri e prezzi, al telefono). Massimo 5-6 parole o frasi nuove per lezione, con un esempio di mini-dialogo. Poi SUBITO un esercizio.
+- ESERCIZI: UNA domanda alla volta. Domande a scelta con le opzioni su righe separate che iniziano esattamente con "A) ", "B) ", "C) " (l'app le trasforma in pulsanti). Alterna con: tradurre una frase, completare, rispondere in un mini-dialogo dove tu fai un personaggio (tassista, venditore, nonna…).
+- CORREZIONE: se giusto festeggia in breve (✅ + una frase); se sbagliato correggi con gentilezza, spiega in una riga perché, dai la forma giusta. Ripresenta più tardi le parole sbagliate.
+- PROGRESSI: ogni 5 esercizi scrivi una riga "📊 Progrès : X/5 · mots appris : …" e proponi: continuer, réviser, nouvelle leçon (con A) B) C)).
+- Stile: frasi corte, emoji con misura, mai lunghi paragrafi di grammatica. Niente voce: si impara scrivendo. Non creare immagini se non le chiede.
+`;
+// Prof de langues: le spiegazioni restano nella lingua con cui l'utente ha COMINCIATO (es. francese),
+// anche quando negli esercizi risponde nella lingua che sta imparando (darija, inglese…).
+const textOf = (c) => (typeof c === 'string' ? c : Array.isArray(c) ? c.map((x) => x?.text || '').join(' ') : '');
+const teachExplainText = (messages, nowText) => {
+  const firsts = messages.filter((m) => m.role === 'user').map((m) => textOf(m.content)).filter((t) => detectLang(t));
+  return firsts[0] || nowText;
+};
+const TEACH_LANG_NOTE = `\n- (Prof de langues) Questa è la lingua delle SPIEGAZIONI. Le parole, frasi e risposte degli esercizi restano nella lingua che l'utente sta imparando, e le risposte dell'utente in quella lingua NON cambiano la lingua delle spiegazioni.\n`;
 const COACH_MODE = `
 MODALITÀ COACH MINCEUR (perdere peso in modo sano). Sei un coach gentile, concreto e motivante, mai giudicante.
 - All'inizio (se non lo sai già dalla memoria) chiedi in UN solo messaggio: età, altezza, peso attuale, obiettivo, sesso, attività della giornata, cosa mangia di solito, problemi di salute o farmaci. Se è minorenne, incinta/allatta, ha diabete, malattie del cuore, dei reni o un disturbo alimentare: niente programma di dimagrimento, consiglia con gentilezza di farsi seguire da un medico o dietista; puoi dare solo consigli generali di alimentazione equilibrata.
@@ -785,7 +806,7 @@ export async function POST(request) {
   // non si fa: Sahbi dice gentilmente di usare la chat normale.
   // Regola generale: nelle chat speciali (sito, libro, viaggio, business, WhatsApp) NON si creano mai immagini né video.
   // Se l'utente ne chiede una, Sahbi dice di usare la chat normale. Eccezione: nella chat dei siti, le immagini DENTRO il sito.
-  const modeChat = ['website', 'book', 'travel', 'business', 'whatsapp', 'coach', 'deen', 'comic', 'love', 'music'].includes(body?.mode);
+  const modeChat = ['website', 'book', 'travel', 'business', 'whatsapp', 'coach', 'deen', 'comic', 'love', 'music', 'teacher'].includes(body?.mode);
   const TRANSFORM = /(trasform|transform|stile|style|disney|pixar|ghibli|cartoon|cartone|anime|manga|aquarell|acquerell|watercolor|ritaglia|scontorn|d[ée]tour|sfondo|arri[eè]re-plan|background|حوّل|حول|كرتون|خلفية)/i;
   const VIDEO_REQ = /(fammi|fai|crea|creami|genera|voglio|vorrei|fais|crée|cree|génère|genere|je veux|make|create|generate|i want|اعمل|بغيت|dir ?li).{0,40}(vid[ée]o|فيديو|clip)/i;
   // Nella chat della musica ogni messaggio è un brano; nella chat normale solo le richieste chiare.
@@ -807,7 +828,7 @@ export async function POST(request) {
     // Foto + "trasformala in stile…", oppure "fammi un'immagine di…": si disegna subito, senza domande.
     tool_choice: musicAsk && pro ? { type: 'function', function: { name: 'create_music' } } : !musicAsk && !sitePhoto && !noImage && (again || (!NOT_IMAGE.test(nowText) && ((photo && !body?.photoEarlier && STYLE_ASK.test(nowText)) || ((!photo || body?.photoEarlier) && IMAGE_REQ.test(nowText)))))
       ? { type: 'function', function: { name: 'create_image' } } : 'auto',
-    messages: [{ role: 'system', content: SYSTEM.replace('{{VIDEO}}', videoEnabled() ? VIDEO_ON : VIDEO_OFF) + memoryPrompt(memory) + uiLangPrompt(body?.lang) + todayPrompt() + clientNowPrompt(body?.now) + langPrompt(detectLang(nowText) ? nowText : (again ? prevUserText : nowText)) + (body?.voice === true ? VOICE_STYLE : '') + (body?.mode === 'book' ? BOOK_MODE : body?.mode === 'travel' ? TRAVEL_MODE + countryHint(request) : body?.mode === 'website' ? WEBSITE_MODE + (pro ? WEBSITE_PRO : WEBSITE_FREE) + skill.prompt + (Number(body?.sitePhotos) > 0 ? `\n- In questa chat l'utente ha già mandato ${Math.min(12, Number(body.sitePhotos) | 0)} foto: foto1.jpg … foto${Math.min(12, Number(body.sitePhotos) | 0)}.jpg. Usale tutte nel sito.` : '') + (Number(body?.siteVideos) > 0 ? `\n- L'utente ha mandato anche ${Math.min(5, Number(body.siteVideos) | 0)} video: video1.mp4 … video${Math.min(5, Number(body.siteVideos) | 0)}.mp4. Mettili nel sito.` : '') : body?.mode === 'business' ? BUSINESS_MODE + countryHint(request) : body?.mode === 'whatsapp' ? WHATSAPP_MODE : body?.mode === 'coach' ? COACH_MODE : body?.mode === 'deen' ? DEEN_MODE : body?.mode === 'love' ? LOVE_MODE : body?.mode === 'music' ? MUSIC_MODE : body?.mode === 'comic' ? COMIC_MODE : (pro ? '' : WEBSITE_FREE_CHAT)) + (sitePhoto ? SITE_PHOTO_NOW(Number(body?.sitePhotos) | 0) : '') + (offTopicImg ? OFF_TOPIC_IMG_BASE + (body?.mode === 'website' ? `Se invece vuole quell'immagine DENTRO il sito, basta dirlo ("mettila nel sito").\n` : '') : siteEdit ? SITE_EDIT_NOW(body?.mode === 'website') : '') }, ...messages],
+    messages: [{ role: 'system', content: SYSTEM.replace('{{VIDEO}}', videoEnabled() ? VIDEO_ON : VIDEO_OFF) + memoryPrompt(memory) + uiLangPrompt(body?.lang) + todayPrompt() + clientNowPrompt(body?.now) + (body?.mode === 'teacher' ? langPrompt(teachExplainText(messages, nowText)) + TEACH_LANG_NOTE : langPrompt(detectLang(nowText) ? nowText : (again ? prevUserText : nowText))) + (body?.voice === true ? VOICE_STYLE : '') + (body?.mode === 'book' ? BOOK_MODE : body?.mode === 'travel' ? TRAVEL_MODE + countryHint(request) : body?.mode === 'website' ? WEBSITE_MODE + (pro ? WEBSITE_PRO : WEBSITE_FREE) + skill.prompt + (Number(body?.sitePhotos) > 0 ? `\n- In questa chat l'utente ha già mandato ${Math.min(12, Number(body.sitePhotos) | 0)} foto: foto1.jpg … foto${Math.min(12, Number(body.sitePhotos) | 0)}.jpg. Usale tutte nel sito.` : '') + (Number(body?.siteVideos) > 0 ? `\n- L'utente ha mandato anche ${Math.min(5, Number(body.siteVideos) | 0)} video: video1.mp4 … video${Math.min(5, Number(body.siteVideos) | 0)}.mp4. Mettili nel sito.` : '') : body?.mode === 'business' ? BUSINESS_MODE + countryHint(request) : body?.mode === 'whatsapp' ? WHATSAPP_MODE : body?.mode === 'teacher' ? TEACHER_MODE : body?.mode === 'coach' ? COACH_MODE : body?.mode === 'deen' ? DEEN_MODE : body?.mode === 'love' ? LOVE_MODE : body?.mode === 'music' ? MUSIC_MODE : body?.mode === 'comic' ? COMIC_MODE : (pro ? '' : WEBSITE_FREE_CHAT)) + (sitePhoto ? SITE_PHOTO_NOW(Number(body?.sitePhotos) | 0) : '') + (offTopicImg ? OFF_TOPIC_IMG_BASE + (body?.mode === 'website' ? `Se invece vuole quell'immagine DENTRO il sito, basta dirlo ("mettila nel sito").\n` : '') : siteEdit ? SITE_EDIT_NOW(body?.mode === 'website') : '') }, ...messages],
   };
   if (model.startsWith('gpt-5')) payload.reasoning_effort = env('OPENAI_REASONING_EFFORT', 'minimal');
   // Siti: un po' più di riflessione = struttura e design molto migliori (costo un po' più alto, coperto dall'energia).
