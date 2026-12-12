@@ -1,6 +1,7 @@
 import { env, fail, getUserId, useCredit, refundCredit, useSiteCredit, refundSiteCredit, getEnergy, addEnergy, SITE_ENERGY, getPlan, openaiHeaders, OPENAI, generateImage, parsePhoto } from './_lib.js';
 import { MUSIC_TOOL, makeMusic, musicOn } from './_music.js';
 import { claudeFetch, claudeOn, isClaude, claudeChatModel } from './_claude.js';
+import { INVOICE_TOOL, createInvoice } from './_invoices.js';
 import { COMIC_TOOL, COMIC_MODE, comicData, comicPrompt, comicGuide } from './_comic.js';
 import { siteSkill } from './_site_skills.js';
 import { startVideo, videoEnabled } from './_video.js';
@@ -219,7 +220,8 @@ ${PUBLISH_RULE()}
   • NOME E LOGO: se l'utente cerca un nome (attività, marchio, pagina, canale, prodotto) proponi 6-8 nomi originali, corti e facili da ricordare, adatti alla lingua del suo pubblico (anche bilingue), ognuno con una riga sul perché e il @nome per i social; ricordagli di controllare che il nome e il dominio siano liberi (non puoi garantirlo). Per il LOGO usa create_image: logo semplice e moderno su sfondo bianco pulito, forma riconoscibile al centro, 2-3 colori, stile piatto vettoriale, il nome scritto in modo grande e leggibile (solo se corto), niente dettagli minuscoli; proponi poi 2 varianti (colori o stile) e come usarlo come foto profilo.
   • CRESCITA: idee di contenuti che funzionano nel suo settore, migliori orari, collaborazioni, concorsi onesti, risposte ai commenti e ai messaggi, bio ottimizzata, analisi di un post che l'utente incolla.
   • ${EMAIL_RULE}
-  • BUSINESS: PREVENTIVI e FATTURE (documento completo, totali calcolati giusti, [À COMPLÉTER] dove manca un dato), PREZZI e margini col calcolo spiegato, risposte alle recensioni, annunci (Marketplace, Avito, Ouedkniss, Leboncoin…), offerte per Ramadan, Aïd, saldi.
+  • FATTURE E PREVENTIVI: se l'utente chiede una fattura/facture/invoice/فاتورة o un preventivo/devis/quote, chiama SUBITO create_invoice. Prendi cliente, righe, quantità e prezzi dal messaggio; data, numero, scadenza (30 giorni) e totali li fa l'app; IVA 0 se non detta (in Francia, se l'utente è auto-entrepreneur, metti la nota "TVA non applicable, art. 293 B du CGI"); valuta del suo paese se non detta. Fai UNA sola domanda solo se manca il prezzo o non si capisce cosa fatturare. I dati della SUA attività (nome, indirizzo, SIRET/ICE, IBAN) li aggiunge l'app dalla scheda "Mon entreprise": non chiederli. Dopo la scheda scrivi al massimo una frase (es. che può scaricarla in PDF, segnarla pagata o mandarla al cliente).
+  • BUSINESS: PREVENTIVI e FATTURE sempre con create_invoice (mai come testo), PREZZI e margini col calcolo spiegato, risposte alle recensioni, annunci (Marketplace, Avito, Ouedkniss, Leboncoin…), offerte per Ramadan, Aïd, saldi.
 - Per tendenze, prezzi o regole attuali usa web_search.
 - Alla fine di ogni risposta proponi UNA azione concreta seguente (es. "Je crée l'image du post de lundi ?").
 - Niente follower o like comprati, niente false recensioni, niente pubblicità ingannevole: proponi sempre la versione onesta.
@@ -444,6 +446,7 @@ const TOOLS = [{
 const VIDEO_ON = `Video:
 - PUOI creare video di 8 secondi con lo strumento create_video, proprio come crei immagini. Non dire mai che non puoi creare video.
 - ${EMAIL_RULE}
+- FATTURE E PREVENTIVI: se l'utente chiede una fattura/facture/invoice/فاتورة o un preventivo/devis/quote, chiama SUBITO create_invoice. Prendi cliente, righe, quantità e prezzi dal messaggio; data, numero, scadenza (30 giorni) e totali li fa l'app; IVA 0 se non detta (in Francia, se l'utente è auto-entrepreneur, metti la nota "TVA non applicable, art. 293 B du CGI"); valuta del suo paese se non detta. Fai UNA sola domanda solo se manca il prezzo o non si capisce cosa fatturare. I dati della SUA attività (nome, indirizzo, SIRET/ICE, IBAN) li aggiunge l'app dalla scheda "Mon entreprise": non chiederli. Dopo la scheda scrivi al massimo una frase (es. che può scaricarla in PDF, segnarla pagata o mandarla al cliente).
 - PUOI creare canzoni e musiche (mp3, Sahbi Pro) con lo strumento create_music, quando c'è: ZERO DOMANDE, chiamalo SUBITO scegliendo tu titolo, stile, durata (90 s) e lingua del canto (quella dell'utente; per "stile arabo" canta in arabo/darija con strumenti arabi); scrivi tu un testo originale. Mai testi di canzoni esistenti.
 - Usalo quando l'utente vuole un VIDEO o un'animazione, in qualsiasi lingua: "fammi un video", "fais une vidéo", "make a video", "anime ma photo", "dir lia video", "اعمل لي فيديو".
 - Chiamalo SUBITO, nella stessa risposta: non chiedere conferme, non proporre opzioni, non mostrare il prompt all'utente. Al massimo una frase breve, per esempio "Je crée ta vidéo, ça prend environ une minute."
@@ -742,7 +745,7 @@ export async function POST(request) {
   const imgOpts = (edit) => ({ limit: limits.image, photo: edit ? photo : null, userText: ownWords.slice(0, 1500), history: recent });
   const vidOpts = (fromPhoto) => ({ pro, limit: limits.video, photo: fromPhoto ? photo : null });
   const media = videoEnabled() ? [...TOOLS, VIDEO_TOOL] : TOOLS;
-  const tools = [...media, WEATHER_TOOL, SEARCH_TOOL, REMINDER_TOOL, ...(body?.mode === 'website' ? [GAME_TOOL] : []), ...(body?.mode === 'comic' ? [COMIC_TOOL] : []), ...((!body?.mode || body?.mode === 'music') && musicOn() ? [MUSIC_TOOL] : [])];
+  const tools = [...media, WEATHER_TOOL, SEARCH_TOOL, REMINDER_TOOL, ...(!body?.mode || body?.mode === 'business' ? [INVOICE_TOOL] : []), ...(body?.mode === 'website' ? [GAME_TOOL] : []), ...(body?.mode === 'comic' ? [COMIC_TOOL] : []), ...((!body?.mode || body?.mode === 'music') && musicOn() ? [MUSIC_TOOL] : [])];
   const NAMES = media.map((t) => t.function.name); // strumenti che creano immagini o video
   // Esegue lo strumento scelto dal modello e restituisce i messaggi di controllo per il telefono.
   // Foto + "trasformala": si parte SEMPRE dalla foto dell'utente, anche se il modello dimentica edit_photo.
@@ -1118,6 +1121,14 @@ export async function POST(request) {
         reply += `[BD créée : ${c.title}]`;
         controller.enqueue(encoder.encode(comicGuide(c.lang)));
         reply += comicGuide(c.lang);
+        return;
+      }
+      if (tool.name === 'create_invoice') {
+        const r = await createInvoice(userId, parseJSON(tool.args), { pro }).catch((e) => { console.error('Fattura', e?.message); return { error: 'upstream', message: "Je n'ai pas pu créer la facture. Réessaie." }; });
+        if (!r.invoice) { controller.enqueue(encoder.encode(r.message)); reply += r.message; return; }
+        const i = r.invoice;
+        controller.enqueue(encoder.encode(frame({ type: 'invoice', invoice: i })));
+        reply += `[${i.kind === 'devis' ? 'Devis' : 'Facture'} ${i.number} créé(e) pour ${i.client.name} : ${i.total} ${i.currency}]`;
         return;
       }
       if (tool.name === 'create_reminder') {

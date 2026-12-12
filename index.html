@@ -172,6 +172,16 @@ footer.composer .col{padding-block:10px 12px;display:flex;flex-direction:column;
 .site-prev .site-bar button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
 .site-prev iframe{flex:1;border:0;width:100%;background:#fff}
 .temp-note{font-size:14px;color:var(--muted);background:var(--panel-2);border-radius:12px;padding:8px 12px;margin:8px 0;text-align:center}
+.inv{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.inv .ih{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.inv .ih b{font-size:15px}
+.inv .amt{font:800 22px/1.1 system-ui,sans-serif}.inv .meta{font-size:13px;color:var(--muted)}
+.inv .pill{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap;background:#fdecc8;color:#7a4b00}
+.inv .pill.paid{background:#d6f5e3;color:#11683f}.inv .pill.late{background:#fde0dc;color:#9b1c10}
+.inv .rb{display:flex;flex-wrap:wrap;gap:6px}.inv .rb button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:99px;padding:6px 11px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.inv .rb button.main{background:#1f8a4c;color:#fff;border-color:#1f8a4c}
+#invList{display:flex;flex-direction:column;gap:10px;margin-top:10px}#invList .inv{max-width:none}
+#invSum{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:6px}#invSum span{border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+#invProf summary{cursor:pointer;font-weight:700;margin:6px 0}
 .remind{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-width:340px}
 .remind b{font-size:16px}
 .remind .when{color:var(--muted);font-size:14px}
@@ -517,6 +527,14 @@ a.s-row[hidden]{display:none}
   #printArea h1{font:700 20pt/1.2 Arial,sans-serif;margin:0 0 6pt}
   #printArea h2{font:700 12pt/1.3 Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #2FAE74;padding-bottom:2pt;margin:14pt 0 6pt}
   #printArea p{margin:0 0 6pt}
+  #printArea .ivp{font:10.5pt/1.4 Arial,sans-serif}
+  #printArea .ivp .top{display:flex;justify-content:space-between;gap:20pt;margin-bottom:18pt}
+  #printArea .ivp .who b{font-size:12pt}#printArea .ivp .title{font:700 20pt/1.1 Arial,sans-serif;color:#1f8a4c;text-align:right}
+  #printArea .ivp table{width:100%;border-collapse:collapse;margin:12pt 0}#printArea .ivp th{background:#eef7f1;text-align:left;padding:5pt;border-bottom:1.5pt solid #1f8a4c}
+  #printArea .ivp td{padding:5pt;border-bottom:.5pt solid #ccc;vertical-align:top}#printArea .ivp .r{text-align:right;white-space:nowrap}
+  #printArea .ivp .tot{margin-left:auto;width:55%}#printArea .ivp .tot td{border:none;padding:3pt 5pt}#printArea .ivp .tot .g td{font-weight:700;font-size:12pt;border-top:1.5pt solid #1f8a4c}
+  #printArea .ivp .client{border:.5pt solid #ccc;border-radius:4pt;padding:8pt;margin:10pt 0;width:50%;margin-left:auto}
+
   #printArea ul{margin:0 0 6pt;padding-left:16pt}
   #printArea .foot{margin-top:18pt;font:9pt Arial,sans-serif;color:#777}
   #printArea .bk-cover{height:250mm;display:flex;align-items:center;justify-content:center}
@@ -673,6 +691,7 @@ html[lang=ar] body{line-height:1.7}
   </div>
   <div class="tools">
     <button class="lib-btn" id="openBac" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Mode Bac</button>
+    <button class="lib-btn" id="openInv" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg>Factures</button>
     <button class="lib-btn" id="openPrayer" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Prières</button>
   </div>
   <div class="htabs" role="tablist">
@@ -799,6 +818,30 @@ html[lang=ar] body{line-height:1.7}
   </div>
 </section>
 
+<section class="sheet" id="invSheet" hidden role="dialog" aria-modal="true" aria-labelledby="invTitle">
+  <div class="col">
+    <h2 id="invTitle">Factures et devis</h2>
+    <p class="s-note">Demande à Sahbi : « fais une facture pour Karim, 3 heures à 40 € » ou « un devis pour un site internet à 600 € ».</p>
+    <div id="invSum"></div>
+    <details id="invProf">
+      <summary>🏢 Mon entreprise (apparaît sur les factures)</summary>
+      <div class="field"><label for="ipName">Nom de l’entreprise</label><input id="ipName" maxlength="120" dir="auto" autocomplete="organization"></div>
+      <div class="field"><label for="ipAddress">Adresse</label><input id="ipAddress" maxlength="200" dir="auto" autocomplete="street-address"></div>
+      <div class="row2">
+        <div class="field"><label for="ipId">SIRET / ICE / RC</label><input id="ipId" maxlength="60"></div>
+        <div class="field"><label for="ipVat">N° TVA</label><input id="ipVat" maxlength="40"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="ipEmail">E-mail</label><input id="ipEmail" type="email" maxlength="120" autocomplete="email"></div>
+        <div class="field"><label for="ipPhone">Téléphone</label><input id="ipPhone" type="tel" maxlength="40" autocomplete="tel"></div>
+      </div>
+      <div class="field"><label for="ipIban">IBAN / RIB</label><input id="ipIban" maxlength="60"></div>
+      <div class="field"><label for="ipNote">Mention en bas des factures</label><input id="ipNote" maxlength="200" dir="auto" placeholder="Ex. : TVA non applicable, art. 293 B du CGI"></div>
+      <button class="cta" id="ipSave" type="button">Enregistrer</button>
+    </details>
+    <div id="invList" aria-live="polite"></div>
+  </div>
+</section>
 <section class="sheet" id="supSheet" hidden role="dialog" aria-modal="true" aria-labelledby="supTitle">
   <div class="col">
     <h2 id="supTitle">Assistance</h2>
@@ -1468,6 +1511,111 @@ function reminderCard(r) {
   box.append(t, el('div', 'when', when), rb);
   st.appendChild(box); m.append(avatar(), st); msgsEl.appendChild(m); scroll();
 }
+// 🧾 Fatture e preventivi: scheda nella chat, PDF, "pagata", e-mail al cliente, elenco "Factures".
+const money = (n, cur) => { try { return new Intl.NumberFormat(LOCALE, { style: 'currency', currency: cur || 'EUR' }).format(Number(n) || 0); } catch { return `${(Number(n) || 0).toFixed(2)} ${cur || ''}`; } };
+const invLate = (i) => i.kind === 'facture' && i.status !== 'paid' && i.due_date && i.due_date < new Date().toISOString().slice(0, 10);
+const invTitle = (i) => `${i.kind === 'devis' ? tr('Devis') : tr('Facture')} ${i.number}`;
+function invoiceBox(inv, onChange) {
+  const box = el('div', 'inv');
+  const draw = () => {
+    box.replaceChildren();
+    const late = invLate(inv);
+    const pill = el('span', `pill${inv.status === 'paid' ? ' paid' : late ? ' late' : ''}`, inv.kind === 'devis' ? tr('Devis') : inv.status === 'paid' ? tr('✅ Payée') : late ? tr('⚠️ En retard') : tr('À payer'));
+    const h = el('div', 'ih'); const t = el('b', '', `🧾 ${invTitle(inv)}`); t.dataset.noi18n = ''; h.append(t, pill);
+    const who = el('div', 'meta', inv.client?.name || ''); who.dir = 'auto'; who.dataset.noi18n = '';
+    const due = el('div', 'meta', `${inv.kind === 'devis' ? tr('Valable jusqu’au') : tr('À payer avant le')} ${fmtDate(inv.due_date)}`);
+    const rb = el('div', 'rb');
+    const b = (label, fn, main) => { const x = el('button', main ? 'main' : '', label); x.type = 'button'; x.addEventListener('click', fn); rb.appendChild(x); return x; };
+    b(tr('📄 PDF'), () => printInvoice(inv), true);
+    b(tr('✉️ Envoyer au client'), () => mailInvoice(inv));
+    if (inv.kind === 'facture' && inv.id) b(inv.status === 'paid' ? tr('Marquer non payée') : tr('✅ Marquer payée'), async (e) => {
+      e.target.disabled = true;
+      try {
+        const r = await api(`/api/library?invoices=${inv.status === 'paid' ? 'unpay' : 'pay'}&id=${inv.id}`, { method: 'POST' });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.invoice) { Object.assign(inv, d.invoice); draw(); onChange?.(); toast(inv.status === 'paid' ? tr('Facture marquée payée.') : tr('Facture remise à payer.')); }
+        else toast(d.message || tr('Impossible pour le moment.'));
+      } catch { toast(tr('Impossible pour le moment.')); }
+      e.target.disabled = false;
+    });
+    if (late) b(tr('🔔 Relancer'), () => { closeAll(); ta.value = tr('Écris un e-mail de relance poli pour la facture {n} de {t} à {c}, échue le {d}.', { n: inv.number, t: money(inv.total, inv.currency), c: inv.client?.name || '', d: fmtDate(inv.due_date) }); grow(); $('form').requestSubmit(); });
+    if (inv.unsaved) rb.appendChild(el('div', 'meta', tr('Pas encore enregistrée dans « Factures ».')));
+    box.append(h, el('div', 'amt', money(inv.total, inv.currency)), who, due, rb);
+  };
+  draw();
+  return box;
+}
+function invoiceCard(inv) {
+  if (!inv) return;
+  const m = el('div', 'msg bot'); const st = el('div', 'stack');
+  st.appendChild(invoiceBox(inv)); m.append(avatar(), st); msgsEl.appendChild(m); scroll();
+}
+function printInvoice(inv) {
+  const area = $('printArea'); area.replaceChildren();
+  const w = el('div', 'ivp'); const s = inv.seller || {};
+  const top = el('div', 'top'); const me = el('div', 'who');
+  me.append(el('b', '', s.name || tr('[Nom de ton entreprise]')));
+  for (const x of [s.address, s.id && `SIRET / ICE : ${s.id}`, s.vat && `TVA : ${s.vat}`, s.email, s.phone]) if (x) me.append(el('div', '', x));
+  const tt = el('div'); tt.append(el('div', 'title', (inv.kind === 'devis' ? tr('DEVIS') : tr('FACTURE'))), el('div', '', `N° ${inv.number}`), el('div', '', `${tr('Date')} : ${fmtDate(inv.issue_date)}`), el('div', '', `${inv.kind === 'devis' ? tr('Valable jusqu’au') : tr('Échéance')} : ${fmtDate(inv.due_date)}`));
+  tt.style.textAlign = 'right'; top.append(me, tt);
+  const cl = el('div', 'client'); cl.append(el('div', '', tr('Client')), el('b', '', inv.client?.name || ''));
+  for (const x of [inv.client?.address, inv.client?.email]) if (x) cl.append(el('div', '', x));
+  const tb = el('table'); const hr = el('tr');
+  for (const [x, r] of [[tr('Description'), 0], [tr('Qté'), 1], [tr('Prix unitaire'), 1], [tr('Total HT'), 1]]) { const th = el('th', r ? 'r' : '', x); hr.appendChild(th); }
+  tb.appendChild(hr);
+  for (const it of inv.items || []) { const tr_ = el('tr'); tr_.append(el('td', '', it.label), el('td', 'r', String(it.qty)), el('td', 'r', money(it.unit_price, inv.currency)), el('td', 'r', money(it.qty * it.unit_price, inv.currency))); tb.appendChild(tr_); }
+  const tot = el('table', 'tot');
+  const row = (a, b, g) => { const r = el('tr', g ? 'g' : ''); r.append(el('td', '', a), el('td', 'r', b)); tot.appendChild(r); };
+  row(tr('Total HT'), money(inv.subtotal, inv.currency)); row(`${tr('TVA')} (${inv.tax_rate} %)`, money(inv.tax, inv.currency)); row(tr('Total TTC'), money(inv.total, inv.currency), true);
+  w.append(top, cl, tb, tot);
+  if (inv.notes || s.note) w.append(el('p', '', [inv.notes, s.note].filter(Boolean).join(' · ')));
+  if (s.iban && inv.kind === 'facture') w.append(el('p', '', `${tr('Paiement par virement')} — IBAN : ${s.iban}`));
+  if (inv.status === 'paid') w.append(el('p', '', `✅ ${tr('Payée le')} ${fmtDate(inv.paid_at)}`));
+  area.append(w, el('div', 'foot', 'Préparé avec Sahbi · sahbi.bond'));
+  toast(tr('Choisis « Enregistrer en PDF » dans la fenêtre d’impression.'));
+  setTimeout(() => window.print(), 300);
+}
+function mailInvoice(inv) {
+  const s = inv.seller || {}; const kind = inv.kind === 'devis' ? tr('devis') : tr('facture');
+  const body = [tr('Bonjour {c},', { c: inv.client?.name || '' }), '',
+    tr('Veuillez trouver ci-joint {k} n° {n} d’un montant de {t}.', { k: kind, n: inv.number, t: money(inv.total, inv.currency) }),
+    inv.kind === 'devis' ? tr('Ce devis est valable jusqu’au {d}.', { d: fmtDate(inv.due_date) }) : tr('Merci de procéder au règlement avant le {d}.', { d: fmtDate(inv.due_date) }),
+    s.iban && inv.kind === 'facture' ? `IBAN : ${s.iban}` : '', '', tr('Cordialement,'), s.name || ''].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+  toast(tr('Télécharge d’abord le PDF pour le joindre à l’e-mail.'));
+  location.href = `mailto:${encodeURIComponent(inv.client?.email || '').replace(/%40/g, '@')}?subject=${encodeURIComponent(`${invTitle(inv)}${s.name ? ' — ' + s.name : ''}`)}&body=${encodeURIComponent(body)}`;
+}
+const IP = { name: 'ipName', address: 'ipAddress', id: 'ipId', vat: 'ipVat', email: 'ipEmail', phone: 'ipPhone', iban: 'ipIban', note: 'ipNote' };
+async function openInvoices() {
+  closeAll(); $('scrim').hidden = false; $('invSheet').hidden = false;
+  const list = $('invList'); list.replaceChildren(el('div', 's-note', tr('Chargement…'))); $('invSum').replaceChildren();
+  api('/api/library?invoices=profile').then((r) => r.json()).then((d) => {
+    const p = d.profile || {}; for (const [k, id] of Object.entries(IP)) $(id).value = p[k] || '';
+    $('invProf').open = !p.name;
+  }).catch(() => {});
+  try {
+    const d = await (await api('/api/library?invoices=list')).json();
+    const all = d.invoices || [];
+    list.replaceChildren();
+    if (d.setup) { list.appendChild(el('div', 's-note', tr('Les factures arrivent très bientôt.'))); return; }
+    if (!all.length) { list.appendChild(el('div', 's-note', tr('Aucune facture pour le moment.'))); return; }
+    const sum = () => {
+      const f = all.filter((i) => i.kind === 'facture'); const cur = f[0]?.currency || 'EUR';
+      const due = f.filter((i) => i.status !== 'paid' && i.currency === cur).reduce((a, i) => a + i.total, 0);
+      const late = f.filter(invLate).length;
+      const m0 = new Date().toISOString().slice(0, 7);
+      const paid = f.filter((i) => i.status === 'paid' && (i.paid_at || '').slice(0, 7) === m0 && i.currency === cur).reduce((a, i) => a + i.total, 0);
+      $('invSum').replaceChildren(el('span', '', `${tr('À encaisser')} : ${money(due, cur)}`), el('span', '', `${tr('Encaissé ce mois')} : ${money(paid, cur)}`), ...(late ? [el('span', '', `⚠️ ${late} ${tr('en retard')}`)] : []));
+    };
+    sum();
+    for (const i of all) list.appendChild(invoiceBox(i, sum));
+  } catch { list.replaceChildren(el('div', 's-note', tr('Impossible de charger les factures.'))); }
+}
+$('openInv').addEventListener('click', openInvoices);
+$('ipSave').addEventListener('click', async () => {
+  const b = {}; for (const [k, id] of Object.entries(IP)) b[k] = $(id).value.trim();
+  try { const r = await api('/api/library?invoices=profile', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); toast(r.ok ? tr('Enregistré : ça apparaîtra sur tes prochaines factures.') : tr('Impossible pour le moment.')); if (r.ok) $('invProf').open = false; }
+  catch { toast(tr('Impossible pour le moment.')); }
+});
 function downloadIcs(r, ymd, end) {
   const esc = (x) => String(x || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
   const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sahbi//FR', 'BEGIN:VEVENT', `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@sahbi.bond`,
@@ -2495,7 +2643,8 @@ function render() {
   if (current.temp) msgsEl.prepend(el('div', 'temp-note', tr('🕶️ Discussion temporaire : elle ne sera pas enregistrée et Sahbi ne retiendra rien.')));
   current.messages.forEach((m, i, all) => {
     if (m.hidden) return;
-    if (m.kind === 'reminder') reminderCard(m);
+    if (m.kind === 'invoice') invoiceCard(m.invoice);
+    else if (m.kind === 'reminder') reminderCard(m);
     else if (m.kind === 'book') bookCard(m);
     else if (m.kind === 'image') storedImageBubble(m);
     else if (m.kind === 'comic') storedComicBubble(m);
@@ -2644,6 +2793,7 @@ const toApi = (m, isLast) => {
   if (m.kind === 'music') return { role: 'assistant', content: `[Musique créée : ${m.content}]` };
   if (m.kind === 'comic') return { role: 'assistant', content: `[BD créée : ${m.content}] ${(m.comic?.panels || []).map((p, i) => `(${i + 1}) ${[p.caption, ...(p.bubbles || []).map((b) => (b.who ? b.who + ': ' : '') + b.text)].filter(Boolean).join(' / ')}`).join(' ')}` };
   if (m.kind === 'reminder') return { role: 'assistant', content: `[Rappel créé : ${m.title} le ${m.start}]` };
+  if (m.kind === 'invoice') { const i = m.invoice || {}; return { role: 'assistant', content: `[${i.kind === 'devis' ? 'Devis' : 'Facture'} ${i.number} pour ${i.client?.name || ''} : ${i.total} ${i.currency}, échéance ${i.due_date}]` }; }
   if (m.kind === 'book') return { role: 'assistant', content: `[Livre terminé et mis en PDF : ${m.book?.title || ''}]` };
   if (m.kind === 'video') return { role: 'assistant', content: `[Vidéo créée : ${m.content}]` };
   if (m.photo && !isLast) return { role: m.role, content: `${m.content}\n[Photo envoyée]` };
@@ -2857,6 +3007,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     }
     if (f.type === 'energy') { current.energy = { pct: f.pct, at: Date.now() }; energyBar(outMsg, f.pct); return; }
     if (f.type === 'memory') { toast('🧠 Sahbi s’en souviendra.'); if (me) me.memoryStale = true; return; }
+    if (f.type === 'invoice') { const r = { role: 'assistant', kind: 'invoice', content: `🧾 ${f.invoice.number}`, invoice: f.invoice }; invoiceCard(f.invoice); extra.push(r); return; }
     if (f.type === 'reminder') { const r = { role: 'assistant', kind: 'reminder', content: `📅 ${f.title}`, title: f.title, start: f.start, notes: f.notes || '' }; reminderCard(r); extra.push(r); return; }
     if (f.type === 'ping') return; // segnale "sono ancora qui" del server: il segnaposto resta
     if (f.type === 'status') { setTyping(wait, f.text === 'search' ? tr('🔎 Sahbi cherche sur internet…') : f.text === 'weather' ? tr('🌤️ Sahbi regarde la météo…') : tr('Sahbi réfléchit…')); return; }
@@ -3801,7 +3952,7 @@ $('form').addEventListener('submit', async (e) => {
 });
 
 function toast(t) { if (/(erreur|error|impossible|échou|خطأ)/i.test(String(t))) noteErr(`toast: ${t}`); const x = $('toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { x.hidden = true; }, 3000); }
-function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; }
+function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; $('invSheet').hidden = true; }
 const store = { get(k, d = null) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignorato */ } } };
 
 // ---------- Mode Bac ----------
