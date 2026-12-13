@@ -852,7 +852,7 @@ html[lang=ar] body{line-height:1.7}
 <section class="sheet" id="profSheet" hidden role="dialog" aria-modal="true" aria-labelledby="profTitle">
   <div class="col">
     <h2 id="profTitle">Ton inscription</h2>
-    <p class="s-note">Dis-nous qui tu es : Sahbi s’adapte à toi.</p>
+    <p class="s-note">Pour Sahbi Services, dis-nous qui tu es : tu cherches quelqu’un (particulier) ou tu proposes tes services (professionnel) ?</p>
     <div id="profForm" class="col" style="padding:0;gap:12px">
     <div class="kinds"><button type="button" data-kind="particulier" aria-pressed="false"><span>🙋</span>Particulier</button><button type="button" data-kind="professionnel" aria-pressed="false"><span>💼</span>Professionnel</button></div>
     <div class="row2">
@@ -870,7 +870,6 @@ html[lang=ar] body{line-height:1.7}
       <div class="field"><label for="upCid">SIRET / ICE / RC (facultatif)</label><input id="upCid" maxlength="60"></div>
     </div>
     <label class="chk"><input type="checkbox" id="upTerms"><span>J’accepte les <a href="/conditions-utilisation.html" target="_blank" rel="noopener">conditions</a> et la <a href="/confidentialite.html" target="_blank" rel="noopener">confidentialité</a>. Aucun contenu offensant ou illégal n’est toléré.</span></label>
-    <p class="err" id="upErr2" role="alert"></p>
     </div>
     <button class="cta" id="upSave" type="button">Valider mon inscription</button>
     <p class="err" id="upErr" role="alert"></p>
@@ -1747,7 +1746,7 @@ async function openProfile(p = myProfile) {
   for (const x of document.querySelectorAll('#profSheet .kinds button')) x.setAttribute('aria-pressed', String(x.dataset.kind === upKind));
   $('upPro').hidden = upKind !== 'professionnel';
 }
-$('openProf').addEventListener('click', () => openProfile());
+$('openProf').addEventListener('click', () => { afterProfile = null; $('profTitle').textContent = tr('Mon profil'); openProfile(); });
 $('upSave').addEventListener('click', async () => {
   const b = { kind: upKind, terms: $('upTerms').checked, lang: LANG }; for (const [k, id] of Object.entries(UP)) b[k] = $(id).value.trim();
   if (!b.kind) { $('upErr').textContent = tr('Choisis : particulier ou professionnel.'); return; }
@@ -1755,56 +1754,17 @@ $('upSave').addEventListener('click', async () => {
   try {
     const r = await api('/api/library?profile=save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
     const d = await r.json().catch(() => ({}));
-    if (r.ok) { myProfile = d.profile; closeAll(); toast(tr('Bienvenue {n} ! Ton inscription est enregistrée.', { n: d.profile.first_name })); }
+    if (r.ok) { myProfile = d.profile; closeAll(); toast(tr('Bienvenue {n} ! Ton inscription est enregistrée.', { n: d.profile.first_name })); const next = afterProfile; afterProfile = null; next?.(); }
     else $('upErr').textContent = d.message || tr('Impossible pour le moment.');
   } catch { $('upErr').textContent = tr('Impossible pour le moment.'); }
   $('upSave').disabled = false;
 });
-// L'iscrizione si fa nella pagina di accesso (prima di Google, Apple o e-mail), non dopo.
-let signNew = true;
-const SIGN_KEY = 'sahbi-signup';
-const signData = () => { const b = { kind: upKind, terms: $('upTerms').checked, lang: LANG }; for (const [k, id] of Object.entries(UP)) b[k] = $(id).value.trim(); return b; };
-function signCheck() {
-  if (!BETA || !signNew) return true;
-  const b = signData(); let e = '';
-  if (!b.kind) e = tr('Choisis : particulier ou professionnel.');
-  else if (!b.first_name) e = tr('Écris ton prénom.');
-  else if (b.kind === 'professionnel' && !b.company && !b.activity) e = tr('Écris le nom ou l’activité de ton entreprise.');
-  else if (!b.terms) e = tr('Accepte les conditions pour continuer.');
-  $('upErr2').textContent = e;
-  if (e) { $('profForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
-  try { localStorage.setItem(SIGN_KEY, JSON.stringify(b)); } catch { /* niente storage */ }
-  return true;
-}
-if (BETA && !$('auth').hidden) {
-  const box = $('inscription'); const form = $('profForm');
-  const mode = el('div', 'signmode');
-  const bNew = el('button', '', tr('Nouveau sur Sahbi')); const bOld = el('button', '', tr('J’ai déjà un compte'));
-  for (const [b, v] of [[bNew, true], [bOld, false]]) { b.type = 'button'; b.addEventListener('click', () => { signNew = v; bNew.setAttribute('aria-pressed', String(v)); bOld.setAttribute('aria-pressed', String(!v)); form.hidden = !v; }); mode.appendChild(b); }
-  bNew.setAttribute('aria-pressed', 'true'); bOld.setAttribute('aria-pressed', 'false');
-  box.querySelector('h2').after(mode, form);
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; $('upCountry').value = /Casablanca/.test(tz) ? 'MA' : /Algiers/.test(tz) ? 'DZ' : /Tunis/.test(tz) ? 'TN' : /Paris/.test(tz) ? 'FR' : 'XX';
-  for (const id of ['googleBtn', 'appleBtn']) $(id).addEventListener('click', (e) => { if (!signCheck()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  $('emailForm').addEventListener('submit', (e) => { if (!signCheck()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-}
-// Dopo il login: se l'iscrizione non è completa, si apre una volta.
+// Il profilo (privato / professionista) si chiede SOLO quando si apre Sahbi Services, non al login.
 async function checkProfile() {
   if (!BETA) return;
-  try {
-    const d = await (await api('/api/library?profile=get')).json();
-    if (d.setup) return;
-    myProfile = d.profile;
-    if (!$('profSheet').contains($('profForm'))) $('upSave').before($('profForm')); // il modulo torna nel suo foglio
-    $('profForm').hidden = false;
-    let saved = null; try { saved = JSON.parse(localStorage.getItem(SIGN_KEY) || 'null'); } catch { /* niente */ }
-    if (!myProfile && saved?.kind) {
-      const r = await api('/api/library?profile=save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(saved) });
-      const x = await r.json().catch(() => ({}));
-      if (r.ok) { myProfile = x.profile; try { localStorage.removeItem(SIGN_KEY); } catch { /* niente */ } toast(tr('Bienvenue {n} ! Ton inscription est enregistrée.', { n: x.profile.first_name })); return; }
-    }
-    if (!myProfile) setTimeout(() => openProfile(saved), 800);
-  } catch { /* più tardi */ }
+  try { const d = await (await api('/api/library?profile=get')).json(); if (!d.setup) myProfile = d.profile; } catch { /* più tardi */ }
 }
+let afterProfile = null;
 
 // 🧑‍🔧 Sahbi Services
 const SVC_CATS = [['plomberie', '🔧 Plomberie'], ['electricite', '💡 Électricité'], ['menage', '🧽 Ménage'], ['demenagement', '📦 Déménagement'], ['bricolage', '🛠️ Bricolage & peinture'], ['mecanique', '🚗 Mécanique'], ['beaute', '💇 Coiffure & beauté'], ['cours', '📚 Cours & soutien'], ['traduction', '🌍 Traduction'], ['graphisme', '🎨 Graphisme & logo'], ['informatique', '💻 Site web & informatique'], ['photo', '📸 Photo & vidéo'], ['marketing', '📣 Réseaux sociaux'], ['couture', '🧵 Couture'], ['traiteur', '🍲 Traiteur & cuisine'], ['enfants', '🧸 Garde d’enfants'], ['livraison', '🛵 Livraison & courses'], ['autre', '✨ Autre']];
@@ -1909,6 +1869,8 @@ async function loadMine() {
   } catch { /* vuoto */ }
 }
 async function openServices() {
+  if (!myProfile) await checkProfile();
+  if (!myProfile) { afterProfile = openServices; openProfile(null); $('profTitle').textContent = tr('Avant de commencer'); return; }
   closeAll(); $('scrim').hidden = false; $('svcSheet').hidden = false;
   if (myProfile?.city && !$('svCity').value) { $('svCity').value = myProfile.city; $('rlCity').value = myProfile.city; $('rqCity').value = myProfile.city; }
   if (myProfile?.phone && !$('rqContact').value) $('rqContact').value = myProfile.phone;

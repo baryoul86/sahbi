@@ -838,6 +838,8 @@ const D = [
 ['🇳🇱 Pays-Bas', "🇳🇱 هولندا", "🇳🇱 Netherlands"],
 ['🇹🇷 Turquie', "🇹🇷 تركيا", "🇹🇷 Turkey"],
 ['🌍 Autre', "🌍 أخرى", "🌍 Other"],
+['Avant de commencer', 'قبل ما تبدا', 'Before you start'],
+['Pour Sahbi Services, dis-nous qui tu es : tu cherches quelqu’un (particulier) ou tu proposes tes services (professionnel) ?', 'لخدمات صاحبي، قل لنا من أنت: تبحث عن شخص (فرد) أم تعرض خدماتك (مهني)؟', 'For Sahbi Services, tell us who you are: are you looking for someone (individual) or offering your services (professional)?'],
 ['Écrire un livre', 'اكتب كتابًا', 'Write a book'],
 ['Raconte, Sahbi structure, « FIN » = ton livre PDF', 'احكِ، صاحبي يرتّب، «النهاية» = كتابك PDF', 'Tell it, Sahbi structures it, “END” = your PDF book'],
 ['📖 Mon livre', '📖 كتابي', '📖 My book'],
