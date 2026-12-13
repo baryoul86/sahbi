@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Un controllo alla volta: due login simultanei con lo stesso compte de test fanno scattare "Trop de tentatives".
+concurrency:
+  group: smoke
+  cancel-in-progress: false
 jobs:
   smoke:
     runs-on: ubuntu-latest

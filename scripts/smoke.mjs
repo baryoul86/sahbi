@@ -32,8 +32,11 @@ await step('Salute del server', async () => {
 });
 const logged = await step('Login (compte de test)', async () => {
   must(process.env.REVIEW_PASSWORD, 'REVIEW_PASSWORD mancante');
-  const r = await fetch(`${BASE}/api/config?review=1`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ email: 'review@sahbi.bond', password: process.env.REVIEW_PASSWORD }) });
-  const d = await r.json(); must(r.ok && d.tokenHash, d.message || `HTTP ${r.status}`);
+  // Se un altro controllo ha appena fatto login con lo stesso compte ("Trop de tentatives"), aspetta e riprova una volta.
+  const tryLogin = async () => { const r = await fetch(`${BASE}/api/config?review=1`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ email: 'review@sahbi.bond', password: process.env.REVIEW_PASSWORD }) }); return { r, d: await r.json().catch(() => ({})) }; };
+  let { r, d } = await tryLogin();
+  if (r.status === 429 || /tentatives/i.test(d.message || '')) { await sleep(65000); ({ r, d } = await tryLogin()); }
+  must(r.ok && d.tokenHash, d.message || `HTTP ${r.status}`);
   const v = await fetch(`${cfg.supabaseUrl}/auth/v1/verify`, { method: 'POST', headers: { apikey: cfg.supabaseAnonKey, 'content-type': 'application/json' }, body: JSON.stringify({ type: 'magiclink', token_hash: d.tokenHash }) });
   const s = await v.json(); must(v.ok && s.access_token, s.msg || s.error_description || `verify ${v.status}`); token = s.access_token;
 });
