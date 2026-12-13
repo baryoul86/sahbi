@@ -36,4 +36,4 @@ jobs:
       - name: Salva le icone nel ramo icone-3d
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
         run: |
-          cd icone && git init -q && git checkout -q -b icone-3d && git add . && git -c user.name=sahbi-bot -c user.email=bot@sahbi.bond commit -qm icone && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" icone-3d
+          cd icone && git init -q && git checkout -q -b icone-3d && git fetch -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" icone-3d && git checkout -q FETCH_HEAD -- . 2>/dev/null; git add . && git -c user.name=sahbi-bot -c user.email=bot@sahbi.bond commit -qm icone && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" icone-3d
