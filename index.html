@@ -178,6 +178,8 @@ footer.composer .col{padding-block:10px 12px;display:flex;flex-direction:column;
 #langBtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;align-items:center;justify-content:center;margin-inline-start:auto;margin-inline-end:8px}
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.langs button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:14px;padding:12px;font:600 15px system-ui,sans-serif;text-align:start}
 .langs button[aria-pressed="true"]{border-color:#1f8a4c;background:#e6f5ec;color:#11683f}
+.signmode{display:flex;gap:6px;margin-bottom:10px}.signmode button{flex:1;border:1px solid var(--line);background:transparent;color:inherit;border-radius:99px;padding:8px;font:600 13px system-ui,sans-serif}.signmode button[aria-pressed="true"]{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+#inscription #profForm{margin-bottom:14px}
 .kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kinds button{border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:16px;padding:14px 10px;font:600 15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px}
 .kinds button span{font-size:26px}.kinds button[aria-pressed="true"]{border-color:#1f8a4c;background:#e6f5ec;color:#11683f}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px}.chk input{margin-top:3px}
@@ -851,6 +853,7 @@ html[lang=ar] body{line-height:1.7}
   <div class="col">
     <h2 id="profTitle">Ton inscription</h2>
     <p class="s-note">Dis-nous qui tu es : Sahbi s’adapte à toi.</p>
+    <div id="profForm" class="col" style="padding:0;gap:12px">
     <div class="kinds"><button type="button" data-kind="particulier" aria-pressed="false"><span>🙋</span>Particulier</button><button type="button" data-kind="professionnel" aria-pressed="false"><span>💼</span>Professionnel</button></div>
     <div class="row2">
       <div class="field"><label for="upFirst">Prénom</label><input id="upFirst" maxlength="60" dir="auto" autocomplete="given-name"></div>
@@ -867,6 +870,8 @@ html[lang=ar] body{line-height:1.7}
       <div class="field"><label for="upCid">SIRET / ICE / RC (facultatif)</label><input id="upCid" maxlength="60"></div>
     </div>
     <label class="chk"><input type="checkbox" id="upTerms"><span>J’accepte les <a href="/conditions-utilisation.html" target="_blank" rel="noopener">conditions</a> et la <a href="/confidentialite.html" target="_blank" rel="noopener">confidentialité</a>. Aucun contenu offensant ou illégal n’est toléré.</span></label>
+    <p class="err" id="upErr2" role="alert"></p>
+    </div>
     <button class="cta" id="upSave" type="button">Valider mon inscription</button>
     <p class="err" id="upErr" role="alert"></p>
   </div>
@@ -1737,7 +1742,7 @@ const UP = { first_name: 'upFirst', last_name: 'upLast', city: 'upCity', country
 let myProfile = null;
 async function openProfile(p = myProfile) {
   closeAll(); $('scrim').hidden = false; $('profSheet').hidden = false; $('upErr').textContent = '';
-  if (p) { upKind = p.kind; for (const [k, id] of Object.entries(UP)) $(id).value = p[k] || ''; $('upTerms').checked = !!p.terms_at; }
+  if (p) { upKind = p.kind; for (const [k, id] of Object.entries(UP)) $(id).value = p[k] || ''; $('upTerms').checked = !!(p.terms_at || p.terms); }
   else { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; $('upCountry').value = /Casablanca/.test(tz) ? 'MA' : /Algiers/.test(tz) ? 'DZ' : /Tunis/.test(tz) ? 'TN' : /Paris/.test(tz) ? 'FR' : 'XX'; }
   for (const x of document.querySelectorAll('#profSheet .kinds button')) x.setAttribute('aria-pressed', String(x.dataset.kind === upKind));
   $('upPro').hidden = upKind !== 'professionnel';
@@ -1755,6 +1760,33 @@ $('upSave').addEventListener('click', async () => {
   } catch { $('upErr').textContent = tr('Impossible pour le moment.'); }
   $('upSave').disabled = false;
 });
+// L'iscrizione si fa nella pagina di accesso (prima di Google, Apple o e-mail), non dopo.
+let signNew = true;
+const SIGN_KEY = 'sahbi-signup';
+const signData = () => { const b = { kind: upKind, terms: $('upTerms').checked, lang: LANG }; for (const [k, id] of Object.entries(UP)) b[k] = $(id).value.trim(); return b; };
+function signCheck() {
+  if (!BETA || !signNew) return true;
+  const b = signData(); let e = '';
+  if (!b.kind) e = tr('Choisis : particulier ou professionnel.');
+  else if (!b.first_name) e = tr('Écris ton prénom.');
+  else if (b.kind === 'professionnel' && !b.company && !b.activity) e = tr('Écris le nom ou l’activité de ton entreprise.');
+  else if (!b.terms) e = tr('Accepte les conditions pour continuer.');
+  $('upErr2').textContent = e;
+  if (e) { $('profForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+  try { localStorage.setItem(SIGN_KEY, JSON.stringify(b)); } catch { /* niente storage */ }
+  return true;
+}
+if (BETA && !$('auth').hidden) {
+  const box = $('inscription'); const form = $('profForm');
+  const mode = el('div', 'signmode');
+  const bNew = el('button', '', tr('Nouveau sur Sahbi')); const bOld = el('button', '', tr('J’ai déjà un compte'));
+  for (const [b, v] of [[bNew, true], [bOld, false]]) { b.type = 'button'; b.addEventListener('click', () => { signNew = v; bNew.setAttribute('aria-pressed', String(v)); bOld.setAttribute('aria-pressed', String(!v)); form.hidden = !v; }); mode.appendChild(b); }
+  bNew.setAttribute('aria-pressed', 'true'); bOld.setAttribute('aria-pressed', 'false');
+  box.querySelector('h2').after(mode, form);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; $('upCountry').value = /Casablanca/.test(tz) ? 'MA' : /Algiers/.test(tz) ? 'DZ' : /Tunis/.test(tz) ? 'TN' : /Paris/.test(tz) ? 'FR' : 'XX';
+  for (const id of ['googleBtn', 'appleBtn']) $(id).addEventListener('click', (e) => { if (!signCheck()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  $('emailForm').addEventListener('submit', (e) => { if (!signCheck()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
 // Dopo il login: se l'iscrizione non è completa, si apre una volta.
 async function checkProfile() {
   if (!BETA) return;
@@ -1762,7 +1794,15 @@ async function checkProfile() {
     const d = await (await api('/api/library?profile=get')).json();
     if (d.setup) return;
     myProfile = d.profile;
-    if (!myProfile) setTimeout(() => openProfile(null), 800);
+    if (!$('profSheet').contains($('profForm'))) $('upSave').before($('profForm')); // il modulo torna nel suo foglio
+    $('profForm').hidden = false;
+    let saved = null; try { saved = JSON.parse(localStorage.getItem(SIGN_KEY) || 'null'); } catch { /* niente */ }
+    if (!myProfile && saved?.kind) {
+      const r = await api('/api/library?profile=save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(saved) });
+      const x = await r.json().catch(() => ({}));
+      if (r.ok) { myProfile = x.profile; try { localStorage.removeItem(SIGN_KEY); } catch { /* niente */ } toast(tr('Bienvenue {n} ! Ton inscription est enregistrée.', { n: x.profile.first_name })); return; }
+    }
+    if (!myProfile) setTimeout(() => openProfile(saved), 800);
   } catch { /* più tardi */ }
 }
 
