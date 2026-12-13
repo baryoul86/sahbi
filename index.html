@@ -174,6 +174,25 @@ footer.composer .col{padding-block:10px 12px;display:flex;flex-direction:column;
 .site-prev .site-bar button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
 .site-prev iframe{flex:1;border:0;width:100%;background:#fff}
 .temp-note{font-size:14px;color:var(--muted);background:var(--panel-2);border-radius:12px;padding:8px 12px;margin:8px 0;text-align:center}
+.beta-only{display:none !important}html.beta .beta-only{display:inline-flex !important}html.beta .lib-btn.beta-only{display:flex !important}
+#langBtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;align-items:center;justify-content:center;margin-inline-start:auto;margin-inline-end:8px}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.langs button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:14px;padding:12px;font:600 15px system-ui,sans-serif;text-align:start}
+.langs button[aria-pressed="true"]{border-color:#1f8a4c;background:#e6f5ec;color:#11683f}
+.signmode{display:flex;gap:6px;margin-bottom:10px}.signmode button{flex:1;border:1px solid var(--line);background:transparent;color:inherit;border-radius:99px;padding:8px;font:600 13px system-ui,sans-serif}.signmode button[aria-pressed="true"]{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+#inscription #profForm{margin-bottom:14px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kinds button{border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:16px;padding:14px 10px;font:600 15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px}
+.kinds button span{font-size:26px}.kinds button[aria-pressed="true"]{border-color:#1f8a4c;background:#e6f5ec;color:#11683f}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px}.chk input{margin-top:3px}
+.svtabs{display:flex;gap:6px;overflow-x:auto}.svtabs button{flex:1;border:1px solid var(--line);background:transparent;color:inherit;border-radius:99px;padding:8px 10px;font:600 13px system-ui,sans-serif;white-space:nowrap}
+.svtabs button[aria-pressed="true"]{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.svfil{display:flex;gap:6px}.svfil select,.svfil input{flex:1;min-width:0}
+#svcSheet select,#svcSheet input:not([type=checkbox]),#svcSheet textarea,#profSheet select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--night);color:var(--fg);padding:0 12px;font:inherit;font-size:16px;width:100%}
+#svcSheet textarea{padding:10px 12px;min-height:80px}#svcSheet .cta{width:100%}
+.svc{border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}
+.svc .t{font-weight:700}.svc .m{font-size:13px;color:var(--muted)}.svc .d{font-size:14px;white-space:pre-wrap}
+.svc .rb{display:flex;flex-wrap:wrap;gap:6px}.svc .rb button,.svc .rb a{border:1px solid var(--line);background:transparent;color:inherit;border-radius:99px;padding:6px 11px;font:600 13px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.svc .rb .wa{background:#25D366;border-color:#25D366;color:#fff}.svc .rb .sm{font-size:12px;color:var(--muted)}
+.stars{color:#f5a623;letter-spacing:1px}.starpick{display:flex;gap:4px;font-size:28px}.starpick button{background:none;border:none;color:#ccc;cursor:pointer;padding:0}.starpick button.on{color:#f5a623}
 .inv{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-width:360px}
 .inv .ih{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.inv .ih b{font-size:15px}
 .inv .amt{font:800 22px/1.1 system-ui,sans-serif}.inv .meta{font-size:13px;color:var(--muted)}
@@ -602,6 +621,7 @@ html[lang=ar] body{line-height:1.7}
         <svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>
         <b>sahbi</b><span lang="ar" dir="rtl">صاحبي</span>
       </div>
+      <button class="icon-btn beta-only" id="langBtn" type="button" aria-label="Langue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
       <button class="pill" id="openPlus">Pro</button>
     </div>
   </header>
@@ -693,6 +713,8 @@ html[lang=ar] body{line-height:1.7}
   </div>
   <div class="tools">
     <button class="lib-btn" id="openBac" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Mode Bac</button>
+    <button class="lib-btn beta-only" id="openSvc" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Services</button>
+    <button class="lib-btn beta-only" id="openProf" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Mon profil</button>
     <button class="lib-btn" id="openInv" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg>Factures</button>
     <button class="lib-btn" id="openPrayer" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Prières</button>
   </div>
@@ -820,6 +842,76 @@ html[lang=ar] body{line-height:1.7}
   </div>
 </section>
 
+<section class="sheet" id="langSheet" hidden role="dialog" aria-modal="true" aria-labelledby="langTitle">
+  <div class="col">
+    <h2 id="langTitle">Langue de l’application</h2>
+    <div class="langs" id="langList"></div>
+    <p class="s-note">Sahbi te répond toujours dans la langue où tu lui écris.</p>
+  </div>
+</section>
+<section class="sheet" id="profSheet" hidden role="dialog" aria-modal="true" aria-labelledby="profTitle">
+  <div class="col">
+    <h2 id="profTitle">Ton inscription</h2>
+    <p class="s-note">Dis-nous qui tu es : Sahbi s’adapte à toi.</p>
+    <div id="profForm" class="col" style="padding:0;gap:12px">
+    <div class="kinds"><button type="button" data-kind="particulier" aria-pressed="false"><span>🙋</span>Particulier</button><button type="button" data-kind="professionnel" aria-pressed="false"><span>💼</span>Professionnel</button></div>
+    <div class="row2">
+      <div class="field"><label for="upFirst">Prénom</label><input id="upFirst" maxlength="60" dir="auto" autocomplete="given-name"></div>
+      <div class="field"><label for="upLast">Nom</label><input id="upLast" maxlength="60" dir="auto" autocomplete="family-name"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="upCity">Ville</label><input id="upCity" maxlength="60" dir="auto" autocomplete="address-level2"></div>
+      <div class="field"><label for="upCountry">Pays</label><select id="upCountry"></select></div>
+    </div>
+    <div class="field"><label for="upPhone">Téléphone / WhatsApp (facultatif)</label><input id="upPhone" type="tel" maxlength="20" autocomplete="tel"></div>
+    <div id="upPro" hidden>
+      <div class="field"><label for="upCompany">Nom de l’entreprise</label><input id="upCompany" maxlength="120" dir="auto" autocomplete="organization"></div>
+      <div class="field"><label for="upActivity">Activité</label><input id="upActivity" maxlength="120" dir="auto" placeholder="Ex. : pâtisserie, plombier, graphiste…"></div>
+      <div class="field"><label for="upCid">SIRET / ICE / RC (facultatif)</label><input id="upCid" maxlength="60"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="upTerms"><span>J’accepte les <a href="/conditions-utilisation.html" target="_blank" rel="noopener">conditions</a> et la <a href="/confidentialite.html" target="_blank" rel="noopener">confidentialité</a>. Aucun contenu offensant ou illégal n’est toléré.</span></label>
+    <p class="err" id="upErr2" role="alert"></p>
+    </div>
+    <button class="cta" id="upSave" type="button">Valider mon inscription</button>
+    <p class="err" id="upErr" role="alert"></p>
+  </div>
+</section>
+<section class="sheet" id="svcSheet" hidden role="dialog" aria-modal="true" aria-labelledby="svcTitle">
+  <div class="col">
+    <h2 id="svcTitle">Sahbi Services</h2>
+    <p class="s-note">Trouve quelqu’un près de chez toi, ou propose tes services. Le paiement se fait directement entre vous.</p>
+    <div class="svtabs" role="tablist"><button type="button" data-tab="find" aria-pressed="true">🔎 Chercher</button><button type="button" data-tab="req" aria-pressed="false">📣 Demandes</button><button type="button" data-tab="me" aria-pressed="false">💼 Mon annonce</button></div>
+    <div id="svcFind">
+      <div class="svfil"><select id="svCat" aria-label="Service"></select><input id="svCity" placeholder="Ville" maxlength="60" dir="auto" aria-label="Ville"></div>
+      <input id="svQ" placeholder="Mot-clé (facultatif)" maxlength="60" dir="auto" aria-label="Mot-clé" style="margin-top:6px;width:100%">
+      <button class="cta" id="svGo" type="button" style="margin-top:8px">Chercher</button>
+      <div id="svRes" class="col" aria-live="polite" style="padding:0;margin-top:10px"></div>
+    </div>
+    <div id="svcReq" hidden>
+      <details id="svNewReq"><summary style="cursor:pointer;font-weight:700">➕ Publier une demande</summary>
+        <div class="svfil" style="margin-top:8px"><select id="rqCat" aria-label="Service"></select><input id="rqCity" placeholder="Ville" maxlength="60" dir="auto" aria-label="Ville"></div>
+        <div class="field"><label for="rqDesc">Ce que tu cherches</label><textarea id="rqDesc" rows="3" maxlength="1000" dir="auto" placeholder="Ex. : je cherche un électricien demain matin pour une prise."></textarea></div>
+        <div class="row2"><div class="field"><label for="rqBudget">Budget (facultatif)</label><input id="rqBudget" maxlength="60" dir="auto"></div><div class="field"><label for="rqContact">Ton WhatsApp</label><input id="rqContact" type="tel" maxlength="20"></div></div>
+        <button class="cta" id="rqSave" type="button">Publier</button>
+      </details>
+      <div class="svfil" style="margin-top:8px"><select id="rlCat" aria-label="Service"></select><input id="rlCity" placeholder="Ville" maxlength="60" dir="auto" aria-label="Ville"></div>
+      <button class="cta" id="rlGo" type="button" style="margin-top:8px">Voir les demandes</button>
+      <div id="rlRes" class="col" aria-live="polite" style="padding:0;margin-top:10px"></div>
+    </div>
+    <div id="svcMe" hidden>
+      <div class="field"><label for="mpName">Nom affiché</label><input id="mpName" maxlength="80" dir="auto"></div>
+      <div class="svfil"><select id="mpCat" aria-label="Service"></select><input id="mpCity" placeholder="Ville" maxlength="60" dir="auto" aria-label="Ville"></div>
+      <div class="field"><label for="mpTitle">Titre de l’annonce</label><input id="mpTitle" maxlength="100" dir="auto" placeholder="Ex. : Plombier rapide à Casablanca"></div>
+      <div class="field"><label for="mpDesc">Description</label><textarea id="mpDesc" rows="4" maxlength="1500" dir="auto"></textarea></div>
+      <div class="row2"><div class="field"><label for="mpPrice">Prix</label><input id="mpPrice" maxlength="60" dir="auto" placeholder="Ex. : à partir de 150 DH"></div><div class="field"><label for="mpCountry">Pays</label><select id="mpCountry"></select></div></div>
+      <div class="row2"><div class="field"><label for="mpWa">WhatsApp</label><input id="mpWa" type="tel" maxlength="20"></div><div class="field"><label for="mpPhone">Téléphone</label><input id="mpPhone" type="tel" maxlength="20"></div></div>
+      <label class="chk"><input type="checkbox" id="mpActive" checked><span>Annonce visible</span></label>
+      <p class="s-note" id="mpPlan">Ta première annonce est gratuite pendant 30 jours, puis 2 € par mois.</p>
+      <button class="cta" id="mpSave" type="button">Enregistrer mon annonce</button>
+      <div id="mpReqs" class="col" style="padding:0"></div>
+    </div>
+  </div>
+</section>
 <section class="sheet" id="invSheet" hidden role="dialog" aria-modal="true" aria-labelledby="invTitle">
   <div class="col">
     <h2 id="invTitle">Factures et devis</h2>
@@ -1117,6 +1209,9 @@ html[lang=ar] body{line-height:1.7}
 <script type="module">
 // Lingua dell'interfaccia (i18n.js): tr('testo francese', {var}) restituisce il testo tradotto.
 const { tr, lang: LANG, auto: LANG_AUTO, setLang, LOCALE } = window.SAHBI_I18N || { tr: (x, p) => (p ? x.replace(/\{(\w+)\}/g, (m, k) => p[k] ?? m) : x), lang: 'fr', auto: true, setLang: () => {}, LOCALE: 'fr-FR' };
+// 🧪 Versione di prova (APK di test): ?beta=1 la attiva e resta attiva su questo telefono. Il sito normale non cambia.
+const BETA = (() => { try { const on = new URLSearchParams(location.search).get('beta'); if (on === '1') localStorage.setItem('sahbi-beta', '1'); if (on === '0') localStorage.removeItem('sahbi-beta'); return localStorage.getItem('sahbi-beta') === '1'; } catch { return false; } })();
+if (BETA) document.documentElement.classList.add('beta');
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 
 const $ = (id) => document.getElementById(id);
@@ -1301,6 +1396,7 @@ function onSession(session) {
   const id = session?.user?.id || null;
   if (!id) { userId = null; document.documentElement.classList.remove('has-session'); $('auth').hidden = false; return; }
   $('auth').hidden = true; document.documentElement.classList.add('has-session');
+  checkProfile();
   try { sessionStorage.removeItem('sahbi-g-retry'); } catch { /* niente storage */ }
   $('who').textContent = session.user.email || '';
   if (id === userId) return;
@@ -1619,6 +1715,220 @@ $('ipSave').addEventListener('click', async () => {
   try { const r = await api('/api/library?invoices=profile', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); toast(r.ok ? tr('Enregistré : ça apparaîtra sur tes prochaines factures.') : tr('Impossible pour le moment.')); if (r.ok) $('invProf').open = false; }
   catch { toast(tr('Impossible pour le moment.')); }
 });
+// 🌍 Scelta della lingua dell'app (oltre all'automatico).
+const LANG_CHOICES = [['auto', '📱 Auto'], ['fr', '🇫🇷 Français'], ['ar', '🇲🇦 العربية'], ['en', '🇬🇧 English']];
+function openLangs() {
+  closeAll(); $('scrim').hidden = false; $('langSheet').hidden = false;
+  const box = $('langList'); box.replaceChildren();
+  for (const [code, label] of LANG_CHOICES) {
+    const b = el('button', '', label); b.type = 'button'; b.dataset.noi18n = '';
+    b.setAttribute('aria-pressed', String(code === 'auto' ? LANG_AUTO : !LANG_AUTO && LANG === code));
+    b.addEventListener('click', () => setLang(code));
+    box.appendChild(b);
+  }
+}
+$('langBtn').addEventListener('click', openLangs);
+
+// 🙋 Iscrizione: privato o professionista (dati salvati sul server).
+const COUNTRY_LIST = [['MA', '🇲🇦 Maroc'], ['DZ', '🇩🇿 Algérie'], ['TN', '🇹🇳 Tunisie'], ['FR', '🇫🇷 France'], ['BE', '🇧🇪 Belgique'], ['ES', '🇪🇸 Espagne'], ['IT', '🇮🇹 Italie'], ['DE', '🇩🇪 Allemagne'], ['CA', '🇨🇦 Canada'], ['EG', '🇪🇬 Égypte'], ['SA', '🇸🇦 Arabie saoudite'], ['AE', '🇦🇪 Émirats'], ['QA', '🇶🇦 Qatar'], ['LY', '🇱🇾 Libye'], ['MR', '🇲🇷 Mauritanie'], ['GB', '🇬🇧 Royaume-Uni'], ['US', '🇺🇸 États-Unis'], ['CH', '🇨🇭 Suisse'], ['NL', '🇳🇱 Pays-Bas'], ['TR', '🇹🇷 Turquie'], ['XX', '🌍 Autre']];
+for (const id of ['upCountry', 'mpCountry']) for (const [c, n] of COUNTRY_LIST) { const o = el('option', '', tr(n)); o.value = c; $(id).appendChild(o); }
+let upKind = '';
+for (const b of document.querySelectorAll('#profSheet .kinds button')) b.addEventListener('click', () => {
+  upKind = b.dataset.kind;
+  for (const x of document.querySelectorAll('#profSheet .kinds button')) x.setAttribute('aria-pressed', String(x === b));
+  $('upPro').hidden = upKind !== 'professionnel';
+});
+const UP = { first_name: 'upFirst', last_name: 'upLast', city: 'upCity', country: 'upCountry', phone: 'upPhone', company: 'upCompany', activity: 'upActivity', company_id: 'upCid' };
+let myProfile = null;
+async function openProfile(p = myProfile) {
+  closeAll(); $('scrim').hidden = false; $('profSheet').hidden = false; $('upErr').textContent = '';
+  if (p) { upKind = p.kind; for (const [k, id] of Object.entries(UP)) $(id).value = p[k] || ''; $('upTerms').checked = !!(p.terms_at || p.terms); }
+  else { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; $('upCountry').value = /Casablanca/.test(tz) ? 'MA' : /Algiers/.test(tz) ? 'DZ' : /Tunis/.test(tz) ? 'TN' : /Paris/.test(tz) ? 'FR' : 'XX'; }
+  for (const x of document.querySelectorAll('#profSheet .kinds button')) x.setAttribute('aria-pressed', String(x.dataset.kind === upKind));
+  $('upPro').hidden = upKind !== 'professionnel';
+}
+$('openProf').addEventListener('click', () => openProfile());
+$('upSave').addEventListener('click', async () => {
+  const b = { kind: upKind, terms: $('upTerms').checked, lang: LANG }; for (const [k, id] of Object.entries(UP)) b[k] = $(id).value.trim();
+  if (!b.kind) { $('upErr').textContent = tr('Choisis : particulier ou professionnel.'); return; }
+  $('upSave').disabled = true;
+  try {
+    const r = await api('/api/library?profile=save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { myProfile = d.profile; closeAll(); toast(tr('Bienvenue {n} ! Ton inscription est enregistrée.', { n: d.profile.first_name })); }
+    else $('upErr').textContent = d.message || tr('Impossible pour le moment.');
+  } catch { $('upErr').textContent = tr('Impossible pour le moment.'); }
+  $('upSave').disabled = false;
+});
+// L'iscrizione si fa nella pagina di accesso (prima di Google, Apple o e-mail), non dopo.
+let signNew = true;
+const SIGN_KEY = 'sahbi-signup';
+const signData = () => { const b = { kind: upKind, terms: $('upTerms').checked, lang: LANG }; for (const [k, id] of Object.entries(UP)) b[k] = $(id).value.trim(); return b; };
+function signCheck() {
+  if (!BETA || !signNew) return true;
+  const b = signData(); let e = '';
+  if (!b.kind) e = tr('Choisis : particulier ou professionnel.');
+  else if (!b.first_name) e = tr('Écris ton prénom.');
+  else if (b.kind === 'professionnel' && !b.company && !b.activity) e = tr('Écris le nom ou l’activité de ton entreprise.');
+  else if (!b.terms) e = tr('Accepte les conditions pour continuer.');
+  $('upErr2').textContent = e;
+  if (e) { $('profForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+  try { localStorage.setItem(SIGN_KEY, JSON.stringify(b)); } catch { /* niente storage */ }
+  return true;
+}
+if (BETA && !$('auth').hidden) {
+  const box = $('inscription'); const form = $('profForm');
+  const mode = el('div', 'signmode');
+  const bNew = el('button', '', tr('Nouveau sur Sahbi')); const bOld = el('button', '', tr('J’ai déjà un compte'));
+  for (const [b, v] of [[bNew, true], [bOld, false]]) { b.type = 'button'; b.addEventListener('click', () => { signNew = v; bNew.setAttribute('aria-pressed', String(v)); bOld.setAttribute('aria-pressed', String(!v)); form.hidden = !v; }); mode.appendChild(b); }
+  bNew.setAttribute('aria-pressed', 'true'); bOld.setAttribute('aria-pressed', 'false');
+  box.querySelector('h2').after(mode, form);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; $('upCountry').value = /Casablanca/.test(tz) ? 'MA' : /Algiers/.test(tz) ? 'DZ' : /Tunis/.test(tz) ? 'TN' : /Paris/.test(tz) ? 'FR' : 'XX';
+  for (const id of ['googleBtn', 'appleBtn']) $(id).addEventListener('click', (e) => { if (!signCheck()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  $('emailForm').addEventListener('submit', (e) => { if (!signCheck()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
+// Dopo il login: se l'iscrizione non è completa, si apre una volta.
+async function checkProfile() {
+  if (!BETA) return;
+  try {
+    const d = await (await api('/api/library?profile=get')).json();
+    if (d.setup) return;
+    myProfile = d.profile;
+    if (!$('profSheet').contains($('profForm'))) $('upSave').before($('profForm')); // il modulo torna nel suo foglio
+    $('profForm').hidden = false;
+    let saved = null; try { saved = JSON.parse(localStorage.getItem(SIGN_KEY) || 'null'); } catch { /* niente */ }
+    if (!myProfile && saved?.kind) {
+      const r = await api('/api/library?profile=save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(saved) });
+      const x = await r.json().catch(() => ({}));
+      if (r.ok) { myProfile = x.profile; try { localStorage.removeItem(SIGN_KEY); } catch { /* niente */ } toast(tr('Bienvenue {n} ! Ton inscription est enregistrée.', { n: x.profile.first_name })); return; }
+    }
+    if (!myProfile) setTimeout(() => openProfile(saved), 800);
+  } catch { /* più tardi */ }
+}
+
+// 🧑‍🔧 Sahbi Services
+const SVC_CATS = [['plomberie', '🔧 Plomberie'], ['electricite', '💡 Électricité'], ['menage', '🧽 Ménage'], ['demenagement', '📦 Déménagement'], ['bricolage', '🛠️ Bricolage & peinture'], ['mecanique', '🚗 Mécanique'], ['beaute', '💇 Coiffure & beauté'], ['cours', '📚 Cours & soutien'], ['traduction', '🌍 Traduction'], ['graphisme', '🎨 Graphisme & logo'], ['informatique', '💻 Site web & informatique'], ['photo', '📸 Photo & vidéo'], ['marketing', '📣 Réseaux sociaux'], ['couture', '🧵 Couture'], ['traiteur', '🍲 Traiteur & cuisine'], ['enfants', '🧸 Garde d’enfants'], ['livraison', '🛵 Livraison & courses'], ['autre', '✨ Autre']];
+const catName = (c) => tr((SVC_CATS.find((x) => x[0] === c) || ['', c])[1]);
+for (const id of ['svCat', 'rlCat', 'rqCat', 'mpCat']) {
+  const sel = $(id);
+  if (id === 'svCat' || id === 'rlCat') { const o = el('option', '', tr('Tous les services')); o.value = ''; sel.appendChild(o); }
+  for (const [c, n] of SVC_CATS) { const o = el('option', '', tr(n)); o.value = c; sel.appendChild(o); }
+}
+const waLink = (n, text) => `https://wa.me/${String(n).replace(/[^\d]/g, '')}?text=${encodeURIComponent(text)}`;
+const starsTxt = (r, n) => (n ? `${'★'.repeat(Math.round(r))}${'☆'.repeat(5 - Math.round(r))} ${r.toFixed(1)} (${n})` : tr('Nouveau'));
+async function svcPost(action, body) {
+  const r = await api(`/api/library?services=${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.message || tr('Impossible pour le moment.')); return d;
+}
+function reportMenu(type, id, ownerId, card) {
+  const reason = prompt(tr('Pourquoi signales-tu ce contenu ? (arnaque, insulte, faux profil…)'));
+  if (reason === null) return;
+  svcPost('report', { type, id, reason }).then(() => toast(tr('Merci. Notre équipe vérifie sous 24 h.'))).catch((e) => toast(e.message));
+  if (ownerId && confirm(tr('Bloquer aussi cette personne ? Tu ne verras plus ses annonces.'))) svcPost('block', { id: ownerId }).then(() => { card?.remove(); toast(tr('Personne bloquée.')); }).catch((e) => toast(e.message));
+}
+function reviewBox(p, after) {
+  const box = el('div', 'col'); box.style.padding = '0';
+  const pick = el('div', 'starpick'); let stars = 0;
+  for (let i = 1; i <= 5; i++) { const b = el('button', '', '★'); b.type = 'button'; b.addEventListener('click', () => { stars = i; [...pick.children].forEach((x, k) => x.classList.toggle('on', k < i)); }); pick.appendChild(b); }
+  const ta2 = el('textarea'); ta2.rows = 2; ta2.maxLength = 500; ta2.dir = 'auto'; ta2.placeholder = tr('Ton avis (facultatif)');
+  const ok = el('button', 'cta', tr('Envoyer mon avis')); ok.type = 'button';
+  ok.addEventListener('click', () => { if (!stars) { toast(tr('Choisis de 1 à 5 étoiles.')); return; } svcPost('review', { provider: p.id, stars, comment: ta2.value }).then((d) => { box.remove(); p.rating = d.rating; p.reviews = d.reviews; toast(tr('Merci pour ton avis !')); }).catch((e) => toast(e.message)); });
+  box.append(pick, ta2, ok); after.after(box);
+}
+function providerCard(p) {
+  const c = el('div', 'svc');
+  const t = el('div', 't', p.title); t.dir = 'auto'; t.dataset.noi18n = '';
+  const who = el('div', 'm', `${p.name} · ${catName(p.category)} · 📍 ${p.city}`); who.dir = 'auto'; who.dataset.noi18n = '';
+  const st = el('div', 'm'); const sp = el('span', 'stars', starsTxt(p.rating, p.reviews)); st.appendChild(sp); if (p.price) st.append(` · 💰 ${p.price}`);
+  c.append(t, who, st);
+  if (p.description) { const d = el('div', 'd', p.description); d.dir = 'auto'; d.dataset.noi18n = ''; c.appendChild(d); }
+  const rb = el('div', 'rb');
+  const hello = tr('Bonjour {n}, je vous contacte via Sahbi Services pour : {t}', { n: p.name, t: p.title });
+  if (p.whatsapp) { const a = el('a', 'wa', tr('WhatsApp')); a.href = waLink(p.whatsapp, hello); a.target = '_blank'; a.rel = 'noopener'; rb.appendChild(a); }
+  if (p.phone) { const a = el('a', '', tr('📞 Appeler')); a.href = `tel:${p.phone}`; rb.appendChild(a); }
+  if (!p.mine) {
+    const rv = el('button', '', tr('⭐ Noter')); rv.type = 'button'; rv.addEventListener('click', () => reviewBox(p, rb)); rb.appendChild(rv);
+    const rp = el('button', 'sm', tr('Signaler')); rp.type = 'button'; rp.addEventListener('click', () => reportMenu('provider', p.id, p.id, c)); rb.appendChild(rp);
+  }
+  c.appendChild(rb);
+  return c;
+}
+function requestCard(q) {
+  const c = el('div', 'svc');
+  const t = el('div', 't', `${catName(q.category)} · 📍 ${q.city}`); t.dir = 'auto'; t.dataset.noi18n = '';
+  const d = el('div', 'd', q.description); d.dir = 'auto'; d.dataset.noi18n = '';
+  c.append(t, d);
+  if (q.budget) c.appendChild(el('div', 'm', `💰 ${q.budget}`));
+  c.appendChild(el('div', 'm', fmtDate(q.created_at)));
+  const rb = el('div', 'rb');
+  if (q.mine) {
+    if (q.status === 'open') { const x = el('button', '', tr('✅ Trouvé, fermer la demande')); x.type = 'button'; x.addEventListener('click', () => svcPost('close', { id: q.id }).then(() => { c.remove(); toast(tr('Demande fermée.')); }).catch((e) => toast(e.message))); rb.appendChild(x); }
+    else rb.appendChild(el('div', 'm', tr('Fermée')));
+  } else {
+    if (q.contact) { const a = el('a', 'wa', tr('Proposer mes services')); a.href = waLink(q.contact, tr('Bonjour, j’ai vu votre demande sur Sahbi Services : je peux vous aider.')); a.target = '_blank'; a.rel = 'noopener'; rb.appendChild(a); }
+    const rp = el('button', 'sm', tr('Signaler')); rp.type = 'button'; rp.addEventListener('click', () => reportMenu('request', q.id, null, c)); rb.appendChild(rp);
+  }
+  c.appendChild(rb);
+  return c;
+}
+function svcTab(tab) {
+  for (const b of document.querySelectorAll('.svtabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+  $('svcFind').hidden = tab !== 'find'; $('svcReq').hidden = tab !== 'req'; $('svcMe').hidden = tab !== 'me';
+  if (tab === 'me') loadMine();
+}
+for (const b of document.querySelectorAll('.svtabs button')) b.addEventListener('click', () => svcTab(b.dataset.tab));
+async function svcSearch() {
+  const box = $('svRes'); box.replaceChildren(el('div', 's-note', tr('Recherche…')));
+  try {
+    const d = await (await api(`/api/library?services=search&cat=${encodeURIComponent($('svCat').value)}&city=${encodeURIComponent($('svCity').value.trim())}&q=${encodeURIComponent($('svQ').value.trim())}`)).json();
+    box.replaceChildren();
+    if (d.setup) { box.appendChild(el('div', 's-note', tr('Sahbi Services arrive très bientôt.'))); return; }
+    if (!d.items?.length) { box.appendChild(el('div', 's-note', tr('Personne pour le moment ici. Publie une demande : les pros de ta ville la verront.'))); return; }
+    for (const p of d.items) box.appendChild(providerCard(p));
+  } catch { box.replaceChildren(el('div', 's-note', tr('Impossible pour le moment.'))); }
+}
+async function reqList() {
+  const box = $('rlRes'); box.replaceChildren(el('div', 's-note', tr('Chargement…')));
+  try {
+    const d = await (await api(`/api/library?services=requests&cat=${encodeURIComponent($('rlCat').value)}&city=${encodeURIComponent($('rlCity').value.trim())}`)).json();
+    box.replaceChildren();
+    if (!d.items?.length) { box.appendChild(el('div', 's-note', tr('Aucune demande pour le moment.'))); return; }
+    for (const q of d.items) box.appendChild(requestCard(q));
+  } catch { box.replaceChildren(el('div', 's-note', tr('Impossible pour le moment.'))); }
+}
+const MP = { name: 'mpName', category: 'mpCat', city: 'mpCity', title: 'mpTitle', description: 'mpDesc', price: 'mpPrice', country: 'mpCountry', whatsapp: 'mpWa', phone: 'mpPhone' };
+async function loadMine() {
+  try {
+    const d = await (await api('/api/library?services=mine')).json();
+    const p = d.provider;
+    if (p) { for (const [k, id] of Object.entries(MP)) $(id).value = p[k] || ''; $('mpActive').checked = p.active; }
+    else if (myProfile) { $('mpName').value = myProfile.company || `${myProfile.first_name} ${myProfile.last_name}`.trim(); $('mpCity').value = myProfile.city || ''; $('mpCountry').value = myProfile.country || 'XX'; $('mpWa').value = myProfile.phone || ''; }
+    $('mpPlan').textContent = p?.trial_until ? tr('Annonce gratuite jusqu’au {d}, puis 2 € par mois.', { d: fmtDate(p.trial_until) }) : tr('Ta première annonce est gratuite pendant 30 jours, puis 2 € par mois.');
+    const box = $('mpReqs'); box.replaceChildren();
+    if (d.requests?.length) { box.appendChild(el('h3', '', tr('Mes demandes'))); for (const q of d.requests) box.appendChild(requestCard(q)); }
+  } catch { /* vuoto */ }
+}
+async function openServices() {
+  closeAll(); $('scrim').hidden = false; $('svcSheet').hidden = false;
+  if (myProfile?.city && !$('svCity').value) { $('svCity').value = myProfile.city; $('rlCity').value = myProfile.city; $('rqCity').value = myProfile.city; }
+  if (myProfile?.phone && !$('rqContact').value) $('rqContact').value = myProfile.phone;
+  svcTab('find'); svcSearch();
+}
+$('openSvc').addEventListener('click', openServices);
+$('svGo').addEventListener('click', svcSearch);
+$('rlGo').addEventListener('click', reqList);
+$('rqSave').addEventListener('click', () => svcPost('request', { category: $('rqCat').value, city: $('rqCity').value, country: myProfile?.country || 'XX', description: $('rqDesc').value, budget: $('rqBudget').value, contact: $('rqContact').value })
+  .then(() => { $('rqDesc').value = ''; $('svNewReq').open = false; toast(tr('Demande publiée ! Les pros de ta ville peuvent te contacter sur WhatsApp.')); reqList(); }).catch((e) => toast(e.message)));
+$('mpSave').addEventListener('click', () => { const b = { active: $('mpActive').checked }; for (const [k, id] of Object.entries(MP)) b[k] = $(id).value; svcPost('provider', b).then(() => toast(tr('Annonce enregistrée !'))).catch((e) => toast(e.message)); });
+// Risultati nella chat ("cerco un idraulico a Rabat").
+function servicesCard(f) {
+  const m = el('div', 'msg bot'); const st = el('div', 'stack'); st.style.gap = '8px';
+  if (!f.items?.length) st.appendChild(el('div', 'svc', tr('Personne pour le moment ici. Publie une demande : les pros de ta ville la verront.')));
+  for (const p of f.items || []) st.appendChild(providerCard(p));
+  const more = el('button', 'cta', tr('🧑‍🔧 Ouvrir Sahbi Services')); more.type = 'button';
+  more.addEventListener('click', () => { openServices(); if (f.category) $('svCat').value = f.category; if (f.city) $('svCity').value = f.city; svcSearch(); });
+  st.appendChild(more); m.append(avatar(), st); msgsEl.appendChild(m); scroll();
+}
 function downloadIcs(r, ymd, end) {
   const esc = (x) => String(x || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
   const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sahbi//FR', 'BEGIN:VEVENT', `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@sahbi.bond`,
@@ -2581,7 +2891,7 @@ const SHORTCUTS = [
   { ic: 'biz', i: '🤖', t: 'Agent IA social & business', d: 'E-mails, posts, Reels, nom et logo, devis, clients', mode: 'business', h: 'Salam ! Je suis ton agent IA 🤖 Tu me demandes, je le fais pour toi.\n\nCe que je fais :\n✉️ E-mails : je les écris (clients, fournisseurs, candidature, relance…) et tu les envoies en 1 clic avec le bouton « Ouvrir dans Mail ».\n📱 Posts Instagram, Facebook, TikTok, YouTube : textes, hashtags, images, calendrier et rappel à la bonne heure.\n🎬 Reels et Shorts : script seconde par seconde.\n🏷️ Nom et logo de ton activité.\n🧾 Devis, factures, prix, réponses aux clients et aux avis.\n\nComment faire : écris simplement ce que tu veux, par exemple « écris un e-mail à un client pour un retard de livraison » ou « fais-moi un post pour ma pâtisserie ».' },
   { ic: 'travel', i: '🧭', t: 'Agent voyage & Omra', d: 'Vols, hôtels, programme, budget, Omra et Hajj', travel: true },
   { ic: 'pray', i: '🕌', t: 'Ramadan & prière', d: 'Horaires, Qibla, Coran expliqué, duʿā', deen: true },
-  { ic: 'love', i: '💘', t: 'Cupidon', d: 'Séduire, premier message, premier rendez-vous', love: true },
+  ...(BETA ? [] : [{ ic: 'love', i: '💘', t: 'Cupidon', d: 'Séduire, premier message, premier rendez-vous', love: true }]),
   { ic: 'music', i: '🎵', t: 'Crée ta musique', d: 'Chanson, rap, raï, jingle · Pro', music: true },
   { ic: 'comic', i: '💬', t: 'Crée ta BD', d: 'Ton histoire en bande dessinée, prête à publier · Pro', comic: true },
   { ic: 'game', i: '🎮', t: 'Créer un jeu ou une appli', d: 'Joue tout de suite, puis ton app Android', game: true },
@@ -2670,7 +2980,8 @@ function render() {
   if (current.temp) msgsEl.prepend(el('div', 'temp-note', tr('🕶️ Discussion temporaire : elle ne sera pas enregistrée et Sahbi ne retiendra rien.')));
   current.messages.forEach((m, i, all) => {
     if (m.hidden) return;
-    if (m.kind === 'invoice') invoiceCard(m.invoice);
+    if (m.kind === 'services') servicesCard(m.services);
+    else if (m.kind === 'invoice') invoiceCard(m.invoice);
     else if (m.kind === 'reminder') reminderCard(m);
     else if (m.kind === 'book') bookCard(m);
     else if (m.kind === 'image') storedImageBubble(m);
@@ -2821,6 +3132,7 @@ const toApi = (m, isLast) => {
   if (m.kind === 'music') return { role: 'assistant', content: `[Musique créée : ${m.content}]` };
   if (m.kind === 'comic') return { role: 'assistant', content: `[BD créée : ${m.content}] ${(m.comic?.panels || []).map((p, i) => `(${i + 1}) ${[p.caption, ...(p.bubbles || []).map((b) => (b.who ? b.who + ': ' : '') + b.text)].filter(Boolean).join(' / ')}`).join(' ')}` };
   if (m.kind === 'reminder') return { role: 'assistant', content: `[Rappel créé : ${m.title} le ${m.start}]` };
+  if (m.kind === 'services') return { role: 'assistant', content: `[Sahbi Services : ${m.services?.items?.length || 0} résultat(s)]` };
   if (m.kind === 'invoice') { const i = m.invoice || {}; return { role: 'assistant', content: `[${i.kind === 'devis' ? 'Devis' : 'Facture'} ${i.number} pour ${i.client?.name || ''} : ${i.total} ${i.currency}, échéance ${i.due_date}]` }; }
   if (m.kind === 'book') return { role: 'assistant', content: `[Livre terminé et mis en PDF : ${m.book?.title || ''}]` };
   if (m.kind === 'video') return { role: 'assistant', content: `[Vidéo créée : ${m.content}]` };
@@ -2960,7 +3272,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   let res;
   try {
     sentAt = Date.now();
-    res = await api('/api/chat', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, lang: LANG, ...(pic ? { photo: pic } : (recentPhoto && recentTurns > 0 && !opts.voice ? { photo: recentPhoto, photoEarlier: true } : {})), ...(docAtt ? { doc: { name: docAtt.name, text: docAtt.text } } : {}), ...(opts.voice ? { voice: true } : {}), ...(opts.qaFix ? { qaFix: true } : {}), now: localNow(), ...(current.temp ? { temp: true } : {}), ...(current.mode ? { mode: current.mode } : {}), ...(current.mode !== 'website' && current.messages?.some((m) => m.role === 'assistant' && typeof m.content === 'string' && findHtml(m.content)) ? { hasSite: true } : {}), ...(current.sitePhotos?.length ? { sitePhotos: current.sitePhotos.length } : {}), ...(current.mode === 'website' && current.siteVideos?.length ? { siteVideos: current.siteVideos.length } : {}) }) });
+    res = await api('/api/chat', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, lang: LANG, ...(pic ? { photo: pic } : (recentPhoto && recentTurns > 0 && !opts.voice ? { photo: recentPhoto, photoEarlier: true } : {})), ...(docAtt ? { doc: { name: docAtt.name, text: docAtt.text } } : {}), ...(opts.voice ? { voice: true } : {}), ...(opts.qaFix ? { qaFix: true } : {}), now: localNow(), ...(current.temp ? { temp: true } : {}), ...(current.mode ? { mode: current.mode } : {}), ...(BETA ? { beta: true } : {}), ...(current.mode !== 'website' && current.messages?.some((m) => m.role === 'assistant' && typeof m.content === 'string' && findHtml(m.content)) ? { hasSite: true } : {}), ...(current.sitePhotos?.length ? { sitePhotos: current.sitePhotos.length } : {}), ...(current.mode === 'website' && current.siteVideos?.length ? { siteVideos: current.siteVideos.length } : {}) }) });
   } catch { wait.remove(); if (ctrl.stopped) return ''; errB('Pas de connexion. Vérifie internet et réessaie.'); return ''; }
   if (!res.ok) {
     wait.remove();
@@ -3035,6 +3347,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
     }
     if (f.type === 'energy') { current.energy = { pct: f.pct, at: Date.now() }; energyBar(outMsg, f.pct); return; }
     if (f.type === 'memory') { toast('🧠 Sahbi s’en souviendra.'); if (me) me.memoryStale = true; return; }
+    if (f.type === 'services') { const r = { role: 'assistant', kind: 'services', content: `🧑‍🔧 ${f.items.length}`, services: f }; servicesCard(f); extra.push(r); return; }
     if (f.type === 'invoice') { const r = { role: 'assistant', kind: 'invoice', content: `🧾 ${f.invoice.number}`, invoice: f.invoice }; invoiceCard(f.invoice); extra.push(r); return; }
     if (f.type === 'reminder') { const r = { role: 'assistant', kind: 'reminder', content: `📅 ${f.title}`, title: f.title, start: f.start, notes: f.notes || '' }; reminderCard(r); extra.push(r); return; }
     if (f.type === 'ping') return; // segnale "sono ancora qui" del server: il segnaposto resta
@@ -3981,7 +4294,7 @@ $('form').addEventListener('submit', async (e) => {
 });
 
 function toast(t) { if (/(erreur|error|impossible|échou|خطأ)/i.test(String(t))) noteErr(`toast: ${t}`); const x = $('toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { x.hidden = true; }, 3000); }
-function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; $('invSheet').hidden = true; }
+function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; $('invSheet').hidden = true; for (const id of ['langSheet', 'profSheet', 'svcSheet']) $(id).hidden = true; }
 const store = { get(k, d = null) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignorato */ } } };
 
 // ---------- Mode Bac ----------

@@ -2,6 +2,7 @@ import { env, fail, getUserId, useCredit, refundCredit, useSiteCredit, refundSit
 import { MUSIC_TOOL, makeMusic, musicOn } from './_music.js';
 import { claudeFetch, claudeOn, isClaude, claudeChatModel } from './_claude.js';
 import { INVOICE_TOOL, createInvoice } from './_invoices.js';
+import { SERVICE_TOOL, searchProviders } from './_services.js';
 import { COMIC_TOOL, COMIC_MODE, comicData, comicPrompt, comicGuide } from './_comic.js';
 import { siteSkill } from './_site_skills.js';
 import { startVideo, videoEnabled } from './_video.js';
@@ -766,7 +767,7 @@ export async function POST(request) {
   const imgOpts = (edit) => ({ limit: limits.image, photo: edit ? photo : null, userText: ownWords.slice(0, 1500), history: recent });
   const vidOpts = (fromPhoto) => ({ pro, limit: limits.video, photo: fromPhoto ? photo : null });
   const media = videoEnabled() ? [...TOOLS, VIDEO_TOOL] : TOOLS;
-  const tools = [...media, WEATHER_TOOL, SEARCH_TOOL, REMINDER_TOOL, ...(!body?.mode || body?.mode === 'business' ? [INVOICE_TOOL] : []), ...(body?.mode === 'website' ? [GAME_TOOL] : []), ...(body?.mode === 'comic' ? [COMIC_TOOL] : []), ...((!body?.mode || body?.mode === 'music') && musicOn() ? [MUSIC_TOOL] : [])];
+  const tools = [...media, WEATHER_TOOL, SEARCH_TOOL, REMINDER_TOOL, ...(!body?.mode || body?.mode === 'business' ? [INVOICE_TOOL] : []), ...(!body?.mode && body?.beta ? [SERVICE_TOOL] : []), ...(body?.mode === 'website' ? [GAME_TOOL] : []), ...(body?.mode === 'comic' ? [COMIC_TOOL] : []), ...((!body?.mode || body?.mode === 'music') && musicOn() ? [MUSIC_TOOL] : [])];
   const NAMES = media.map((t) => t.function.name); // strumenti che creano immagini o video
   // Esegue lo strumento scelto dal modello e restituisce i messaggi di controllo per il telefono.
   // Foto + "trasformala": si parte SEMPRE dalla foto dell'utente, anche se il modello dimentica edit_photo.
@@ -1142,6 +1143,13 @@ export async function POST(request) {
         reply += `[BD créée : ${c.title}]`;
         controller.enqueue(encoder.encode(comicGuide(c.lang)));
         reply += comicGuide(c.lang);
+        return;
+      }
+      if (tool.name === 'find_service') {
+        const a = parseJSON(tool.args);
+        const r = await searchProviders(userId, { category: a.category, city: a.city || '', q: a.query || '', limit: 6 }).catch(() => ({ items: [] }));
+        controller.enqueue(encoder.encode(frame({ type: 'services', category: a.category, city: a.city || '', items: r.items || [] })));
+        reply += r.items?.length ? `[Sahbi Services : ${r.items.length} résultat(s) pour ${a.category} ${a.city || ''}]` : `[Sahbi Services : aucun résultat pour ${a.category} ${a.city || ''}]`;
         return;
       }
       if (tool.name === 'create_invoice') {
