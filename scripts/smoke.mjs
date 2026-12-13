@@ -63,6 +63,12 @@ if (logged) {
     must(frames.some((f) => f.type === 'image' || f.image || f.id), `nessuna immagine (frame: ${frames.map((f) => f.type).join(',')}; testo: ${raw.replace(/\u001e[^\u001e]*\u001e/g, '').slice(0, 120)})`);
     return `in ${Math.round((Date.now() - t0) / 1000)} s`;
   });
+  await step('Tabelle servizi e profilo', async () => {
+    const a = await (await api('/api/library?profile=get')).json();
+    const b = await (await api('/api/library?services=mine')).json();
+    must(!a.setup && !b.setup, `tabelle mancanti: profilo ${!!a.setup}, servizi ${!!b.setup}`);
+    return 'ok';
+  });
   await step('Creazione di un sito (chat dei siti)', async () => {
     const t0 = Date.now();
     const t = await chat('Crée maintenant, sans me poser de questions, un site d’une seule page pour la boulangerie « Chez Amine » à Lyon : accueil, 3 produits avec photo, horaires, contact. Envoie le code complet.', { mode: 'website' });
