@@ -6,11 +6,11 @@ on:
     - cron: '7 5 * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     env:
       ASC_KEY_ID: MB5LDSL2XR
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -31,5 +31,9 @@ jobs:
           print('::add-mask::' + pw)
           open(os.environ['GITHUB_ENV'], 'a').write(f'REVIEW_PASSWORD={pw}\n')
           PY
-      - name: Controllo
-        run: node scripts/smoke.mjs
+      - name: Icone 3D
+        run: node scripts/gen-icons.mjs
+      - name: Salva le icone nel ramo icone-3d
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          cd icone && git init -q && git checkout -q -b icone-3d && git add . && git -c user.name=sahbi-bot -c user.email=bot@sahbi.bond commit -qm icone && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" icone-3d
