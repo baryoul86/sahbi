@@ -1,0 +1,9 @@
+name: Prova anteprima
+on: { workflow_dispatch: {} }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://sahbi-git-prova-anteprima-baryoul86.vercel.app/ https://sahbi-git-prova-anteprima-baryoul86s-projects.vercel.app/ https://sahbi-git-funzioni-vocali-whatsapp-baryoul86.vercel.app/ https://sahbi-git-funzioni-vocali-whatsapp-baryoul86s-projects.vercel.app/; do
+            echo "$u -> $(curl -s -o /tmp/b -w '%{http_code}' "$u") $(head -c 200 /tmp/b | tr '\n' ' ')"; done
