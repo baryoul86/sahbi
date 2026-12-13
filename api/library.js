@@ -2,6 +2,7 @@ import { json, fail, getUserId, listImages, deleteImage, getPlan, supabaseUrl, s
 import { checkVideo } from './_video.js';
 import { appUser, appCi } from './_apps.js';
 import { invoicesRoute } from './_invoices.js';
+import { servicesRoute } from './_services.js';
 
 // Galleria delle immagini e dei video creati dall'utente.
 // GET /api/library?video=ID → a che punto è un video in creazione.
@@ -12,6 +13,7 @@ export async function GET(request) {
   if (!userId) return fail('auth', 401, 'Session expirée. Recharge la page.');
   if (q0.get('app')) return appUser(userId, q0, request);
   if (q0.get('invoices')) return invoicesRoute(userId, request); // 🧾 fatture e preventivi
+  if (q0.get('services') || q0.get('profile')) return servicesRoute(userId, request); // 🧑‍🔧 servizi e profilo
   const video = new URL(request.url).searchParams.get('video');
   try {
     if (video) return json(await checkVideo(userId, video));
@@ -57,6 +59,7 @@ export async function POST(request) {
   if (!userId) return fail('auth', 401, 'Session expirée. Recharge la page.');
   if (q.get('app')) return appUser(userId, q, request);
   if (q.get('invoices')) return invoicesRoute(userId, request);
+  if (q.get('services') || q.get('profile')) return servicesRoute(userId, request);
   if (q.get('upload') === 'video') {
     const { pro, limits } = await getPlan(userId);
     if (!pro) return fail('pro', 402, 'Les vidéos dans le site sont réservées à Sahbi Pro.');

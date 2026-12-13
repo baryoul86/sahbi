@@ -1,6 +1,9 @@
 # Nuova app Android (Capacitor, senza Chrome) con AdMob e Google Play Billing nativi.
 name: App Android nuova (AdMob)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      beta: { description: 'Versione di prova (apre le funzioni nuove nascoste: ?beta=1)', required: false, default: '0' }
 permissions:
   contents: write
 jobs:
@@ -18,6 +21,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.SAHBI_KEY_PASSWORD }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN: ${{ github.run_number }}
+          BETA: ${{ inputs.beta }}
         run: |
           set -o pipefail
           bash android-ci/build.sh 2>&1 | tee build.log

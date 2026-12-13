@@ -3,6 +3,7 @@
 # Stesso nome di pacchetto (bond.sahbi.app) e stessa chiave di caricamento: su Google Play è un semplice aggiornamento.
 set -euo pipefail
 ROOT="$(pwd)"; OUT="$ROOT/out"; mkdir -p "$OUT"
+SUF=""; [ "${BETA:-0}" = "1" ] && SUF="-prova"
 RUN="${RUN:-1}"; P="${KEY_PASSWORD:?manca SAHBI_KEY_PASSWORD}"
 REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
@@ -18,7 +19,7 @@ cd "$ROOT/android-app"
 npm install --no-audit --no-fund
 npx cap add android
 npx capacitor-assets generate --android --iconBackgroundColor '#0F2E24' --splashBackgroundColor '#FFFFFF' || echo "::warning::icone non generate"
-RUN="$RUN" python3 ../android-ci/patch.py
+RUN="$RUN" BETA="${BETA:-0}" python3 ../android-ci/patch.py
 npx cap sync android
 
 echo "== Compilazione"
@@ -30,10 +31,10 @@ echo "== Firma"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 AAB="$(ls app/build/outputs/bundle/release/*.aab | head -1)"
 APKU="$(ls app/build/outputs/apk/release/*.apk | head -1)"
-cp "$AAB" "$OUT/sahbi-app-$RUN.aab"
-jarsigner -keystore "$ROOT/upload.jks" -storepass "$P" -keypass "$P" -sigalg SHA256withRSA -digestalg SHA-256 "$OUT/sahbi-app-$RUN.aab" sahbi >/dev/null
+cp "$AAB" "$OUT/sahbi-app-$RUN$SUF.aab"
+jarsigner -keystore "$ROOT/upload.jks" -storepass "$P" -keypass "$P" -sigalg SHA256withRSA -digestalg SHA-256 "$OUT/sahbi-app-$RUN$SUF.aab" sahbi >/dev/null
 "$BT/zipalign" -f -p 4 "$APKU" "$OUT/aligned.apk"
-"$BT/apksigner" sign --ks "$ROOT/upload.jks" --ks-key-alias sahbi --ks-pass env:KEY_PASSWORD --key-pass env:KEY_PASSWORD --out "$OUT/sahbi-app-$RUN.apk" "$OUT/aligned.apk"
+"$BT/apksigner" sign --ks "$ROOT/upload.jks" --ks-key-alias sahbi --ks-pass env:KEY_PASSWORD --key-pass env:KEY_PASSWORD --out "$OUT/sahbi-app-$RUN$SUF.apk" "$OUT/aligned.apk"
 rm -f "$OUT/aligned.apk" "$ROOT/upload.jks" "$ROOT/upload.jks.enc"
 ls -la "$OUT"
 echo "== FATTO"

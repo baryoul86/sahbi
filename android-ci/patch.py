@@ -4,7 +4,13 @@ import json, os, re, sys
 
 RUN = int(os.environ.get('RUN', '1'))
 CODE = 100 + RUN  # sempre più alto delle versioni "con Chrome" (1..99)
-NAME = f'2.0.{RUN}'
+BETA = os.environ.get('BETA', '0') == '1'
+NAME = f'2.0.{RUN}' + ('-prova' if BETA else '')
+# 🧪 Versione di prova: l'app apre il sito con ?beta=1 (funzioni nuove visibili solo qui).
+if BETA:
+    cp = 'capacitor.config.json'; c = json.load(open(cp))
+    c['server']['url'] = c['server']['url'] + ('&' if '?' in c['server']['url'] else '?') + 'beta=1'
+    json.dump(c, open(cp, 'w'), indent=2); print('Versione di prova:', c['server']['url'])
 A = 'android/app'
 ad = json.load(open('../android-ci/admob.json'))
 # Codici di PROVA ufficiali di Google finché quelli veri non ci sono.
