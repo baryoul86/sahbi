@@ -1949,11 +1949,29 @@ const DEEN_CHIPS = [
 // 🎓 Prof de langues: personaggio, scelta della lingua, risposte A) B) C) come pulsanti.
 const TEACH_LANGS = [['🇲🇦 Darija marocaine', 'la darija marocaine'], ['🇩🇿 Darija algérienne', 'la darija algérienne'], ['🇹🇳 Darija tunisienne', 'la darija tunisienne'], ['🇸🇦 Arabe', 'l’arabe'], ['🇫🇷 Français', 'le français'], ['🇬🇧 Anglais', 'l’anglais'], ['🇪🇸 Espagnol', 'l’espagnol'], ['🇮🇹 Italien', 'l’italien'], ['🇩🇪 Allemand', 'l’allemand'], ['🇹🇷 Turc', 'le turc']];
 function teachHero(t) { const im = el('img', 'prof-hero'); im.src = '/prof.webp'; im.alt = 'Sahbi Prof'; t.closest('.msg')?.before(im); }
+// Prima: in che lingua parlo (= lingua delle spiegazioni). Poi: che lingua voglio imparare.
+const TEACH_FROM = [['fr', '🇫🇷 Français'], ['ar', '🇸🇦 العربية'], ['en', '🇬🇧 English'], ['it', '🇮🇹 Italiano'], ['es', '🇪🇸 Español'], ['de', '🇩🇪 Deutsch'], ['tr', '🇹🇷 Türkçe'], ['nl', '🇳🇱 Nederlands']];
+const TEACH_ASK = { fr: 'Et quelle langue veux-tu apprendre ?', ar: 'وأي لغة تريد أن تتعلم؟', en: 'And which language do you want to learn?', it: 'E quale lingua vuoi imparare?', es: '¿Y qué idioma quieres aprender?', de: 'Und welche Sprache möchtest du lernen?', tr: 'Peki hangi dili öğrenmek istiyorsun?', nl: 'En welke taal wil je leren?' };
+const TEACH_GO = { fr: 'Je parle français et je veux apprendre {l}.', ar: 'أتكلم العربية وأريد أن أتعلم {l}.', en: 'I speak English and I want to learn {l}.', it: 'Parlo italiano e voglio imparare {l}.', es: 'Hablo español y quiero aprender {l}.', de: 'Ich spreche Deutsch und möchte {l} lernen.', tr: 'Türkçe konuşuyorum ve {l} öğrenmek istiyorum.', nl: 'Ik spreek Nederlands en wil {l} leren.' };
 function teachLangChips(after) {
   const row = el('div', 'choice teach-chips');
-  for (const [label, l] of TEACH_LANGS) {
-    const b = el('button', '', tr(label)); b.type = 'button';
-    b.addEventListener('click', () => { row.remove(); ta.value = tr('Je veux apprendre {l}.', { l: tr(l) }); grow(); $('form').requestSubmit(); });
+  const head = el('div', 's-note', '🗣️ ' + tr('Quelle langue parles-tu ?')); head.style.width = '100%';
+  row.appendChild(head);
+  for (const [code, label] of TEACH_FROM) {
+    const b = el('button', '', label); b.type = 'button'; b.dataset.noi18n = '';
+    b.addEventListener('click', () => {
+      current.teach = { from: code }; persist();
+      row.replaceChildren();
+      const h2 = el('div', 's-note', '🎯 ' + TEACH_ASK[code]); h2.style.width = '100%'; h2.dataset.noi18n = ''; row.appendChild(h2);
+      for (const [label2, l] of TEACH_LANGS) {
+        const c = el('button', '', label2); c.type = 'button'; c.dataset.noi18n = '';
+        c.addEventListener('click', () => {
+          current.teach = { from: code, to: label2.replace(/^\S+\s/, '') }; row.remove();
+          ta.value = TEACH_GO[code].replace('{l}', label2.replace(/^\S+\s/, '')); grow(); $('form').requestSubmit();
+        });
+        row.appendChild(c);
+      }
+    });
     row.appendChild(b);
   }
   after.after(row);
@@ -2857,7 +2875,7 @@ const SHORTCUTS = [
   { ic: 'music', i: '🎵', t: 'Crée ta musique', d: 'Chanson, rap, raï, jingle · Pro', music: true },
   { ic: 'comic', i: '💬', t: 'Crée ta BD', d: 'Ton histoire en bande dessinée, prête à publier · Pro', comic: true },
   { ic: 'game', i: '🎮', t: 'Créer un jeu ou une appli', d: 'Joue tout de suite, puis ton app Android', game: true },
-  { ic: 'teach', i: '🎓', t: 'Prof de langues', d: 'Darija marocaine, algérienne, tunisienne… et toutes les langues', mode: 'teacher', h: 'Salam ! Je suis Sahbi Prof 🎓\n\nAvec moi tu apprends en t’amusant : petites leçons de 5 minutes, mots de la vie de tous les jours, quiz et mini-dialogues.\n\nQuelle langue veux-tu apprendre ?' },
+  { ic: 'teach', i: '🎓', t: 'Prof de langues', d: 'Darija marocaine, algérienne, tunisienne… et toutes les langues', mode: 'teacher', h: 'Salam ! Je suis Sahbi Prof 🎓\n\nAvec moi tu apprends en t’amusant : petites leçons de 5 minutes, mots de la vie de tous les jours, quiz et mini-dialogues.\n\nChoisis d’abord la langue que tu parles, puis celle que tu veux apprendre.' },
   { ic: 'coach', i: '⚖️', t: 'Coach minceur', d: 'Perdre du poids sainement, cuisine du Maghreb', mode: 'coach', h: 'Salam ! Je suis ton coach minceur ⚖️\n\nOn va perdre du poids sainement, sans régime extrême et avec la cuisine de chez nous (couscous, tajine, harira… avec les bonnes portions).\n\nPour te faire ton programme, dis-moi : ton âge, ta taille, ton poids, ton objectif, et ce que tu manges en général dans une journée.\n\n(Je ne remplace pas un médecin.)' },
   { ic: 'bac', i: '🎓', t: 'Aide au Bac', d: 'Quiz, fiches, exercices', bac: true },
   { ic: 'cv', i: '📄', t: 'Mon CV', d: 'Un CV clair et pro', p: 'Aide-moi à écrire mon CV. Voici mon parcours : ' },
@@ -3234,7 +3252,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
   let res;
   try {
     sentAt = Date.now();
-    res = await api('/api/chat', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, lang: LANG, ...(pic ? { photo: pic } : (recentPhoto && recentTurns > 0 && !opts.voice ? { photo: recentPhoto, photoEarlier: true } : {})), ...(docAtt ? { doc: { name: docAtt.name, text: docAtt.text } } : {}), ...(opts.voice ? { voice: true } : {}), ...(opts.qaFix ? { qaFix: true } : {}), now: localNow(), ...(current.temp ? { temp: true } : {}), ...(current.mode ? { mode: current.mode } : {}), ...(BETA ? { beta: true } : {}), ...(current.mode !== 'website' && current.messages?.some((m) => m.role === 'assistant' && typeof m.content === 'string' && findHtml(m.content)) ? { hasSite: true } : {}), ...(current.sitePhotos?.length ? { sitePhotos: current.sitePhotos.length } : {}), ...(current.mode === 'website' && current.siteVideos?.length ? { siteVideos: current.siteVideos.length } : {}) }) });
+    res = await api('/api/chat', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, lang: LANG, ...(pic ? { photo: pic } : (recentPhoto && recentTurns > 0 && !opts.voice ? { photo: recentPhoto, photoEarlier: true } : {})), ...(docAtt ? { doc: { name: docAtt.name, text: docAtt.text } } : {}), ...(opts.voice ? { voice: true } : {}), ...(opts.qaFix ? { qaFix: true } : {}), now: localNow(), ...(current.temp ? { temp: true } : {}), ...(current.mode ? { mode: current.mode } : {}), ...(BETA ? { beta: true } : {}), ...(current.mode === 'teacher' && current.teach?.from ? { teach: current.teach } : {}), ...(current.mode !== 'website' && current.messages?.some((m) => m.role === 'assistant' && typeof m.content === 'string' && findHtml(m.content)) ? { hasSite: true } : {}), ...(current.sitePhotos?.length ? { sitePhotos: current.sitePhotos.length } : {}), ...(current.mode === 'website' && current.siteVideos?.length ? { siteVideos: current.siteVideos.length } : {}) }) });
   } catch { wait.remove(); if (ctrl.stopped) return ''; errB('Pas de connexion. Vérifie internet et réessaie.'); return ''; }
   if (!res.ok) {
     wait.remove();
