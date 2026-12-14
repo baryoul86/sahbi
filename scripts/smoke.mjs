@@ -63,6 +63,23 @@ if (logged) {
     must(frames.some((f) => f.type === 'image' || f.image || f.id), `nessuna immagine (frame: ${frames.map((f) => f.type).join(',')}; testo: ${raw.replace(/\u001e[^\u001e]*\u001e/g, '').slice(0, 120)})`);
     return `in ${Math.round((Date.now() - t0) / 1000)} s`;
   });
+  await step('Creazione app Android (GitHub)', async () => {
+    const html = '<!doctype html><html><head><meta charset="utf-8"><title>Prova</title></head><body><h1>Prova Sahbi</h1></body></html>';
+    const c = await api('/api/library?app=build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Prova Sahbi', color: '#0F2E24', size: html.length }) });
+    const d = await c.json(); must(c.ok, `build ${c.status} ${JSON.stringify(d).slice(0, 200)}`);
+    const up = await fetch(d.uploadUrl, { method: 'PUT', headers: { 'content-type': 'text/html' }, body: html });
+    must(up.ok, `upload ${up.status} ${(await up.text()).slice(0, 150)}`);
+    const st = await api(`/api/library?app=start&id=${d.id}`, { method: 'POST' });
+    const s = await st.json(); must(st.ok && s.status === 'building', `start ${st.status} ${JSON.stringify(s).slice(0, 200)}`);
+    let last = '';
+    for (let i = 0; i < 60; i++) {
+      await new Promise((r) => setTimeout(r, 15000));
+      const x = await (await api(`/api/library?app=status&id=${d.id}`)).json(); last = x.status;
+      if (x.status === 'ready') return `pronta in ${Math.round((i + 1) / 4)} min, AAB ${x.aab ? 'ok' : 'manca'}`;
+      if (x.status === 'failed') throw new Error(`costruzione fallita ${JSON.stringify(x).slice(0, 200)}`);
+    }
+    throw new Error(`ancora ${last} dopo 15 min`);
+  });
   await step('Creazione di un sito (chat dei siti)', async () => {
     const t0 = Date.now();
     const t = await chat('Crée maintenant, sans me poser de questions, un site d’une seule page pour la boulangerie « Chez Amine » à Lyon : accueil, 3 produits avec photo, horaires, contact. Envoie le code complet.', { mode: 'website' });

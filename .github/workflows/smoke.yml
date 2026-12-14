@@ -10,7 +10,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
       ASC_KEY_ID: MB5LDSL2XR
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
