@@ -319,6 +319,7 @@ dialog.report .rbtns button{min-height:44px;padding:0 18px;border-radius:999px;f
 .sc{flex-direction:row !important;align-items:center;justify-content:flex-start !important;gap:10px !important}
 .sc .sc-ic{font-style:normal;font-size:22px;line-height:1;flex:none;width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center}
 .shortcuts .sc:last-child:nth-child(odd){grid-column:1/-1}
+.sc .sc-ic.sc-3d{width:48px;height:48px;background:transparent;border-radius:0}.sc .sc-ic.sc-3d img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
 .sc .sc-ic.sc-svg{width:40px;height:40px;border-radius:12px;box-shadow:0 4px 10px -4px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .sc .sc-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sc b{font-weight:500;font-size:15px}
@@ -1208,9 +1209,12 @@ html[lang=ar] body{line-height:1.7}
 <script type="module">
 // Lingua dell'interfaccia (i18n.js): tr('testo francese', {var}) restituisce il testo tradotto.
 const { tr, lang: LANG, auto: LANG_AUTO, setLang, LOCALE } = window.SAHBI_I18N || { tr: (x, p) => (p ? x.replace(/\{(\w+)\}/g, (m, k) => p[k] ?? m) : x), lang: 'fr', auto: true, setLang: () => {}, LOCALE: 'fr-FR' };
+// Icone 3D delle funzioni (versione di prova).
+const IC3D = new Set(['web', 'book', 'biz', 'travel', 'pray', 'music', 'comic', 'game', 'teach', 'coach', 'bac', 'cv', 'mail', 'tr', 'photo', 'img', 'video', 'mic']);
 // 🧪 Versione di prova (APK di test): ?beta=1 la attiva e resta attiva su questo telefono. Il sito normale non cambia.
 const BETA = (() => { try { const on = new URLSearchParams(location.search).get('beta'); if (on === '1') localStorage.setItem('sahbi-beta', '1'); if (on === '0') localStorage.removeItem('sahbi-beta'); return localStorage.getItem('sahbi-beta') === '1'; } catch { return false; } })();
 if (BETA) document.documentElement.classList.add('beta');
+if (BETA) addEventListener('DOMContentLoaded', () => { for (const [id, k] of [['openSvc', 'services'], ['openInv', 'invoices']]) { const b = document.getElementById(id); const sv = b?.querySelector('svg'); if (sv) { const im = document.createElement('img'); im.src = `/ic3d/${k}.webp`; im.alt = ''; im.width = 24; im.height = 24; im.style.objectFit = 'contain'; sv.replaceWith(im); } } });
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 
 const $ = (id) => document.getElementById(id);
@@ -2938,7 +2942,8 @@ function render() {
       const c = el('button', 'sc'); c.type = 'button';
       const ic = el('i', 'sc-ic', s.ic ? '' : s.i || ''); ic.setAttribute('aria-hidden', 'true');
       const I = SC_ICONS[s.ic];
-      if (I) { const [a, b] = I.g.split(','); ic.classList.add('sc-svg'); ic.style.background = `linear-gradient(135deg, ${a}, ${b})`; ic.innerHTML = I.raw ? `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">${I.raw}</svg>` : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I.p}</svg>`; }
+      if (BETA && IC3D.has(s.ic)) { ic.classList.add('sc-3d'); const im = el('img'); im.src = `/ic3d/${s.ic}.webp`; im.alt = ''; im.width = 48; im.height = 48; im.loading = 'lazy'; ic.appendChild(im); }
+      else if (I) { const [a, b] = I.g.split(','); ic.classList.add('sc-svg'); ic.style.background = `linear-gradient(135deg, ${a}, ${b})`; ic.innerHTML = I.raw ? `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">${I.raw}</svg>` : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I.p}</svg>`; }
       const tx = el('div', 'sc-tx'); tx.append(el('b', '', s.t), el('span', '', s.d));
       c.append(ic, tx);
       c.addEventListener('click', () => {
