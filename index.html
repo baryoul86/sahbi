@@ -2064,6 +2064,20 @@ function gameChips() {
     last.after(row);
   }, 0);
 }
+// Ogni funzione apre una NUOVA schermata (nuova discussione) con la sua presentazione; la frase d'inizio è già scritta in basso.
+const FEATURE_HELLO = {
+  cv: '📄 On fait ton CV ensemble !\n\nÉcris en bas ton parcours (études, expériences, langues, ce que tu sais faire), même en vrac : je le transforme en CV clair et pro, prêt en PDF.',
+  mail: '✉️ Lettre administrative\n\nDis-moi à qui tu écris (mairie, banque, employeur, consulat…) et pourquoi : je rédige la lettre complète, prête à envoyer.',
+  tr: '🌍 Traduction\n\nÉcris ou colle le texte en bas : darija, arabe, français, anglais… et dis-moi dans quelle langue le traduire.',
+  img: '🎨 Créer une image\n\nDécris ce que tu veux voir : le sujet, le lieu et le style (photo, dessin animé, aquarelle…). Je la dessine pour toi.',
+  video: '🎬 Créer une vidéo\n\nDécris une scène de 8 secondes : ce qui se passe, le lieu, l’ambiance. (Avec Sahbi Pro)',
+  card: '🎉 Carte de vœux\n\nComplète en bas : pour qui, et le message que tu veux. Je crée une jolie carte à partager.',
+};
+function startFeatureChat(s) {
+  const hello = FEATURE_HELLO[s.hello || s.ic] || `${s.i || '✨'} ${tr(s.t)}\n\n${tr(s.d || '')}`;
+  startModeChat(null, `${s.i || '✨'} ${tr(s.t)}`, null, tr(hello));
+  if (s.p) prefill(s.p);
+}
 function startModeChat(mode, title, own, fallback) {
   closeAll(); newChat();
   current.mode = mode; current.title = title;
@@ -2926,13 +2940,13 @@ function render() {
         if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); if (s.mode === 'business') socialChips(); return; }
         if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); gameChips(); } return; }
         if (s.website) { showSites(); return; }
-        prefill(s.p);
+        startFeatureChat(s);
       });
       chips.appendChild(c);
     }
     const occ = el('div', 'occasions'); occ.setAttribute('aria-label', 'Cartes de vœux');
     for (const [label, p] of OCCASIONS) {
-      const b = el('button', '', label); b.type = 'button'; b.addEventListener('click', () => prefill(p)); occ.appendChild(b);
+      const b = el('button', '', label); b.type = 'button'; b.addEventListener('click', () => startFeatureChat({ i: '🎉', t: label, p, hello: 'card' })); occ.appendChild(b);
     }
     const [tt, td] = TIPS[Math.floor(Date.now() / 864e5) % TIPS.length];
     const tip = el('div', 'tip'); tip.append(el('b', '', tr('Astuce du jour · {t} : ', { t: tr(tt) })), document.createTextNode(td));
