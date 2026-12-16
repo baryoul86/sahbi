@@ -2439,11 +2439,11 @@ $('appGo').addEventListener('click', async () => {
     const blob = new Blob([page], { type: 'text/html' });
     const r = await api('/api/library?app=build', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, color: $('appColor').value, size: blob.size }) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { toast(d.message || tr('La création n’a pas pu démarrer.')); return; }
+    if (!r.ok) { toast(d.message || `${tr('La création n’a pas pu démarrer.')} (${r.status})`); return; }
     const up = await fetch(d.uploadUrl, { method: 'PUT', headers: { 'content-type': 'text/html', 'x-upsert': 'true' }, body: blob });
     if (!up.ok) { toast(tr('Envoi impossible. Vérifie ta connexion et réessaie.')); return; }
     const s2 = await api(`/api/library?app=start&id=${d.id}`, { method: 'POST' });
-    if (!s2.ok) { const e = await s2.json().catch(() => ({})); toast(e.message || tr('La création n’a pas pu démarrer.')); return; }
+    if (!s2.ok) { const e = await s2.json().catch(() => ({})); toast(e.message || `${tr('La création n’a pas pu démarrer.')} (${s2.status})`); return; }
     appSave({ id: d.id, at: Date.now() });
     appView('appWork'); pollApp(d.id);
   } catch { toast(tr('Envoi impossible. Vérifie ta connexion et réessaie.')); }
