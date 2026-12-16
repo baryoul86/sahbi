@@ -18,16 +18,24 @@ const isId = (v) => /^[a-z0-9]{12}$/.test(String(v || ''));
 const store = (path) => `${supabaseUrl()}/storage/v1/object/${BUCKET}/${path}`;
 
 let bucketOk = false;
+// L'archivio "apps" deve esistere. Se Supabase rifiuta la creazione con il limite di 80 MB (piano gratuito: 50 MB),
+// si riprova con limiti più piccoli; si segna "ok" solo se l'archivio c'è davvero.
 async function ensureBucket() {
   if (bucketOk) return;
   const r = await fetch(`${supabaseUrl()}/storage/v1/bucket/${BUCKET}`, { headers: H() });
-  if (!r.ok) {
-    await fetch(`${supabaseUrl()}/storage/v1/bucket`, {
-      method: 'POST', headers: H({ 'content-type': 'application/json' }),
-      body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false, file_size_limit: 80 * 1024 * 1024, allowed_mime_types: ['text/html', 'application/json', 'application/octet-stream', 'application/zip'] }),
-    });
+  if (r.ok) { bucketOk = true; return; }
+  const tries = [
+    { file_size_limit: 80 * 1024 * 1024, allowed_mime_types: ['text/html', 'application/json', 'application/octet-stream', 'application/zip'] },
+    { file_size_limit: 50 * 1024 * 1024 },
+    {},
+  ];
+  let last = '';
+  for (const extra of tries) {
+    const c = await fetch(`${supabaseUrl()}/storage/v1/bucket`, { method: 'POST', headers: H({ 'content-type': 'application/json' }), body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false, ...extra }) });
+    if (c.ok || c.status === 409) { bucketOk = true; return; }
+    last = `${c.status} ${(await c.text()).slice(0, 120)}`;
   }
-  bucketOk = true;
+  throw new Error(`archivio apps: ${last}`);
 }
 async function readJob(id) {
   const r = await fetch(store(`jobs/${id}.json`), { headers: H() });
@@ -39,13 +47,13 @@ async function writeJob(job) {
 async function signUpload(path) {
   const r = await fetch(`${supabaseUrl()}/storage/v1/object/upload/sign/${BUCKET}/${path}`, { method: 'POST', headers: H({ 'content-type': 'application/json', 'x-upsert': 'true' }), body: '{}' });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.url) throw new Error(`upload sign ${r.status}`);
+  if (!r.ok || !d.url) throw new Error(`upload sign ${r.status} ${String(d.message || d.error || '').slice(0, 80)}`);
   return `${supabaseUrl()}/storage/v1${d.url}`;
 }
 async function signRead(path, seconds) {
   const r = await fetch(`${supabaseUrl()}/storage/v1/object/sign/${BUCKET}/${path}`, { method: 'POST', headers: H({ 'content-type': 'application/json' }), body: JSON.stringify({ expiresIn: seconds }) });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.signedURL) throw new Error(`sign ${r.status}`);
+  if (!r.ok || !d.signedURL) throw new Error(`sign ${r.status} ${String(d.message || d.error || '').slice(0, 80)}`);
   return `${supabaseUrl()}/storage/v1${d.signedURL}`;
 }
 async function userJobs(userId) {
@@ -66,7 +74,7 @@ export async function appUser(userId, q, request) {
   catch (e) {
     console.error('app', q.get('app'), e?.message);
     try { const { alert } = await import('./_alert.js'); await alert(`app_${q.get('app') || 'x'}`, `Création d'app (${q.get('app')}) : ${String(e?.message || e).slice(0, 200)}`, 30); } catch { /* niente */ }
-    return fail('upstream', 502, `La création n’a pas pu démarrer (${String(e?.message || 'erreur').slice(0, 40)}). Réessaie dans quelques minutes.`);
+    return fail('upstream', 502, `La création n’a pas pu démarrer (${String(e?.message || 'erreur').slice(0, 90)}). Réessaie dans quelques minutes.`);
   }
 }
 async function appUserInner(userId, q, request) {
