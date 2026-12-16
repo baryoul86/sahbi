@@ -834,7 +834,8 @@ html[lang=ar] body{line-height:1.7}
     </div>
     <div id="appDone" hidden>
       <p class="trial-badge">✅ Ton application est prête !</p>
-      <a class="cta" id="appAab" href="#" download>⬇️ Télécharger l’application (.aab)</a>
+      <a class="cta" id="appApk" href="#" download hidden>📲 Installer sur mon téléphone (.apk)</a>
+      <a class="cta" id="appAab" href="#" download>⬇️ Télécharger pour Google Play (.aab)</a>
       <a class="alt" id="appKit" href="#" download>⬇️ Télécharger le kit (clé, icône, image)</a>
       <p class="s-note">Mot de passe de ta clé : <b id="appPass" data-noi18n></b> <button class="linkish" id="appPassCopy" type="button">Copier</button><br>Garde la clé et ce mot de passe : ils servent pour les mises à jour.</p>
       <button class="cta" id="appGuide" type="button">📋 Me guider pour Google Play</button>
@@ -2421,6 +2422,7 @@ async function pollApp(id) {
   if (!d) { appPoll = setTimeout(() => pollApp(id), 15000); return; }
   if (d.status === 'ready') {
     appSave({ id, at: Date.now(), ready: true });
+    $('appApk').hidden = !d.apk; if (d.apk) $('appApk').href = d.apk;
     $('appAab').href = d.aab; $('appKit').href = d.kit; $('appPass').textContent = d.keyPass;
     $('appDone').dataset.name = d.name; $('appDone').dataset.pkg = d.packageId;
     appView('appDone');

@@ -40,7 +40,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           j = json.load(open('/tmp/job.json'))
-          for k in ('keyPass', 'html', 'aabUpload', 'kitUpload', 'keyUpload', 'oldKey'):
+          for k in ('keyPass', 'html', 'aabUpload', 'apkUpload', 'kitUpload', 'keyUpload', 'oldKey'):
               if j.get(k): print('::add-mask::' + j[k])
           env = open(os.environ['GITHUB_ENV'], 'a')
           env.write(f"APP_NAME={j['name']}\nAPP_COLOR={j['color']}\nAPP_ID={j['packageId']}\nAPP_VERSION_CODE={j['versionCode']}\nAPP_VERSION_NAME=1.{j['versionCode'] - 1}\nKEYSTORE_PASS={j['keyPass']}\n")
@@ -82,7 +82,7 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - name: Costruzione (AAB firmato)
         working-directory: app-template
-        run: gradle --no-daemon -q bundleRelease
+        run: gradle --no-daemon -q bundleRelease assembleRelease
       - name: Consegna
         run: |
           set -e
@@ -107,6 +107,8 @@ jobs:
           if [ "$JOB" = "demo00000000" ]; then unzip -l kit.zip; echo "✅ Prova riuscita"; exit 0; fi
           curl -sSf -X PUT -H "content-type: application/octet-stream" -H "x-upsert: true" --data-binary @$AAB "$(jq -r .aabUpload /tmp/job.json)" > /dev/null
           curl -sSf -X PUT -H "content-type: application/zip" -H "x-upsert: true" --data-binary @kit.zip "$(jq -r .kitUpload /tmp/job.json)" > /dev/null
+          APK=app-template/app/build/outputs/apk/release/app-release.apk
+          if [ -f "$APK" ] && [ "$(jq -r '.apkUpload // empty' /tmp/job.json)" != "" ]; then curl -sSf -X PUT -H "content-type: application/octet-stream" -H "x-upsert: true" --data-binary @$APK "$(jq -r .apkUpload /tmp/job.json)" > /dev/null; fi
           curl -sSf -X PUT -H "content-type: application/octet-stream" -H "x-upsert: true" --data-binary @app-template/app/upload.jks "$(jq -r .keyUpload /tmp/job.json)" > /dev/null
           curl -sSf -X POST -H "authorization: Bearer $OIDC" -H "content-type: application/json" -d '{"ok":true}' "$API?app=done&id=$JOB"
       - name: Errore
