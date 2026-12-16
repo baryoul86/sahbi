@@ -30,7 +30,7 @@ let r = await lib.POST(req('app=build', { name: 'Moto <Rush> @x', color: '#12345
 let d = await r.json(); assert.equal(r.status, 200, JSON.stringify(d));
 const id = d.id; assert.match(id, /^[a-z0-9]{12}$/); assert.match(d.uploadUrl, /token=up/);
 let job = JSON.parse(files[`jobs/${id}.json`]);
-assert.equal(job.name, 'Moto Rush x'); assert.match(job.packageId, /^app\.motorushx\.[0-9a-f]{6}$/); assert.equal(job.versionCode, 1); assert.equal(job.color, '#123456');
+assert.equal(job.name, 'Moto Rush x'); assert.match(job.packageId, /^app\.motorushx\.k[0-9a-f]{6}$/); assert.equal(job.versionCode, 1); assert.equal(job.color, '#123456');
 // Avvio: il lavoro parte su GitHub con solo il numero.
 r = await lib.POST(req(`app=start&id=${id}`)); assert.equal((await r.json()).status, 'building');
 assert.match(dispatched.url, /actions\/workflows\/app-build\.yml\/dispatches$/); assert.deepEqual(dispatched.body, { ref: 'main', inputs: { job: id } }); assert.equal(dispatched.auth, 'Bearer ghp_test');

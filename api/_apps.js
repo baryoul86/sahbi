@@ -64,6 +64,9 @@ async function userJobs(userId) {
   return r.ok ? (await r.json()).filter((x) => x.name?.endsWith('.json')) : [];
 }
 
+// Nome del pacchetto Android valido: ogni parte deve cominciare con una lettera (es. "app.blocstombem.k3f9a1c").
+// Prima la parte finale poteva cominciare con una cifra ("…​.3f9a1c") e Android rifiutava la costruzione.
+export const packageFor = (name) => { const s = slug(name).replace(/^[^a-z]+/, ''); return `app.${s || 'monapp'}.k${randomBytes(3).toString('hex')}`; };
 const slug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '').slice(0, 20);
 const cleanName = (s) => String(s || '').replace(/[<>"'&\\@%$`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
 
@@ -103,7 +106,7 @@ async function appUserInner(userId, q, request) {
     const id = randomBytes(9).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, '').padEnd(12, '0').slice(0, 12);
     const job = {
       id, user: userId, name, color, status: 'uploading', created: new Date().toISOString(),
-      packageId: prev?.packageId || `app.${slug(name) || 'monapp'}.${randomBytes(3).toString('hex')}`,
+      packageId: prev?.packageId || packageFor(name),
       versionCode: (prev?.versionCode || 0) + 1,
       keyPass: prev?.keyPass || randomBytes(12).toString('base64url'),
       keyFrom: prev ? prev.id : null,
