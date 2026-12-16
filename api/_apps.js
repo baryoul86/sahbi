@@ -25,7 +25,7 @@ async function ensureBucket() {
   const r = await fetch(`${supabaseUrl()}/storage/v1/bucket/${BUCKET}`, { headers: H() });
   if (r.ok) { bucketOk = true; return; }
   const tries = [
-    { file_size_limit: 80 * 1024 * 1024, allowed_mime_types: ['text/html', 'application/json', 'application/octet-stream', 'application/zip'] },
+    { file_size_limit: 80 * 1024 * 1024, allowed_mime_types: ['text/html', 'application/json', 'application/octet-stream', 'application/zip', 'application/vnd.android.package-archive'] },
     { file_size_limit: 50 * 1024 * 1024 },
     {},
   ];
@@ -137,6 +137,7 @@ async function appUserInner(userId, q, request) {
     const out = { status: job.status, name: job.name, packageId: job.packageId, version: job.versionCode };
     if (job.status === 'ready') {
       out.aab = await signRead(`jobs/${id}/app-release.aab`, 7 * 86400);
+      out.apk = await signRead(`jobs/${id}/app-release.apk`, 7 * 86400).catch(() => null); // le app fatte prima non hanno l'APK
       out.kit = await signRead(`jobs/${id}/kit.zip`, 7 * 86400);
       out.keyPass = job.keyPass;
     }
@@ -181,6 +182,7 @@ export async function appCi(q, request) {
       html: await signRead(`jobs/${id}/index.html`, 3600),
       oldKey: job.keyFrom ? await signRead(`jobs/${job.keyFrom}/upload.jks`, 3600).catch(() => null) : null,
       aabUpload: await signUpload(`jobs/${id}/app-release.aab`),
+      apkUpload: await signUpload(`jobs/${id}/app-release.apk`),
       kitUpload: await signUpload(`jobs/${id}/kit.zip`),
       keyUpload: await signUpload(`jobs/${id}/upload.jks`),
     });
