@@ -61,6 +61,15 @@ const cleanName = (s) => String(s || '').replace(/[<>"'&\\@%$`]/g, '').replace(/
 
 // ---------- Utente ----------
 export async function appUser(userId, q, request) {
+  // Ogni errore torna come messaggio chiaro (mai una pagina vuota) e arriva all'amministratore con il dettaglio tecnico.
+  try { return await appUserInner(userId, q, request); }
+  catch (e) {
+    console.error('app', q.get('app'), e?.message);
+    try { const { alert } = await import('./_alert.js'); await alert(`app_${q.get('app') || 'x'}`, `Création d'app (${q.get('app')}) : ${String(e?.message || e).slice(0, 200)}`, 30); } catch { /* niente */ }
+    return fail('upstream', 502, `La création n’a pas pu démarrer (${String(e?.message || 'erreur').slice(0, 40)}). Réessaie dans quelques minutes.`);
+  }
+}
+async function appUserInner(userId, q, request) {
   const op = q.get('app');
   if (op === 'build') {
     const { pro } = await getPlan(userId);
@@ -106,7 +115,7 @@ export async function appUser(userId, q, request) {
       headers: { authorization: `Bearer ${env('GITHUB_BUILD_TOKEN')}`, accept: 'application/vnd.github+json', 'user-agent': 'Sahbi', 'content-type': 'application/json' },
       body: JSON.stringify({ ref: 'main', inputs: { job: id } }),
     });
-    if (!r.ok) { console.error('app dispatch', r.status, (await r.text()).slice(0, 200)); return fail('upstream', 502, 'La création n’a pas pu démarrer. Réessaie dans quelques minutes.'); }
+    if (!r.ok) { const t = (await r.text()).slice(0, 200); throw new Error(`GitHub ${r.status} ${t.replace(/\s+/g, ' ').slice(0, 120)}`); }
     job.status = 'building'; job.started = new Date().toISOString();
     await writeJob(job);
     return json({ status: 'building' });
