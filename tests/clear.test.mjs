@@ -1,3 +1,4 @@
+process.env.CHAT_IMAGES = "1"; // questi test controllano le immagini (riattivabili con CHAT_IMAGES=1)
 import assert from 'node:assert/strict';
 Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 'test-service-key', OPENAI_API_KEY: 'sk-test', MEMORY_ENABLED: 'false', IMAGE_DIRECTOR: 'false' });
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });

@@ -35,7 +35,7 @@ async function accessToken() {
   return cached.token;
 }
 
-async function google(path, method = 'GET', body = null) {
+export async function google(path, method = 'GET', body = null) {
   const res = await fetch(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(playPackage())}/${path}`, {
     method, headers: { authorization: `Bearer ${await accessToken()}`, ...(method !== 'GET' ? { 'content-type': 'application/json' } : {}) },
     ...(method !== 'GET' ? { body: JSON.stringify(body || {}) } : {}),

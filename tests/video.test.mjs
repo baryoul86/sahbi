@@ -1,3 +1,4 @@
+process.env.CHAT_IMAGES = "1"; // questi test controllano le immagini (riattivabili con CHAT_IMAGES=1)
 // Prova il flusso video con fetch finto: Supabase, Pruna e OpenAI.
 import assert from 'node:assert/strict';
 process.env.SUPABASE_URL = 'https://sb.test';

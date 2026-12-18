@@ -148,6 +148,41 @@ public class SahbiAndroidPlugin extends Plugin {
         });
     }
 
+    // ⚡ Pacchetti di gettoni (prodotti "consumabili", INAPP): il server controlla l'acquisto e lo consuma.
+    @PluginMethod
+    public void buyItem(PluginCall call) {
+        String id = call.getString("id", "");
+        if (id.isEmpty()) { call.reject("no product"); return; }
+        connected(() -> {
+            QueryProductDetailsParams q = QueryProductDetailsParams.newBuilder().setProductList(Collections.singletonList(
+                    QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build())).build();
+            billing.queryProductDetailsAsync(q, (r, res) -> {
+                List<ProductDetails> list = res.getProductDetailsList();
+                if (list == null || list.isEmpty()) { call.reject("not_found"); return; }
+                BillingFlowParams f = BillingFlowParams.newBuilder().setProductDetailsParamsList(Collections.singletonList(
+                        BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(list.get(0)).build())).build();
+                buyCall = call;
+                getActivity().runOnUiThread(() -> {
+                    BillingResult br = billing.launchBillingFlow(getActivity(), f);
+                    if (br.getResponseCode() != BillingClient.BillingResponseCode.OK && buyCall != null) { buyCall.reject("launch: " + br.getDebugMessage()); buyCall = null; }
+                });
+            });
+        }, call);
+    }
+
+    // Pacchetti pagati ma non ancora accreditati (app chiusa durante il pagamento): si riprovano all'avvio.
+    @PluginMethod
+    public void ownedItems(PluginCall call) {
+        connected(() -> billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(), (r, list) -> {
+            JSArray a = new JSArray();
+            for (Purchase p : list) {
+                if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
+                JSObject o = new JSObject(); o.put("token", p.getPurchaseToken()); o.put("sku", p.getProducts().isEmpty() ? "" : p.getProducts().get(0)); a.put(o);
+            }
+            JSObject res = new JSObject(); res.put("purchases", a); call.resolve(res);
+        }), call);
+    }
+
     private void onPurchases(BillingResult r, List<Purchase> list) {
         if (buyCall == null) return;
         PluginCall c = buyCall; buyCall = null;
