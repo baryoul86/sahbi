@@ -7,7 +7,7 @@
 <meta name="description" content="Sahbi, l'IA qui parle ta langue : réponses en darija, arabe, français et anglais, création d'images, photos transformées en cartoon ou anime, micro et voix.">
 <link rel="canonical" href="https://sahbi.bond/">
 <meta property="og:title" content="Sahbi – l'IA qui parle ta langue">
-<meta property="og:description" content="Darija, arabe, français, anglais. Images, photos, micro. Gratuit pour commencer.">
+<meta property="og:description" content="Darija, arabe, français, anglais. Sites, vidéos, micro. Gratuit pour commencer.">
 <meta property="og:image" content="https://sahbi.bond/icons/icon-512.png">
 <meta property="og:url" content="https://sahbi.bond/">
 <meta property="og:type" content="website">
@@ -159,6 +159,7 @@ footer.composer .col{padding-block:10px 12px;display:flex;flex-direction:column;
 .energy .en-bar i{display:block;height:100%;background:var(--mint,#2FAE74);border-radius:999px}
 .energy .en-bar i.low{background:#e0a030}
 .energy small{flex-basis:100%;opacity:.8}
+.rech{text-align:center}.rech .rech-ic{font-size:54px;line-height:1;margin:6px auto 4px;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--mint,#2FAE74) 18%,transparent)}.rech .cta,.rech .alt{width:100%;margin-top:10px}#rechReward:empty{display:none}
 .site-card .sc-live{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-top:1px solid var(--line)}
 .site-card .sc-live a{word-break:break-all;color:var(--mint,#2FAE74);font-weight:600;flex-basis:100%}
 .site-card .sc-live button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
@@ -745,14 +746,14 @@ html[lang=ar] body{line-height:1.7}
       <button type="button" id="planMonth" aria-pressed="true">Mensuel</button>
       <button type="button" id="planYear" aria-pressed="false">Annuel <span class="save-badge" id="saveBadge">−25 %</span></button>
     </div>
-    <div class="price"><b id="priceEur">7 €</b> <span id="pricePer">/ mois</span></div>
+    <div class="price"><b id="priceEur">5,99 €</b> <span id="pricePer">/ mois</span></div>
     <div class="s-note" id="priceLocal" hidden data-noi18n></div>
     <p class="s-note" id="priceNote" hidden></p>
     <p class="trial-badge" id="trialBadge" hidden></p>
     <ul class="feats">
       <li><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg><span><b>Création de sites internet</b> et mise en ligne en un clic</span></li>
       <li><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg><span>Beaucoup plus de messages, dans toutes les langues</span></li>
-      <li><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg><span>Création d’images et transformation de tes photos : cartoon, anime, 3D…</span></li>
+      <li><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg><span>Photos et vidéos dans tes sites internet</span></li>
       <li><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg><span>Création de vidéos</span></li>
       <li><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg><span>Conversation vocale : tu parles, Sahbi te répond à voix haute</span></li>
       <li><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg><span>Lecture de tes documents PDF et Word</span></li>
@@ -762,9 +763,9 @@ html[lang=ar] body{line-height:1.7}
     </ul>
     <p class="s-note" id="proStatus" hidden></p>
     <div class="pay" id="payBox">
-      <button class="cta" id="payCard" type="button"><span id="payCardLabel">Payer par carte</span><small id="payCardSub">7 € par mois</small></button>
+      <button class="cta" id="payCard" type="button"><span id="payCardLabel">Payer par carte</span><small id="payCardSub">5,99 € par mois</small></button>
       <button class="alt" id="payDz" type="button">Edahabia ou CIB<small id="payDzSub">1 000 DA pour 30 jours</small></button>
-      <button class="cta app-only" id="payPlay" type="button"><span>S’abonner avec Google Play</span><small id="payPlaySub">7 € par mois</small></button>
+      <button class="cta app-only" id="payPlay" type="button"><span>S’abonner avec Google Play</span><small id="payPlaySub">5,99 € par mois</small></button>
       <button class="cta" id="payApple" type="button" hidden><span>S’abonner – Sahbi Pro</span><small id="payAppleSub">par mois</small></button>
       <p class="s-note" id="appleLegal" hidden>Abonnement mensuel renouvelé automatiquement, payé avec ton identifiant Apple. Tu peux l’annuler à tout moment dans les réglages de l’App Store, au moins 24 h avant la fin de la période. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Conditions d'utilisation (EULA)</a> · <a href="/conditions-utilisation" target="_blank" rel="noopener">Conditions de Sahbi</a> · <a href="/confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a><br><button class="linkish" id="appleRestore" type="button">Restaurer mes achats</button> · <button class="linkish" id="appleManage" type="button">Gérer mon abonnement</button></p>
       <p class="s-note app-only" id="appNote">L’abonnement Sahbi Pro arrive très bientôt directement dans l’application.</p>
@@ -843,6 +844,16 @@ html[lang=ar] body{line-height:1.7}
   </div>
 </section>
 
+<section class="sheet" id="rechSheet" hidden role="dialog" aria-modal="true" aria-labelledby="rechTitle">
+  <div class="col rech">
+    <div class="rech-ic" aria-hidden="true">⚡</div>
+    <h2 id="rechTitle">Ton énergie gratuite est finie</h2>
+    <p class="s-note" id="rechText">Tu veux recharger ? Clique ici et continue tout de suite.</p>
+    <button class="cta" id="rechPro" type="button"><span>⚡ Recharger avec Sahbi Pro</span><small id="rechProSub">5,99 € par mois · sans engagement</small></button>
+    <div id="rechReward"></div>
+    <button class="ghost" id="rechLater" type="button">Non merci, je reviens demain</button>
+  </div>
+</section>
 <section class="sheet" id="langSheet" hidden role="dialog" aria-modal="true" aria-labelledby="langTitle">
   <div class="col">
     <h2 id="langTitle">Langue de l’application</h2>
@@ -1050,7 +1061,7 @@ html[lang=ar] body{line-height:1.7}
     <h2>Gratuit ou Pro</h2>
     <div class="plans">
       <div class="plan"><h3>Gratuit</h3><div class="pr">0 €</div><ul><li>15 messages par jour</li><li>1 image par jour</li><li>Photos et micro</li><li>Avec publicité</li></ul></div>
-      <div class="plan pro"><h3>Sahbi Pro</h3><div class="pr">7 € / mois</div><ul><li><b>Création de sites internet</b> et mise en ligne en un clic</li><li>Beaucoup plus de messages</li><li>Images et transformation de photos</li><li>Vidéos</li><li>Conversation vocale et documents PDF</li><li>Sahbi lit ses réponses à voix haute</li><li>Sans publicité</li><li>Aussi en Edahabia / CIB : 1 000 DA pour 30 jours</li></ul></div>
+      <div class="plan pro"><h3>Sahbi Pro</h3><div class="pr">5,99 € / mois</div><ul><li><b>Création de sites internet</b> et mise en ligne en un clic</li><li>Beaucoup plus de messages</li><li>Photos dans tes sites internet</li><li>Vidéos</li><li>Conversation vocale et documents PDF</li><li>Sahbi lit ses réponses à voix haute</li><li>Sans publicité</li><li>Aussi en Edahabia / CIB : 1 000 DA pour 30 jours</li></ul></div>
     </div>
   </div></div>
 
@@ -1152,7 +1163,7 @@ html[lang=ar] body{line-height:1.7}
         <h3>Utilisation aujourd'hui</h3>
         <div class="s-card">
           <div class="s-row"><span class="k">Messages restants</span><span class="v" id="sChat">–</span></div>
-          <div class="s-row"><span class="k">Images restantes</span><span class="v" id="sImages">–</span></div>
+          <div class="s-row" hidden><span class="k">Images restantes</span><span class="v" id="sImages">–</span></div>
           <div class="s-row"><span class="k">Lectures à voix haute</span><span class="v" id="sTts">–</span></div>
           <div class="s-row"><span class="k">Vidéos ce mois-ci</span><span class="v" id="sVideos">–</span></div>
         </div>
@@ -2815,9 +2826,23 @@ function limitBubble(message, kind) {
   const d = el('div'); d.appendChild(el('div', 'text', message));
   // 🎬 Gratuiti nell'app: "guarda un video e ricevi +5 domande / +1 immagine" (al massimo qualche video al giorno).
   if (kind && canReward(kind)) d.appendChild(rewardBtn(kind));
-  const b = el('button', 'inline-cta', 'Voir Sahbi Pro'); b.type = 'button'; b.addEventListener('click', openSheet);
+  const b = el('button', 'inline-cta', tr('⚡ Recharger')); b.type = 'button'; b.addEventListener('click', () => openRecharge(kind));
   d.appendChild(b); m.appendChild(d); msgsEl.appendChild(m); scroll();
+  // ⚡ Energia gratuita finita: si apre da sola la finestra "Vuoi ricaricare? Clicca qui" (una volta ogni 3 ore, mai ai Pro).
+  if (me && !me.pro) { const last = store.get('sahbi-rech', 0); if (Date.now() - last > 3 * 3600e3) { store.set('sahbi-rech', Date.now()); setTimeout(() => openRecharge(kind), 400); } }
 }
+function openRecharge(kind) {
+  if (me?.pro) { openSheet(); return; }
+  closeAll();
+  const box = $('rechReward'); box.textContent = '';
+  if (kind && canReward(kind)) { const r = rewardBtn(kind); r.classList.add('alt'); r.addEventListener('click', () => setTimeout(closeAll, 200)); box.appendChild(r); }
+  const pay = (typeof cfg !== 'undefined' && cfg?.payments) || {};
+  const price = (IN_APP && (applePrice || playPrice)) || (!IN_APP && pay.lemonsqueezy && pay.cardPriceEur) || pay.priceEur || '5,99 €';
+  $('rechProSub').textContent = tr('{p} par mois · sans engagement', { p: price });
+  $('scrim').hidden = false; $('rechSheet').hidden = false; $('rechPro').focus();
+}
+$('rechPro')?.addEventListener('click', openSheet);
+$('rechLater')?.addEventListener('click', closeAll);
 
 // ---------- Pubblicità nelle app (AdMob) ----------
 // Le app iPhone e Android forniscono window.SahbiAds (banner, interstitial, rewarded). Sul sito non c'è: resta AdSense.
@@ -2899,8 +2924,6 @@ const SHORTCUTS = [
   { ic: 'cv', i: '📄', t: 'Mon CV', d: 'Un CV clair et pro', p: 'Aide-moi à écrire mon CV. Voici mon parcours : ' },
   { ic: 'mail', i: '✉️', t: 'Lettre administrative', d: 'Mairie, banque, employeur', p: 'Écris une lettre administrative pour ' },
   { ic: 'tr', i: '🌍', t: 'Traduire', d: 'Darija ↔ français ↔ arabe', p: 'Traduis en français : ' },
-  { ic: 'photo', i: '📷', t: 'Transformer une photo', d: 'Cartoon, anime, 3D…', photo: true },
-  { ic: 'img', i: '🎨', t: 'Créer une image', d: 'Décris, Sahbi dessine', p: 'Fais-moi une image de ' },
   { ic: 'video', i: '🎬', t: 'Créer une vidéo', d: '8 secondes, avec Sahbi Pro', p: 'Fais-moi une vidéo de ' },
   { ic: 'mic', i: '🎙️', t: 'Parler avec Sahbi', d: 'Conversation à voix haute', voice: true },
 ];
@@ -3783,7 +3806,7 @@ function renderSheet() {
   $('planSeg').hidden = !(pay.stripeYear || pay.lemonsqueezyYear || pay.chargily);
   $('planMonth').setAttribute('aria-pressed', String(!year)); $('planYear').setAttribute('aria-pressed', String(year));
   // Sul sito il prezzo mensile è quello VERO della carta (Lemon Squeezy); nell'app Android quello di Google Play.
-  const monthLabel = (!IN_APP && pay.lemonsqueezy && pay.cardPriceEur) || pay.priceEur || '7 €';
+  const monthLabel = (!IN_APP && pay.lemonsqueezy && pay.cardPriceEur) || pay.priceEur || '5,99 €';
   // Nell'app: il prezzo che Google Play mostra già nella moneta del paese. Sul sito: euro + « ≈ » nella moneta locale.
   $('priceEur').textContent = year ? (pay.priceYearEur || '59 €') : (IN_APP && (applePrice || playPrice)) || monthLabel;
   const loc = !IN_APP && pay.local, eur = parseFloat(String(year ? (pay.priceYearEur || '59') : monthLabel).replace(',', '.'));
@@ -3798,7 +3821,7 @@ function renderSheet() {
   $('priceNote').textContent = year ? tr('Soit {p} € par mois, payé en une fois.', { p: (yearly / 12).toFixed(2).replace('.', LANG === 'en' ? '.' : ',') }) : '';
   // Carta: Lemon Squeezy se configurato (anche PayPal), altrimenti Stripe.
   const cardOk = pay.lemonsqueezy ? (year ? pay.lemonsqueezyYear : true) : (year ? pay.stripeYear : pay.stripe);
-  $('payCardSub').textContent = cardOk ? (year ? tr('{p} par an', { p: pay.priceYearEur || '59 €' }) : tr('{p} par mois', { p: (pay.lemonsqueezy && pay.cardPriceEur) || pay.priceEur || '7 €' })) : 'Bientôt disponible';
+  $('payCardSub').textContent = cardOk ? (year ? tr('{p} par an', { p: pay.priceYearEur || '59 €' }) : tr('{p} par mois', { p: (pay.lemonsqueezy && pay.cardPriceEur) || pay.priceEur || '5,99 €' })) : 'Bientôt disponible';
   $('payDzSub').textContent = pay.chargily ? (year ? tr('{p} DA pour 1 an', { p: (pay.priceYearDzd || 10000).toLocaleString(LOCALE) }) : tr('{p} DA pour 30 jours', { p: (pay.priceDzd || 1000).toLocaleString(LOCALE) })) : 'Bientôt disponible';
   $('payCardLabel').textContent = pay.lemonsqueezy ? 'Carte bancaire ou PayPal' : 'Payer par carte';
   $('payCard').disabled = !cardOk; $('payDz').disabled = !pay.chargily;
@@ -3815,7 +3838,7 @@ function renderSheet() {
   const tb = $('trialBadge');
   tb.hidden = !trialDays;
   if (trialDays) {
-    const price = (IN_APP && playPrice) || (pay.lemonsqueezy && pay.cardPriceEur) || pay.priceEur || '7 €';
+    const price = (IN_APP && playPrice) || (pay.lemonsqueezy && pay.cardPriceEur) || pay.priceEur || '5,99 €';
     tb.textContent = tr('🎁 {n} jours gratuits, puis {p} / mois. Sans engagement.', { n: trialDays, p: price });
     $('payCardSub').textContent = tr('Essai gratuit de {n} jours', { n: trialDays });
     if (IN_APP) $('payPlaySub').textContent = tr('Essai gratuit de {n} jours', { n: trialDays });
@@ -4293,7 +4316,7 @@ $('form').addEventListener('submit', async (e) => {
 });
 
 function toast(t) { if (/(erreur|error|impossible|échou|خطأ)/i.test(String(t))) noteErr(`toast: ${t}`); const x = $('toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { x.hidden = true; }, 3000); }
-function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; $('invSheet').hidden = true; for (const id of ['langSheet', 'profSheet', 'svcSheet']) $(id).hidden = true; }
+function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; $('invSheet').hidden = true; for (const id of ['langSheet', 'profSheet', 'svcSheet', 'rechSheet']) $(id).hidden = true; }
 const store = { get(k, d = null) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignorato */ } } };
 
 // ---------- Mode Bac ----------

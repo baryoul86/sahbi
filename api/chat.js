@@ -339,6 +339,9 @@ const SITE_EDIT_NOW = (siteChat) => `
 `;
 
 // Chat dei siti + richiesta di un'immagine che non riguarda il sito.
+const NO_IMG_NOW = `
+⚠️ L'utente chiede di creare un'immagine o di trasformare una foto. Sahbi NON crea più immagini e non trasforma foto: non prometterlo mai e non dire "ecco l'immagine". Rispondi in 1-2 frasi gentili, nella sua lingua: ora le immagini Sahbi le usa solo dentro i siti internet ("Créer un site internet"); in alternativa può creare un video (Sahbi Pro). Poi aiutalo con il resto della domanda, se c'è.
+`;
 const OFF_TOPIC_IMG_BASE = `
 ⚠️ L'utente chiede di creare un'immagine, un video o di trasformare una foto. In QUESTA chat non è possibile: NON crearla e non fare altro lavoro. Rispondi in 1-2 frasi gentili, nella sua lingua: in questa chat non si possono creare immagini o video; deve andare nella chat normale di Sahbi (menu ☰ → "Nouvelle discussion"), dove gliela crea subito. Se è utile, dagli la descrizione pronta da copiare.
 `;
@@ -820,6 +823,9 @@ export async function POST(request) {
   const offTopicImg = modeChat && body?.mode !== 'business' && !sitePhoto && !(body?.mode === 'website' && IN_SITE.test(nowText)) && askImg;
   // Nell'agente social le immagini dei post servono: lì restano attive.
   const noImage = (modeChat && body?.mode !== 'business') || siteEdit;
+  // 🎨 Sahbi non crea più immagini nella chat (né trasforma foto): le immagini restano solo DENTRO i siti e nell'agente social.
+  // I video restano. Per riattivarle: CHAT_IMAGES=1 su Vercel.
+  const imgOff = env('CHAT_IMAGES', '0') !== '1' && body?.mode !== 'website' && body?.mode !== 'business';
   const baseModel = pro ? env('OPENAI_CHAT_MODEL_PRO', env('OPENAI_CHAT_MODEL', 'gpt-5-mini')) : env('OPENAI_CHAT_MODEL', 'gpt-5-mini');
   // Siti e giochi dei Pro: modello più forte (codice migliore, meno errori). Se non è disponibile, si torna al modello normale.
   // Siti e giochi: Claude (se c'è la chiave ANTHROPIC_API_KEY su Vercel), altrimenti OpenAI come prima.
@@ -828,11 +834,11 @@ export async function POST(request) {
   // (se Claude non risponde) e per immagini, voce e ricerca internet.
   const model = !claudeOn() ? openaiSite : siteMode ? env('CLAUDE_SITE_MODEL', 'claude-haiku-5-5') : claudeChatModel(pro);
   const payload = {
-    model, stream: true, tools: noImage ? tools.filter((t) => t.function.name !== 'create_image' && t.function.name !== 'create_video') : tools,
+    model, stream: true, tools: tools.filter((t) => !(noImage && (t.function.name === 'create_image' || t.function.name === 'create_video')) && !(imgOff && t.function.name === 'create_image')),
     // Foto + "trasformala in stile…", oppure "fammi un'immagine di…": si disegna subito, senza domande.
-    tool_choice: musicAsk && pro ? { type: 'function', function: { name: 'create_music' } } : !musicAsk && !sitePhoto && !noImage && (again || (!NOT_IMAGE.test(nowText) && ((photo && !body?.photoEarlier && STYLE_ASK.test(nowText)) || ((!photo || body?.photoEarlier) && IMAGE_REQ.test(nowText)))))
+    tool_choice: musicAsk && pro ? { type: 'function', function: { name: 'create_music' } } : !musicAsk && !sitePhoto && !noImage && !imgOff && (again || (!NOT_IMAGE.test(nowText) && ((photo && !body?.photoEarlier && STYLE_ASK.test(nowText)) || ((!photo || body?.photoEarlier) && IMAGE_REQ.test(nowText)))))
       ? { type: 'function', function: { name: 'create_image' } } : 'auto',
-    messages: [{ role: 'system', content: SYSTEM.replace('{{VIDEO}}', videoEnabled() ? VIDEO_ON : VIDEO_OFF) + memoryPrompt(memory) + uiLangPrompt(body?.lang) + todayPrompt() + clientNowPrompt(body?.now) + (body?.mode === 'teacher' ? (TEACH_FROM[body?.teach?.from] ? teachFixed(body.teach) : langPrompt(teachExplainText(messages, nowText)) + TEACH_LANG_NOTE) : langPrompt(detectLang(nowText) ? nowText : (again ? prevUserText : nowText))) + (body?.voice === true ? VOICE_STYLE : '') + (body?.mode === 'book' ? BOOK_MODE : body?.mode === 'travel' ? TRAVEL_MODE + countryHint(request) : body?.mode === 'website' ? WEBSITE_MODE + (pro ? WEBSITE_PRO : WEBSITE_FREE) + skill.prompt + (Number(body?.sitePhotos) > 0 ? `\n- In questa chat l'utente ha già mandato ${Math.min(12, Number(body.sitePhotos) | 0)} foto: foto1.jpg … foto${Math.min(12, Number(body.sitePhotos) | 0)}.jpg. Usale tutte nel sito.` : '') + (Number(body?.siteVideos) > 0 ? `\n- L'utente ha mandato anche ${Math.min(5, Number(body.siteVideos) | 0)} video: video1.mp4 … video${Math.min(5, Number(body.siteVideos) | 0)}.mp4. Mettili nel sito.` : '') : body?.mode === 'business' ? BUSINESS_MODE + countryHint(request) : body?.mode === 'whatsapp' ? WHATSAPP_MODE : body?.mode === 'teacher' ? TEACHER_MODE : body?.mode === 'coach' ? COACH_MODE : body?.mode === 'deen' ? DEEN_MODE : body?.mode === 'love' ? LOVE_MODE : body?.mode === 'music' ? MUSIC_MODE : body?.mode === 'comic' ? COMIC_MODE : (pro ? '' : WEBSITE_FREE_CHAT)) + (sitePhoto ? SITE_PHOTO_NOW(Number(body?.sitePhotos) | 0) : '') + (offTopicImg ? OFF_TOPIC_IMG_BASE + (body?.mode === 'website' ? `Se invece vuole quell'immagine DENTRO il sito, basta dirlo ("mettila nel sito").\n` : '') : siteEdit ? SITE_EDIT_NOW(body?.mode === 'website') : '') }, ...messages],
+    messages: [{ role: 'system', content: SYSTEM.replace('{{VIDEO}}', videoEnabled() ? VIDEO_ON : VIDEO_OFF) + memoryPrompt(memory) + uiLangPrompt(body?.lang) + todayPrompt() + clientNowPrompt(body?.now) + (body?.mode === 'teacher' ? (TEACH_FROM[body?.teach?.from] ? teachFixed(body.teach) : langPrompt(teachExplainText(messages, nowText)) + TEACH_LANG_NOTE) : langPrompt(detectLang(nowText) ? nowText : (again ? prevUserText : nowText))) + (body?.voice === true ? VOICE_STYLE : '') + (body?.mode === 'book' ? BOOK_MODE : body?.mode === 'travel' ? TRAVEL_MODE + countryHint(request) : body?.mode === 'website' ? WEBSITE_MODE + (pro ? WEBSITE_PRO : WEBSITE_FREE) + skill.prompt + (Number(body?.sitePhotos) > 0 ? `\n- In questa chat l'utente ha già mandato ${Math.min(12, Number(body.sitePhotos) | 0)} foto: foto1.jpg … foto${Math.min(12, Number(body.sitePhotos) | 0)}.jpg. Usale tutte nel sito.` : '') + (Number(body?.siteVideos) > 0 ? `\n- L'utente ha mandato anche ${Math.min(5, Number(body.siteVideos) | 0)} video: video1.mp4 … video${Math.min(5, Number(body.siteVideos) | 0)}.mp4. Mettili nel sito.` : '') : body?.mode === 'business' ? BUSINESS_MODE + countryHint(request) : body?.mode === 'whatsapp' ? WHATSAPP_MODE : body?.mode === 'teacher' ? TEACHER_MODE : body?.mode === 'coach' ? COACH_MODE : body?.mode === 'deen' ? DEEN_MODE : body?.mode === 'love' ? LOVE_MODE : body?.mode === 'music' ? MUSIC_MODE : body?.mode === 'comic' ? COMIC_MODE : (pro ? '' : WEBSITE_FREE_CHAT)) + (sitePhoto ? SITE_PHOTO_NOW(Number(body?.sitePhotos) | 0) : '') + (imgOff && !offTopicImg && askImg && !VIDEO_REQ.test(nowText) ? NO_IMG_NOW : '') + (offTopicImg ? OFF_TOPIC_IMG_BASE + (body?.mode === 'website' ? `Se invece vuole quell'immagine DENTRO il sito, basta dirlo ("mettila nel sito").\n` : '') : siteEdit ? SITE_EDIT_NOW(body?.mode === 'website') : '') }, ...messages],
   };
   if (model.startsWith('gpt-5')) payload.reasoning_effort = env('OPENAI_REASONING_EFFORT', 'minimal');
   // Siti: un po' più di riflessione = struttura e design molto migliori (costo un po' più alto, coperto dall'energia).
@@ -919,14 +925,14 @@ export async function POST(request) {
   const IMAGE_WORDS = /(image|immagine|imag|foto|photo|dessin|disegn|رسم|صورة|tswira|cartoon|cartone|anime|simpson|stile|style|carte|biglietto|sticker|transform|trasform)/i;
   const promised = () => {
     // L'utente ha mandato una foto e chiede di trasformarla: si crea l'immagine anche se il modello ha rifiutato o chiesto conferma.
-    if (!tool.name && photo && !sitePhoto && !body?.photoEarlier && STYLE_ASK.test(lastText)) return 'create_image';
+    if (!imgOff && !tool.name && photo && !sitePhoto && !body?.photoEarlier && STYLE_ASK.test(lastText)) return 'create_image';
     if (tool.name || !PROMISE.test(reply) || REFUSAL.test(reply)) return null;
     // Una canzone non è un'immagine ("stile arabo" non vuol dire disegno).
     if (MUSIC_WORDS.test(lastText) || musicAsk) return null;
     // Un sito o una pagina web non è un'immagine: in quel caso si fa scrivere il codice (deliverNow).
     if (/(sito|site|pagina|page web|landing|html|codice|موقع)/i.test(reply + ' ' + lastText) && !/(image|immagine|photo|foto|صورة)/i.test(lastText)) return null;
     if (!noImage && videoEnabled() && VIDEO_WORDS.test(reply) && asked(VIDEO_WORDS)) return 'create_video';
-    if (!sitePhoto && !noImage && IMAGE_WORDS.test(reply) && asked(IMAGE_WORDS)) return 'create_image';
+    if (!sitePhoto && !noImage && !imgOff && IMAGE_WORDS.test(reply) && asked(IMAGE_WORDS)) return 'create_image';
     return null;
   };
   async function forcedArgs(name) {
