@@ -1131,8 +1131,8 @@ export async function POST(request) {
         const say = (t) => { reply += t; controller.enqueue(encoder.encode(t)); };
         if (!pro) { say('🎵 La création de musique est incluse dans Sahbi Pro.'); return; }
         controller.enqueue(encoder.encode(frame({ type: 'working', label: 'music' })));
-        const r = await makeMusic(userId, parseJSON(tool.args), { limit: limits.music, onWait: () => { try { controller.enqueue(encoder.encode(frame({ type: 'ping' }))); } catch { /* chiuso */ } }, deadline: t0 + 270000 });
-        if (!r.ok) { say(`🎵 ${r.message}`); return; }
+        const r = await makeMusic(userId, parseJSON(tool.args), { limit: limits.music, jetons: body?.beta === true, onWait: () => { try { controller.enqueue(encoder.encode(frame({ type: 'ping' }))); } catch { /* chiuso */ } }, deadline: t0 + 270000 });
+        if (!r.ok) { say(`🎵 ${r.message}`); if (r.error === 'jetons') controller.enqueue(encoder.encode(frame({ type: 'jetons' }))); return; }
         controller.enqueue(encoder.encode(frame({ type: 'music', id: r.id, url: r.url, title: r.title, lyrics: r.lyrics, remaining: r.remaining, limit: r.limit })));
         reply += `[Musique créée : ${r.title}]`;
         return;

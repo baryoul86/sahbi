@@ -43,13 +43,23 @@ const H = () => ({ authorization: `Bearer ${env('DEAPI_API_KEY', '')}`, accept: 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // Crea il brano; onWait() viene chiamato durante l'attesa (per tenere viva la connessione).
-export async function makeMusic(userId, raw, { limit, onWait = () => {}, deadline = Date.now() + 230000 } = {}) {
+export async function makeMusic(userId, raw, { limit, onWait = () => {}, deadline = Date.now() + 230000, jetons = false } = {}) {
   if (!musicOn()) return { ok: false, error: 'off', message: 'La musique arrive bientôt sur Sahbi.' };
   const a = musicArgs(raw);
-  const left = await rpc('use_music_credit', { p_user: userId, p_limit: limit }).catch(() => -2);
+  let left = await rpc('use_music_credit', { p_user: userId, p_limit: limit }).catch(() => -2);
   if (left === -2) return { ok: false, error: 'setup', message: 'La musique n’est pas encore activée.' };
-  if (left < 0) return { ok: false, error: 'limit', message: 'Tu as utilisé toutes tes musiques de ce mois.' };
-  const refund = () => rpc('refund_music_credit', { p_user: userId }).catch(() => {});
+  // ⚡ Brani del mese finiti: con i gettoni (versione di prova) un brano costa COST.music() gettoni.
+  let paidRef = null;
+  if (left < 0 && jetons && limit > 0) {
+    const { COST, spendJetons, getJetons, NO_JETONS } = await import('./_jetons.js');
+    paidRef = `mus_${crypto.randomUUID()}`;
+    const j = await spendJetons(userId, COST.music(), 'musique', paidRef);
+    if (j < 0) return { ok: false, error: j === -2 ? 'limit' : 'jetons', message: j === -2 ? 'Tu as utilisé toutes tes musiques de ce mois.' : NO_JETONS(COST.music(), await getJetons(userId)) };
+    left = 0;
+  } else if (left < 0) return { ok: false, error: 'limit', message: 'Tu as utilisé toutes tes musiques de ce mois.' };
+  const refund = paidRef
+    ? async () => { const { COST, addJetons } = await import('./_jetons.js'); await addJetons(userId, COST.music(), 'remboursement musique', `refund_${paidRef}`).catch(() => {}); }
+    : () => rpc('refund_music_credit', { p_user: userId }).catch(() => {});
   try {
     const fd = new FormData();
     const model = env('DEAPI_MUSIC_MODEL', 'AceStep_1_5_XL_Turbo_INT8');

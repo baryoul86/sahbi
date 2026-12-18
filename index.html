@@ -160,6 +160,40 @@ footer.composer .col{padding-block:10px 12px;display:flex;flex-direction:column;
 .energy .en-bar i.low{background:#e0a030}
 .energy small{flex-basis:100%;opacity:.8}
 .rech{text-align:center}.rech .rech-ic{font-size:54px;line-height:1;margin:6px auto 4px;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--mint,#2FAE74) 18%,transparent)}.rech .cta,.rech .alt{width:100%;margin-top:10px}#rechReward:empty{display:none}
+.vstudio{position:fixed;inset:0;z-index:19;background:var(--night);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.vs-head{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.vs-ic{width:44px;height:44px;border-radius:12px;border:0;background:var(--panel);color:var(--fg);display:grid;place-items:center;flex:none}
+.vs-t{flex:1;min-width:0}.vs-t h2{margin:0;font-family:var(--brand);font-size:22px;line-height:1}.vs-t small{color:var(--muted);font-size:12px}
+.vs-jet{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:999px;border:0;background:var(--mint-ink);color:#fff;font:600 14px var(--body)}
+.vs-jet b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mint);color:var(--mint-ink)}
+.vs-body{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.vs-body label,.vs-lbl{font-weight:600;font-size:15px}
+.vs-body textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:16px;padding:14px;font:15px var(--body);color:var(--fg);background:var(--panel);resize:none;margin-top:8px}
+.vs-q{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px;padding:14px;border:1.5px solid var(--line);background:var(--night);color:var(--fg);font-family:var(--body);margin-top:10px}
+.vs-q[aria-pressed="true"]{border:2px solid var(--mint);background:var(--panel)}
+.vs-q .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--mint);flex:none;display:grid;place-items:center}
+.vs-q[aria-pressed="true"] .dot::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--mint)}
+.vs-q .tx{flex:1}.vs-q .tx b{display:block;font-size:15px}.vs-q .tx small{color:var(--muted);font-size:13px}
+.vs-q .pr{font-weight:700;font-size:14px;text-align:right;color:var(--mint-text)}
+.vs-tag{font-size:11px;font-weight:700;color:var(--mint-ink);background:var(--mint);border-radius:6px;padding:2px 6px;margin-left:6px}
+.vs-info{background:var(--panel);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--muted);margin:0}
+.vs-foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);text-align:center}
+.vs-foot .cta{width:100%}.vs-foot small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+#vsResult:not([hidden]){display:flex;flex-direction:column;gap:14px}#vsShareBox:not([hidden]){display:flex;flex-direction:column;gap:10px}
+.vs-vid{align-self:center;width:min(240px,70vw);aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center;color:var(--muted);text-align:center;padding:0}
+.vs-vid video{width:100%;height:100%;object-fit:cover}
+.vs-share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vs-share button{height:76px;border-radius:16px;border:0;color:#fff;font:600 14px var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.vs-share .tt{background:#111}.vs-share .ig{background:#C13584}.vs-share .yt{background:#CC0000}
+.vs-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vs-more button{height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--night);color:var(--fg);font:600 14px var(--body)}
+.jet-uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.jet-uses div{background:var(--night);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--muted);text-align:left}.jet-uses b{display:block;font-size:15px;color:var(--fg)}
+.jet-packs{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.jet-pack{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--night);color:var(--fg);text-align:left;font-family:var(--body)}
+.jet-pack[aria-pressed="true"]{border:2px solid var(--mint)}
+.jet-pack .tx{flex:1}.jet-pack .tx b{display:block;font-size:17px}.jet-pack .tx small{color:var(--muted);font-size:13px}.jet-pack .pr{font-weight:700;font-size:17px}
+.jet-pack .best{position:absolute;top:-10px;left:16px;font-size:11px;font-weight:700;color:var(--mint-ink);background:var(--mint);border-radius:6px;padding:2px 8px}
 .site-card .sc-live{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-top:1px solid var(--line)}
 .site-card .sc-live a{word-break:break-all;color:var(--mint,#2FAE74);font-weight:600;flex-basis:100%}
 .site-card .sc-live button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
@@ -844,6 +878,45 @@ html[lang=ar] body{line-height:1.7}
   </div>
 </section>
 
+<section class="vstudio" id="vidStudio" hidden role="dialog" aria-modal="true" aria-labelledby="vsTitle">
+  <div class="vs-head">
+    <button class="vs-ic" id="vsBack" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="vs-t"><h2 id="vsTitle">Sahbi Vidéo</h2><small>Inclus dans Sahbi Pro</small></div>
+    <button class="vs-jet" id="vsJet" type="button">⚡ <span id="vsJetN">0</span> <span>jetons</span> <b aria-hidden="true">+</b></button>
+  </div>
+  <div class="vs-body">
+    <div id="vsForm">
+      <label for="vsIdea">Décris ta vidéo</label>
+      <textarea id="vsIdea" rows="4" maxlength="1500" placeholder="Ex. : un café à Marrakech au coucher du soleil, un serveur verse le thé à la menthe"></textarea>
+      <div class="vs-lbl" style="margin-top:14px">Qualité</div>
+      <button class="vs-q" id="vsStd" type="button" aria-pressed="true"><span class="dot"></span><span class="tx"><b>Standard</b><small>5 s · 720p · prête en 1 min</small></span><span class="pr">Inclus<br><small id="vsStdLeft" style="font-weight:400;color:var(--muted)"></small></span></button>
+      <button class="vs-q" id="vsHd" type="button" aria-pressed="false"><span class="dot"></span><span class="tx"><b>HD Kling <span class="vs-tag">CINÉMA</span></b><small>5 s · 1080p · mouvements réalistes</small></span><span class="pr" id="vsHdCost">⚡ 20</span></button>
+      <p class="vs-info" style="margin-top:14px" id="vsInfo">Les jetons servent pour la vidéo HD Kling (20 jetons) et la musique (4 jetons). Ils n’expirent jamais.</p>
+    </div>
+    <div id="vsResult" hidden>
+      <div class="vs-vid" id="vsVid">Je crée ta vidéo… (environ 1 minute)</div>
+      <div id="vsShareBox" hidden>
+        <div class="vs-lbl" style="text-align:center">Publie-la en un geste</div>
+        <div class="vs-share"><button class="tt" type="button" data-app="tiktok">TikTok</button><button class="ig" type="button" data-app="instagram">Instagram</button><button class="yt" type="button" data-app="youtube">YouTube</button></div>
+        <div class="vs-more"><button type="button" id="vsDl">⬇️ Télécharger</button><button type="button" id="vsOther">Autres apps</button></div>
+        <p class="s-note" style="text-align:center;margin:0">L’app choisie s’ouvre avec ta vidéo : tu ajoutes ta description et tu publies depuis ton compte.</p>
+      </div>
+    </div>
+  </div>
+  <div class="vs-foot"><button class="cta" id="vsGo" type="button">Créer la vidéo</button><small id="vsNote"></small></div>
+</section>
+<section class="sheet" id="jetSheet" hidden role="dialog" aria-modal="true" aria-labelledby="jetTitle">
+  <div class="col rech">
+    <div class="rech-ic" aria-hidden="true">⚡</div>
+    <h2 id="jetTitle">Recharger des jetons</h2>
+    <p class="s-note" id="jetBal"></p>
+    <div class="jet-uses"><div><b id="jetUseK">20 jetons</b><span>1 vidéo HD Kling</span></div><div><b id="jetUseM">4 jetons</b><span>1 musique</span></div></div>
+    <div class="jet-packs" id="jetPacks"></div>
+    <button class="cta" id="jetPay" type="button">Payer</button>
+    <p class="s-note" id="jetLegal">Paiement unique, sans abonnement. Jetons réservés aux membres Sahbi Pro.</p>
+    <button class="ghost" id="jetLater" type="button">Plus tard</button>
+  </div>
+</section>
 <section class="sheet" id="rechSheet" hidden role="dialog" aria-modal="true" aria-labelledby="rechTitle">
   <div class="col rech">
     <div class="rech-ic" aria-hidden="true">⚡</div>
@@ -2842,6 +2915,129 @@ function openRecharge(kind) {
   $('scrim').hidden = false; $('rechSheet').hidden = false; $('rechPro').focus();
 }
 $('rechPro')?.addEventListener('click', openSheet);
+
+// ---------- 🎬 Studio video + ⚡ gettoni (versione di prova) ----------
+let vsQ = 'std', jet = { balance: 0, cost: { kling: 20, music: 4 }, packs: [], kling: false }, jetPick = 'j80', vsUrl = '';
+async function loadJetons() {
+  try { const r = await api('/api/library?jetons=1'); if (r.ok) jet = { ...jet, ...(await r.json()) }; } catch { /* rete */ }
+  $('vsJetN').textContent = jet.balance; vsRender(); return jet;
+}
+function vsRender() {
+  const hd = vsQ === 'hd', k = jet.cost?.kling || 20, b = jet.balance | 0;
+  $('vsStd').setAttribute('aria-pressed', String(!hd)); $('vsHd').setAttribute('aria-pressed', String(hd));
+  $('vsHdCost').textContent = `⚡ ${k}`;
+  const left = me?.remaining?.video;
+  $('vsStdLeft').textContent = me?.pro && left != null ? tr('{n} restantes ce mois', { n: left }) : '';
+  $('vsInfo').textContent = tr('Les jetons servent pour la vidéo HD Kling ({k} jetons) et la musique ({m} jetons). Ils n’expirent jamais.', { k, m: jet.cost?.music || 4 });
+  const go = $('vsGo'); if (go.disabled) return;
+  if (!$('vsResult').hidden) { go.textContent = tr('Créer une autre vidéo'); $('vsNote').textContent = ''; return; }
+  go.textContent = !me?.pro ? tr('Voir Sahbi Pro') : hd ? tr('Créer en HD · {n} jetons', { n: k }) : tr('Créer la vidéo');
+  $('vsNote').textContent = !me?.pro ? tr('Les vidéos sont réservées à Sahbi Pro.') : hd ? (b >= k ? tr('Il te restera {n} jetons', { n: b - k }) : tr('Il te manque {n} jetons', { n: k - b })) : '';
+}
+function openVideoStudio() {
+  closeAll(); vsUrl = '';
+  $('vidStudio').hidden = false; $('vsForm').hidden = false; $('vsResult').hidden = true;
+  vsRender(); loadJetons(); setTimeout(() => $('vsIdea').focus(), 50);
+}
+$('vsBack').addEventListener('click', () => { $('vidStudio').hidden = true; });
+$('vsStd').addEventListener('click', () => { vsQ = 'std'; vsRender(); });
+$('vsHd').addEventListener('click', () => { vsQ = 'hd'; vsRender(); });
+$('vsJet').addEventListener('click', openJetons);
+$('vsGo').addEventListener('click', async () => {
+  if (!me?.pro) { openSheet(); return; }
+  if (!$('vsResult').hidden) { $('vsResult').hidden = true; $('vsForm').hidden = false; vsRender(); $('vsIdea').focus(); return; }
+  const prompt = $('vsIdea').value.trim();
+  if (!prompt) { toast(tr('Décris la vidéo que tu veux.')); $('vsIdea').focus(); return; }
+  const hd = vsQ === 'hd';
+  if (hd && (jet.balance | 0) < (jet.cost?.kling || 20)) { openJetons(); return; }
+  const go = $('vsGo'); go.disabled = true; go.textContent = tr('⏳ Je lance ta vidéo…');
+  try {
+    const r = await api('/api/library?video=start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, hd }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { if (d.error === 'jetons') openJetons(); else if (d.error === 'pro') openSheet(); else toast(d.message || tr('Impossible de créer la vidéo maintenant.')); return; }
+    if (typeof d.jetons === 'number') { jet.balance = d.jetons; $('vsJetN').textContent = d.jetons; }
+    if (typeof d.remaining === 'number' && me?.remaining) me.remaining.video = d.remaining;
+    vsWatch(d.id, prompt);
+  } catch { toast(tr('Impossible de créer la vidéo maintenant.')); }
+  finally { go.disabled = false; vsRender(); }
+});
+function vsWatch(id, caption) {
+  $('vsForm').hidden = true; $('vsResult').hidden = false; $('vsShareBox').hidden = true;
+  const box = $('vsVid'); box.textContent = tr('Je crée ta vidéo… (environ 1 minute)'); vsUrl = '';
+  const started = Date.now();
+  const tick = async () => {
+    if ($('vidStudio').hidden || $('vsResult').hidden) return;
+    let d = null;
+    try { const r = await api(`/api/library?video=${encodeURIComponent(id)}`); d = r.ok ? await r.json() : null; } catch { /* rete */ }
+    if (d?.status === 'done' && d.url) {
+      videoUrls.set(id, d.url); library = null; vsUrl = d.url;
+      const v = el('video'); v.src = d.url; v.controls = true; v.playsInline = true; v.setAttribute('aria-label', caption || tr('Vidéo créée par Sahbi'));
+      box.textContent = ''; box.appendChild(v); $('vsShareBox').hidden = false; return;
+    }
+    if (d?.status === 'failed') { box.textContent = d.message || tr('Impossible de créer la vidéo.'); loadJetons(); refreshMe(); return; }
+    if (Date.now() - started > 8 * 60 * 1000) { box.textContent = tr('La vidéo prend du temps. Tu la retrouveras dans « Images ».'); return; }
+    setTimeout(tick, 4000);
+  };
+  setTimeout(tick, 4000);
+}
+// Condividi su TikTok / Instagram / YouTube: il telefono apre l'elenco delle app con il video pronto.
+// Se non può (alcuni browser), il video si scarica e si apre l'app scelta: lo si aggiunge dalla galleria.
+const VS_APPS = { tiktok: ['TikTok', 'https://www.tiktok.com/upload'], instagram: ['Instagram', 'https://www.instagram.com/'], youtube: ['YouTube', 'https://studio.youtube.com/'] };
+async function vsFile() { const b = await (await fetch(vsUrl)).blob(); return new File([b], 'sahbi-video.mp4', { type: 'video/mp4' }); }
+function vsDownload(f) { const a = el('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }
+async function vsShare(app) {
+  if (!vsUrl) return;
+  try {
+    const f = await vsFile();
+    if (navigator.canShare?.({ files: [f] })) {
+      if (app) toast(tr('Choisis {a} dans la liste 👇', { a: VS_APPS[app][0] }));
+      await navigator.share({ files: [f], text: tr('Créé avec Sahbi') }); return;
+    }
+    vsDownload(f);
+    if (app) { toast(tr('Vidéo enregistrée : ajoute-la depuis ta galerie dans {a}.', { a: VS_APPS[app][0] })); window.open(VS_APPS[app][1], '_blank', 'noopener'); }
+  } catch (e) { if (e?.name !== 'AbortError') toast(tr('Partage impossible.')); }
+}
+document.querySelectorAll('.vs-share button').forEach((b) => b.addEventListener('click', () => vsShare(b.dataset.app)));
+$('vsOther').addEventListener('click', () => vsShare(null));
+$('vsDl').addEventListener('click', async () => { try { vsDownload(await vsFile()); } catch { toast(tr('Partage impossible.')); } });
+
+function renderJetons() {
+  $('jetBal').textContent = tr('Tu as {n} jetons. Ils n’expirent jamais.', { n: jet.balance | 0 });
+  $('jetUseK').textContent = tr('{n} jetons', { n: jet.cost?.kling || 20 }); $('jetUseM').textContent = tr('{n} jetons', { n: jet.cost?.music || 4 });
+  const box = $('jetPacks'); box.textContent = '';
+  const k = jet.cost?.kling || 20;
+  for (const p of jet.packs || []) {
+    const b = el('button', 'jet-pack'); b.type = 'button'; b.setAttribute('aria-pressed', String(p.id === jetPick));
+    if (p.best) b.appendChild(el('span', 'best', tr('LE PLUS CHOISI')));
+    const tx = el('span', 'tx'); tx.append(el('b', '', tr('{n} jetons', { n: p.n })), el('small', '', p.n / k === 1 ? tr('1 vidéo HD ou {m} musiques', { m: Math.floor(p.n / (jet.cost?.music || 4)) }) : tr('{v} vidéos HD Kling', { v: Math.floor(p.n / k) })));
+    b.append(tx, el('span', 'pr', p.price));
+    b.addEventListener('click', () => { jetPick = p.id; renderJetons(); });
+    box.appendChild(b);
+  }
+  const pick = (jet.packs || []).find((p) => p.id === jetPick);
+  const pay = $('jetPay');
+  pay.textContent = pick ? tr('Payer {p}', { p: pick.price }) : tr('Payer');
+  // Nell'app (Apple / Google) gli acquisti digitali passano dallo store: per ora qui non si compra.
+  pay.disabled = IN_APP || !pick?.buy;
+  $('jetLegal').textContent = IN_APP || !pick?.buy ? tr('L’achat de jetons arrive très bientôt.') : tr('Paiement unique, sans abonnement. Jetons réservés aux membres Sahbi Pro.');
+}
+async function openJetons() {
+  if (!me?.pro) { toast(tr('Les jetons sont réservés aux membres Sahbi Pro.')); openSheet(); return; }
+  $('scrim').hidden = false; $('jetSheet').hidden = false; renderJetons();
+  await loadJetons(); renderJetons();
+}
+$('jetLater').addEventListener('click', () => { $('jetSheet').hidden = true; $('scrim').hidden = true; });
+$('jetPay').addEventListener('click', async () => {
+  const pay = $('jetPay'); pay.disabled = true;
+  try {
+    const r = await api('/api/library?jetons=buy', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pack: jetPick }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.url) { location.href = d.url; return; }
+    toast(d.message || tr('Le paiement ne répond pas. Réessaie dans un instant.'));
+  } catch { toast(tr('Le paiement ne répond pas. Réessaie dans un instant.')); }
+  pay.disabled = false;
+});
+if (BETA && new URLSearchParams(location.search).get('jetons') === '1') addEventListener('load', () => setTimeout(() => { toast(tr('⚡ Merci ! Tes jetons arrivent dans quelques secondes.')); }, 800));
 $('rechLater')?.addEventListener('click', closeAll);
 
 // ---------- Pubblicità nelle app (AdMob) ----------
@@ -2986,6 +3182,7 @@ function render() {
         if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); if (s.mode === 'business') socialChips(); return; }
         if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); gameChips(); } return; }
         if (s.website) { showSites(); return; }
+        if (BETA && s.ic === 'video') { openVideoStudio(); return; }
         startFeatureChat(s);
       });
       chips.appendChild(c);
@@ -3362,6 +3559,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
       return;
     }
     if (f.type === 'working') { showWork(tr('⏳ Sahbi prépare le résultat…')); return; }
+    if (f.type === 'jetons') { if (BETA) openJetons(); return; }
     if (f.type === 'music') {
       work?.remove?.(); work = null; musicWin?.stop(); musicWin?.el.remove(); musicWin = null; musicBubble(f.url, f.title, f.lyrics);
       extra.push({ role: 'assistant', kind: 'music', content: f.title || 'Musique', id: f.id || null, lyrics: f.lyrics || '' });
@@ -4316,7 +4514,7 @@ $('form').addEventListener('submit', async (e) => {
 });
 
 function toast(t) { if (/(erreur|error|impossible|échou|خطأ)/i.test(String(t))) noteErr(`toast: ${t}`); const x = $('toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { x.hidden = true; }, 3000); }
-function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; $('invSheet').hidden = true; for (const id of ['langSheet', 'profSheet', 'svcSheet', 'rechSheet']) $(id).hidden = true; }
+function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; $('invSheet').hidden = true; for (const id of ['langSheet', 'profSheet', 'svcSheet', 'rechSheet', 'jetSheet']) $(id).hidden = true; }
 const store = { get(k, d = null) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignorato */ } } };
 
 // ---------- Mode Bac ----------

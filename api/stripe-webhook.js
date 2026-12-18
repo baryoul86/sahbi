@@ -15,6 +15,8 @@ async function lemonWebhook(request, raw) {
   const userId = event.meta?.custom_data?.user_id;
   const a = event.data?.attributes || {};
   if (!isUuid(userId)) { console.error('Lemon Squeezy senza utente', name, event.data?.id); return json({ received: true }); }
+  // ⚡ Pacchetto di gettoni (pagamento unico).
+  if (event.meta?.custom_data?.pack) { const { jetonsFromOrder } = await import('./_jetons.js'); await jetonsFromOrder(event); return json({ received: true }); }
 
   // Abbonamento attivo: Pro fino al prossimo rinnovo (+2 giorni di margine). Se è disdetto, fino alla fine già pagata.
   if (/^subscription_(created|updated|resumed|unpaused|payment_success|payment_recovered)$/.test(name) && event.data?.type === 'subscriptions') {

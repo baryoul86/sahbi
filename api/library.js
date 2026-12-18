@@ -1,5 +1,6 @@
 import { json, fail, getUserId, listImages, deleteImage, getPlan, supabaseUrl, serviceHeaders, signPath, BUCKET, env, rpc } from './_lib.js';
-import { checkVideo } from './_video.js';
+import { checkVideo, startVideo } from './_video.js';
+import { jetonsRoute } from './_jetons.js';
 import { appUser, appCi } from './_apps.js';
 import { invoicesRoute } from './_invoices.js';
 import { servicesRoute } from './_services.js';
@@ -14,6 +15,7 @@ export async function GET(request) {
   if (q0.get('app')) return appUser(userId, q0, request);
   if (q0.get('invoices')) return invoicesRoute(userId, request); // 🧾 fatture e preventivi
   if (q0.get('services') || q0.get('profile')) return servicesRoute(userId, request); // 🧑‍🔧 servizi e profilo
+  if (q0.get('jetons')) return jetonsRoute(userId, request); // ⚡ gettoni
   const video = new URL(request.url).searchParams.get('video');
   try {
     if (video) return json(await checkVideo(userId, video));
@@ -60,6 +62,14 @@ export async function POST(request) {
   if (q.get('app')) return appUser(userId, q, request);
   if (q.get('invoices')) return invoicesRoute(userId, request);
   if (q.get('services') || q.get('profile')) return servicesRoute(userId, request);
+  if (q.get('jetons')) return jetonsRoute(userId, request);
+  // 🎬 Schermata Video (versione di prova): POST /api/library?video=start {prompt, hd} → { ok, id } come nella chat.
+  if (q.get('video') === 'start') {
+    let b = {}; try { b = await request.json(); } catch { /* vide */ }
+    const { pro, limits } = await getPlan(userId);
+    const r = await startVideo(userId, b.prompt, { pro, limit: limits.video, hd: b.hd === true });
+    return r.ok ? json(r) : fail(r.error, r.error === 'pro' || r.error === 'jetons' ? 402 : r.error === 'limit' ? 429 : 400, r.message);
+  }
   if (q.get('upload') === 'video') {
     const { pro, limits } = await getPlan(userId);
     if (!pro) return fail('pro', 402, 'Les vidéos dans le site sont réservées à Sahbi Pro.');
