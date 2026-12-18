@@ -3017,9 +3017,10 @@ function renderJetons() {
   const pick = (jet.packs || []).find((p) => p.id === jetPick);
   const pay = $('jetPay');
   pay.textContent = pick ? tr('Payer {p}', { p: pick.price }) : tr('Payer');
-  // Nell'app (Apple / Google) gli acquisti digitali passano dallo store: per ora qui non si compra.
-  pay.disabled = IN_APP || !pick?.buy;
-  $('jetLegal').textContent = IN_APP || !pick?.buy ? tr('L’achat de jetons arrive très bientôt.') : tr('Paiement unique, sans abonnement. Jetons réservés aux membres Sahbi Pro.');
+  // Nell'app gli acquisti passano da Apple / Google Play; sul sito da Lemon Squeezy.
+  const can = IN_APP ? !!(IOS_APP || ANDROID_CAP || playSvc) : !!pick?.buy;
+  pay.disabled = !can;
+  $('jetLegal').textContent = !can ? tr('L’achat de jetons arrive très bientôt.') : IOS_APP ? tr('Paiement unique avec ton identifiant Apple, sans abonnement.') : IN_APP ? tr('Paiement unique avec Google Play, sans abonnement.') : tr('Paiement unique, sans abonnement. Jetons réservés aux membres Sahbi Pro.');
 }
 async function openJetons() {
   if (!me?.pro) { toast(tr('Les jetons sont réservés aux membres Sahbi Pro.')); openSheet(); return; }
@@ -3027,8 +3028,49 @@ async function openJetons() {
   await loadJetons(); renderJetons();
 }
 $('jetLater').addEventListener('click', () => { $('jetSheet').hidden = true; $('scrim').hidden = true; });
+// Prodotto di una transazione Apple (solo per sapere dove mandarla: la firma la controlla il server).
+function jwsProduct(jws) { try { return JSON.parse(atob(String(jws).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).productId || ''; } catch { return ''; } }
+async function sendJetons(op, body) {
+  const r = await api(`/api/library?jetons=${op}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+  const d = await r?.json().catch(() => ({})) || {};
+  if (r?.ok && typeof d.balance === 'number') { jet.balance = d.balance; $('vsJetN').textContent = d.balance; if (!$('jetSheet').hidden) renderJetons(); vsRender(); }
+  return { ok: !!r?.ok, ...d };
+}
+async function buyJetonsInApp(pick) {
+  if (IOS_APP) {
+    const st = appleStore || sahbiNative();
+    if (!st) return null;
+    const r = await st.buy({ id: pick.sku, user: me?.id || '' });
+    if (r?.status === 'ok' && r.jws) return sendJetons('apple', { jws: r.jws });
+    if (r?.status === 'pending') toast(tr('Paiement en attente de validation.'));
+    return null;
+  }
+  if (ANDROID_CAP) {
+    const r = await droidNative('buyItem', { id: pick.sku });
+    if (r?.token && !r.pending) return sendJetons('play', { token: r.token, sku: r.sku || pick.sku });
+    if (r?.pending) toast(tr('Paiement en attente de validation.'));
+    return null;
+  }
+  if (playSvc) {
+    const req = new PaymentRequest([{ supportedMethods: 'https://play.google.com/billing', data: { sku: pick.sku } }], { total: { label: 'Total', amount: { currency: 'EUR', value: '0' } } });
+    const res = await req.show();
+    const v = await sendJetons('play', { token: res.details.purchaseToken, sku: pick.sku });
+    await res.complete(v.ok ? 'success' : 'fail');
+    return v;
+  }
+  return null;
+}
 $('jetPay').addEventListener('click', async () => {
   const pay = $('jetPay'); pay.disabled = true;
+  if (IN_APP) {
+    const pick = (jet.packs || []).find((p) => p.id === jetPick);
+    try {
+      const v = pick && await buyJetonsInApp(pick);
+      if (v?.ok) { $('jetSheet').hidden = true; $('scrim').hidden = true; toast(tr('⚡ +{n} jetons ! Tu en as maintenant {b}.', { n: v.added || pick.n, b: v.balance })); }
+      else if (v && !v.ok) toast(v.message || tr('Le paiement n’a pas pu être confirmé. Réessaie.'));
+    } catch (e) { if (e?.name !== 'AbortError') toast(tr('Le paiement n’a pas pu démarrer.')); }
+    pay.disabled = false; return;
+  }
   try {
     const r = await api('/api/library?jetons=buy', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pack: jetPick }) });
     const d = await r.json().catch(() => ({}));
@@ -3037,7 +3079,7 @@ $('jetPay').addEventListener('click', async () => {
   } catch { toast(tr('Le paiement ne répond pas. Réessaie dans un instant.')); }
   pay.disabled = false;
 });
-if (BETA && new URLSearchParams(location.search).get('jetons') === '1') addEventListener('load', () => setTimeout(() => { toast(tr('⚡ Merci ! Tes jetons arrivent dans quelques secondes.')); }, 800));
+if (new URLSearchParams(location.search).get('jetons') === '1') addEventListener('load', () => setTimeout(() => { toast(tr('⚡ Merci ! Tes jetons arrivent dans quelques secondes.')); }, 800));
 $('rechLater')?.addEventListener('click', closeAll);
 
 // ---------- Pubblicità nelle app (AdMob) ----------
@@ -3120,7 +3162,7 @@ const SHORTCUTS = [
   { ic: 'cv', i: '📄', t: 'Mon CV', d: 'Un CV clair et pro', p: 'Aide-moi à écrire mon CV. Voici mon parcours : ' },
   { ic: 'mail', i: '✉️', t: 'Lettre administrative', d: 'Mairie, banque, employeur', p: 'Écris une lettre administrative pour ' },
   { ic: 'tr', i: '🌍', t: 'Traduire', d: 'Darija ↔ français ↔ arabe', p: 'Traduis en français : ' },
-  { ic: 'video', i: '🎬', t: 'Créer une vidéo', d: '8 secondes, avec Sahbi Pro', p: 'Fais-moi une vidéo de ' },
+  { ic: 'video', i: '🎬', t: 'Créer une vidéo', d: 'Standard ou HD Kling · Pro', p: 'Fais-moi une vidéo de ' },
   { ic: 'mic', i: '🎙️', t: 'Parler avec Sahbi', d: 'Conversation à voix haute', voice: true },
 ];
 // 🌐 In prima linea: la creazione di siti, grande e animata in cima alla pagina iniziale.
@@ -3182,7 +3224,7 @@ function render() {
         if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); if (s.mode === 'business') socialChips(); return; }
         if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); gameChips(); } return; }
         if (s.website) { showSites(); return; }
-        if (BETA && s.ic === 'video') { openVideoStudio(); return; }
+        if (s.ic === 'video') { openVideoStudio(); return; }
         startFeatureChat(s);
       });
       chips.appendChild(c);
@@ -3559,7 +3601,7 @@ async function sendChat(text, pic = null, docAtt = null, opts = {}) {
       return;
     }
     if (f.type === 'working') { showWork(tr('⏳ Sahbi prépare le résultat…')); return; }
-    if (f.type === 'jetons') { if (BETA) openJetons(); return; }
+    if (f.type === 'jetons') { openJetons(); return; }
     if (f.type === 'music') {
       work?.remove?.(); work = null; musicWin?.stop(); musicWin?.el.remove(); musicWin = null; musicBubble(f.url, f.title, f.lyrics);
       extra.push({ role: 'assistant', kind: 'music', content: f.title || 'Musique', id: f.id || null, lyrics: f.lyrics || '' });
@@ -4057,6 +4099,9 @@ async function initPlay() {
       playOk = true; playPrice = p.price || ''; playTrial = p.trial || '';
       const { purchases = [] } = await droidNative('owned');
       for (const x of purchases) await sendPlay(x.token, x.sku || cfg.payments.playSku);
+      // ⚡ Gettoni pagati ma non ancora accreditati (app chiusa durante il pagamento).
+      const items = await droidNative('ownedItems').catch(() => ({}));
+      for (const x of items?.purchases || []) if (/^sahbi_jetons/.test(x.sku)) await sendJetons('play', { token: x.token, sku: x.sku });
     } catch { /* Play Billing non disponibile */ }
     return;
   }
@@ -4073,6 +4118,7 @@ async function initPlay() {
   } catch { /* Play Billing non disponibile */ }
 }
 async function sendPlay(token, sku) {
+  if (/^sahbi_jetons/.test(String(sku || ''))) return sendJetons('play', { token, sku }); // ⚡ pacchetto di gettoni
   const r = await api('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ provider: 'googleplay', token, sku }) }).catch(() => null);
   const d = await r?.json().catch(() => ({})) || {};
   if (r?.ok) await refreshMe();
@@ -4117,6 +4163,7 @@ async function initApple() {
   } catch { /* StoreKit non disponibile */ }
 }
 async function sendApple(jws) {
+  if (/^sahbi_jetons/.test(jwsProduct(jws))) return sendJetons('apple', { jws }); // ⚡ pacchetto di gettoni
   const r = await api('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ provider: 'appstore', jws }) }).catch(() => null);
   const d = await r?.json().catch(() => ({})) || {};
   if (r?.ok) await refreshMe();

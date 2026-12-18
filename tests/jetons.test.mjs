@@ -51,3 +51,13 @@ const ev = { meta: { event_name: 'order_created', custom_data: { user_id: U, pac
 await jetonsFromOrder(ev); await jetonsFromOrder(ev);
 assert.equal(balance, 80);
 console.log('jetons OK');
+// Acquisti negli store: prodotto sconosciuto o JWS falso → rifiutato, niente gettoni.
+{
+  const { jetonsFromApple, jetonsFromPlay, packBySku } = await import('../api/_jetons.js');
+  assert.equal(packBySku('sahbi_jetons_80').n, 80);
+  const before = balance;
+  assert.equal((await jetonsFromApple(U, 'a.b.c')).ok, false);
+  assert.equal((await jetonsFromPlay(U, 'tok-123456789', 'sahbi_pro')).ok, false);
+  assert.equal(balance, before);
+  console.log('jetons store OK');
+}

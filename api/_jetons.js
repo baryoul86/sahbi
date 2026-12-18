@@ -4,12 +4,45 @@ import { env, json, fail, rpc, supabaseUrl, serviceHeaders, getPlan } from './_l
 
 export const COST = { kling: () => Number(env('JETONS_KLING', '20')), music: () => Number(env('JETONS_MUSIC', '4')) };
 // Prezzi mostrati (il prezzo vero è quello della variante su Lemon Squeezy / negli store).
+// sku = identificativo del prodotto "consumabile" su App Store Connect e Play Console (lo stesso nei due store).
 export const PACKS = () => [
-  { id: 'j20', n: 20, price: env('JETONS_PRICE_J20', '2,49 €'), variant: env('LEMONSQUEEZY_JETONS_J20') },
-  { id: 'j80', n: 80, price: env('JETONS_PRICE_J80', '7,29 €'), variant: env('LEMONSQUEEZY_JETONS_J80'), best: true },
-  { id: 'j200', n: 200, price: env('JETONS_PRICE_J200', '16,29 €'), variant: env('LEMONSQUEEZY_JETONS_J200') },
+  { id: 'j20', n: 20, price: env('JETONS_PRICE_J20', '2,49 €'), variant: env('LEMONSQUEEZY_JETONS_J20'), sku: env('JETONS_SKU_J20', 'sahbi_jetons_20') },
+  { id: 'j80', n: 80, price: env('JETONS_PRICE_J80', '7,29 €'), variant: env('LEMONSQUEEZY_JETONS_J80'), sku: env('JETONS_SKU_J80', 'sahbi_jetons_80'), best: true },
+  { id: 'j200', n: 200, price: env('JETONS_PRICE_J200', '16,29 €'), variant: env('LEMONSQUEEZY_JETONS_J200'), sku: env('JETONS_SKU_J200', 'sahbi_jetons_200') },
 ];
 export const packById = (id) => PACKS().find((p) => p.id === id) || null;
+export const packBySku = (sku) => PACKS().find((p) => p.sku === sku) || null;
+
+// 🍎 Pacchetto comprato con Apple: si controlla la firma di Apple, poi si accredita una volta sola per transazione.
+export async function jetonsFromApple(userId, jws) {
+  const { decodeAppleJws, appleBundle } = await import('./_apple.js');
+  let t; try { t = decodeAppleJws(jws); } catch { return { ok: false, code: 'bad_request', message: 'Achat Apple invalide.' }; }
+  const pack = packBySku(t.productId);
+  if (t.bundleId !== appleBundle() || !pack) return { ok: false, code: 'bad_request', message: 'Produit inconnu.' };
+  if (t.appAccountToken && String(t.appAccountToken).toLowerCase() !== String(userId).toLowerCase()) return { ok: false, code: 'taken', message: 'Cet achat est lié à un autre compte Sahbi.' };
+  if (t.revocationDate) return { ok: false, code: 'inactive', message: 'Cet achat a été remboursé.' };
+  const tx = String(t.transactionId || '');
+  if (!tx) return { ok: false, code: 'bad_request', message: 'Achat Apple invalide.' };
+  const b = await addJetons(userId, pack.n, `apple ${pack.id}`, `as_${tx}`);
+  if (b >= 0) await rpc('record_payment', { p_id: `as_${tx}`, p_user: userId, p_provider: t.environment === 'Production' ? 'appstore' : 'appstore_test', p_amount: t.environment === 'Production' ? Math.round(Number(t.price || 0) / 10) || null : 0, p_currency: String(t.currency || 'eur').toLowerCase() }).catch(() => {});
+  return { ok: true, balance: b >= 0 ? b : await getJetons(userId), added: b >= 0 ? pack.n : 0 };
+}
+
+// 🤖 Pacchetto comprato con Google Play: si controlla con l'API di Google, si accredita, poi si "consuma" (ricomprabile).
+export async function jetonsFromPlay(userId, token, sku) {
+  const pack = packBySku(String(sku || ''));
+  if (!pack || typeof token !== 'string' || token.length < 10 || token.length > 4000) return { ok: false, code: 'bad_request', message: 'Achat invalide.' };
+  const { google } = await import('./_play.js');
+  const path = `purchases/products/${encodeURIComponent(pack.sku)}/tokens/${encodeURIComponent(token)}`;
+  const p = await google(path);
+  if (Number(p.purchaseState) !== 0) return { ok: false, code: 'inactive', message: 'Le paiement n’est pas encore confirmé.' };
+  if (p.obfuscatedExternalAccountId && p.obfuscatedExternalAccountId !== userId) return { ok: false, code: 'taken', message: 'Cet achat est lié à un autre compte Sahbi.' };
+  const ref = `gp_${p.orderId || token.slice(0, 120)}`;
+  const b = await addJetons(userId, pack.n, `play ${pack.id}`, ref);
+  if (b >= 0) await rpc('record_payment', { p_id: ref, p_user: userId, p_provider: 'googleplay', p_amount: null, p_currency: 'eur' }).catch(() => {});
+  if (Number(p.consumptionState) !== 1) await google(`${path}:consume`, 'POST').catch((e) => console.error('Play consume', e.message));
+  return { ok: true, balance: b >= 0 ? b : await getJetons(userId), added: b >= 0 ? pack.n : 0 };
+}
 
 export async function getJetons(userId) {
   try {
@@ -19,7 +52,7 @@ export async function getJetons(userId) {
   } catch { return null; }
 }
 // -1 = non bastano; -2 = database non pronto.
-export const spendJetons = (userId, n, reason, ref) => rpc('spend_jetons', { p_user: userId, p_n: n, p_reason: reason, p_ref: ref }).catch(() => -2);
+export const spendJetons = (userId, n, reason, ref) => rpc('spend_jetons', { p_user: userId, p_n: n, p_reason: reason, p_ref: ref }).then((v) => (Number.isInteger(v) ? v : -2)).catch(() => -2);
 export const addJetons = (userId, n, reason, ref) => rpc('add_jetons', { p_user: userId, p_n: n, p_reason: reason, p_ref: ref });
 
 export const NO_JETONS = (need, have) => `Il te faut ${need} jetons ⚡ (tu en as ${Math.max(0, have | 0)}). Recharge tes jetons pour continuer.`;
@@ -32,14 +65,25 @@ export async function jetonsRoute(userId, request) {
     return json({
       balance: balance ?? 0, ready: balance !== null, pro: plan.pro,
       cost: { kling: COST.kling(), music: COST.music() },
-      packs: PACKS().map(({ id, n, price, best, variant }) => ({ id, n, price, best: !!best, buy: !!(variant && env('LEMONSQUEEZY_API_KEY')) })),
+      packs: PACKS().map(({ id, n, price, best, variant, sku }) => ({ id, n, price, best: !!best, sku, buy: !!(variant && env('LEMONSQUEEZY_API_KEY')) })),
       kling: !!(env('KLING_API_KEY') || (env('KLING_ACCESS_KEY') && env('KLING_SECRET_KEY'))),
     });
   }
-  if (q.get('jetons') !== 'buy') return fail('bad_request', 400, 'Demande invalide.');
+  const op = q.get('jetons');
+  let b = {}; try { b = await request.json(); } catch { /* vide */ }
+  // Acquisti negli store: si accreditano sempre (anche se il Pro è scaduto nel frattempo, l'utente ha pagato).
+  if (op === 'apple' || op === 'play') {
+    try {
+      const r = op === 'apple' ? await jetonsFromApple(userId, b.jws) : await jetonsFromPlay(userId, b.token, b.sku);
+      return r.ok ? json(r) : fail(r.code, r.code === 'taken' ? 409 : 400, r.message);
+    } catch (e) {
+      console.error('Jetons store', op, e.message);
+      return fail('upstream', 502, 'Le paiement n’a pas pu être confirmé. Réessaie dans un instant.');
+    }
+  }
+  if (op !== 'buy') return fail('bad_request', 400, 'Demande invalide.');
   const { pro } = await getPlan(userId);
   if (!pro) return fail('pro', 402, 'Les jetons sont réservés aux membres Sahbi Pro.');
-  let b = {}; try { b = await request.json(); } catch { /* vide */ }
   const pack = packById(String(b.pack || ''));
   if (!pack) return fail('bad_request', 400, 'Pack inconnu.');
   if (!pack.variant || !env('LEMONSQUEEZY_API_KEY')) return fail('unavailable', 503, 'L’achat de jetons arrive très bientôt.');

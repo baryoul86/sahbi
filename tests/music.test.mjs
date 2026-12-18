@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 // 🎵 Musica: Pro → deAPI crea il brano, Sahbi lo copia nella galleria e lo manda al telefono; gratuiti → messaggio Pro.
 Object.assign(process.env, { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 'k', OPENAI_API_KEY: 'sk-test', DEAPI_API_KEY: 'deapi-test', MEMORY_ENABLED: 'false' });
+let jet = -1;
 const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
 const args = { title: 'Nour', caption: 'raï, festive, mandole, darbuka, male vocals, 110 bpm', lyrics: '[verse]\nYa layla\n[chorus]\nNour nour', duration: 500, vocal_language: 'ar' };
 let pro = true, sent = null, uploaded = null, tools = [], credit = 9, choice = null, imgCalled = false;
@@ -8,6 +9,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (url.startsWith('https://sb.test/auth/v1/user')) return J({ id: '11111111-1111-4111-8111-111111111111' });
   if (url.includes('/rpc/get_profile')) return J(pro ? { pro_until: '2099-01-01' } : {});
   if (url.includes('/rpc/use_music_credit')) return J(credit);
+  if (url.includes('/rpc/spend_jetons')) return J(jet);
   if (url.includes('/rpc/')) return J(5);
   if (url === 'https://api.deapi.ai/api/v2/audio/music') { sent = Object.fromEntries(opt.body.entries()); assert.equal(opt.headers.authorization, 'Bearer deapi-test'); return J({ data: { request_id: 'job-1' } }); }
   if (url === 'https://api.deapi.ai/api/v2/jobs/job-1') return J({ data: { status: 'done', result_url: 'https://cdn.deapi.test/x.mp3' } });
@@ -31,7 +33,9 @@ assert.equal(uploaded, 'audio/mpeg');
 const fr = [...out.matchAll(/\u001e([^\u001e]*)\u001e/g)].map((m) => JSON.parse(m[1]));
 const mu = fr.find((f) => f.type === 'music'); assert.ok(mu && mu.title === 'Nour' && /sign/.test(mu.url), JSON.stringify(fr));
 // Limite del mese finito.
-credit = -1; out = await (await POST(req())).text(); assert.match(out, /toutes tes musiques/);
+credit = -1; out = await (await POST(req())).text(); assert.match(out, /Il te faut 4 jetons/); assert.match(out, /"type":"jetons"/);
+// Musiche del mese finite ma con gettoni: il brano si crea (4 gettoni).
+jet = 16; sent = null; out = await (await POST(req())).text(); assert.ok(sent, 'brano con i gettoni'); jet = -1; credit = 9;
 // Gratuiti: niente brano.
 pro = false; sent = null; credit = 9; out = await (await POST(req())).text();
 assert.equal(sent, null); assert.match(out, /Sahbi Pro/);
