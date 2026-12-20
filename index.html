@@ -543,12 +543,65 @@ a.s-row[hidden]{display:none}
 .voice .vb .end{background:var(--danger);border-color:var(--danger);color:#fff}
 /* Stampa (CV, lettere, fiches in PDF) */
 #printArea{display:none}
+/* ✍️ Documenti e firme */
+.dstudio{position:fixed;inset:0;z-index:19;background:var(--night);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.ds-head{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.ds-ic{width:44px;height:44px;border-radius:12px;border:0;background:var(--panel);color:var(--fg);display:grid;place-items:center;flex:none}
+.ds-t{flex:1;min-width:0}.ds-t h2{margin:0;font-family:var(--brand);font-size:21px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-t small{color:var(--muted);font-size:12px}
+.ds-view{flex:1;min-height:0;display:flex;flex-direction:column}.ds-view[hidden]{display:none}
+.ds-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ds-foot{padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;gap:10px}
+.ds-foot .cta{flex:2}.ds-foot .ghost{flex:1}
+.ds-ask{display:flex;gap:8px;align-items:flex-end;border:1.5px solid var(--line);border-radius:16px;padding:6px 6px 6px 12px;background:var(--panel)}
+.ds-ask textarea{flex:1;border:0;background:transparent;font:15px var(--body);color:var(--fg);resize:none;min-height:44px;max-height:140px;padding:10px 0}
+.ds-ask button{width:44px;height:44px;border-radius:12px;border:0;background:var(--mint);color:var(--mint-ink);display:grid;place-items:center;flex:none;font-size:20px}
+.ds-lbl{font-weight:600;font-size:15px}
+.ds-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ds-kind{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--night);color:var(--fg);text-align:left;font-family:var(--body);min-height:84px}
+.ds-kind[aria-pressed="true"]{border:2px solid var(--mint);background:var(--panel)}
+.ds-kind .e{font-size:20px}.ds-kind b{font-size:14px;font-weight:600}.ds-kind small{font-size:12px;color:var(--muted)}
+.ds-note{background:var(--panel);border-radius:14px;padding:12px 14px;font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+.ds-list{display:flex;flex-direction:column;gap:8px}
+.ds-item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--night);color:var(--fg);text-align:left;font-family:var(--body)}
+.ds-item b{flex:1;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-item small{font-size:12px;color:var(--muted)}
+.ds-paper{background:#fff;color:#1B2A24;border-radius:10px;box-shadow:0 2px 12px rgba(15,46,36,.12);padding:22px 20px;font:13.5px/1.6 Georgia,'Times New Roman',serif;overflow-wrap:anywhere}
+.ds-paper [contenteditable]{outline:none;border-radius:4px}.ds-paper [contenteditable]:focus{background:#F2F7F4}
+.ds-paper .meta{font:11.5px/1.4 var(--body);color:#4D675C;margin:0 0 10px}
+.ds-paper h1{font:700 16px/1.3 var(--body);text-align:center;letter-spacing:.03em;margin:12px 0}
+.ds-paper h2{font:700 13px/1.3 var(--body);text-transform:uppercase;letter-spacing:.05em;color:#187A4F;border-bottom:1px solid #D3E3DA;padding-bottom:3px;margin:14px 0 6px}
+.ds-paper p{margin:0 0 8px}.ds-paper li{margin:0 0 4px 18px}
+.ds-paper mark{background:#FFE9A8;color:#5A4300;border-radius:3px;padding:0 2px}
+.ds-sigs{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:12px}
+.ds-sigbox{width:160px;min-height:70px;border:1.5px dashed #2FAE74;border-radius:10px;display:grid;place-items:center;background:#F2F7F4;color:#187A4F;font:600 12px var(--body);padding:4px;text-align:center}
+.ds-sigbox img{max-width:150px;max-height:62px}.ds-sigbox small{display:block;color:#4D675C;font-weight:400;font-size:10.5px}
+.ds-tabs{display:flex;gap:8px}.ds-tabs button{flex:1;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--night);color:var(--fg);font:600 14px var(--body)}
+.ds-tabs button[aria-pressed="true"]{border:2px solid var(--mint);background:var(--panel)}
+.ds-pad{position:relative;height:240px;border-radius:18px;border:1.5px solid var(--line);background:#FBFDFC;touch-action:none}
+.ds-pad canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:18px}
+.ds-pad .hint{position:absolute;left:14px;bottom:10px;font-size:12px;color:#4D675C;pointer-events:none}
+.ds-pad .clr{position:absolute;right:10px;top:10px;height:36px;padding:0 12px;border-radius:10px;border:1px solid #D3E3DA;background:#fff;color:#0F2E24;font:13px var(--body)}
+.ds-pad input{position:absolute;left:14px;right:14px;top:14px;height:44px;border:1.5px solid #D3E3DA;border-radius:12px;padding:0 12px;font:15px var(--body);color:#0F2E24;background:#fff}
+.ds-check{display:flex;gap:10px;align-items:center;font-size:14px}.ds-check input{width:22px;height:22px;accent-color:var(--mint);flex:none}
+.ds-card{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--panel)}
+.ds-card b{display:block;font-size:15px}.ds-card small{font-size:13px;color:var(--muted)}
+.ds-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ds-acts button{height:68px;border-radius:16px;border:1.5px solid var(--line);background:var(--night);color:var(--fg);font:600 13px var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ds-acts .e{font-size:20px}
+.ds-other{border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ds-other input{height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:15px var(--body);color:var(--fg);background:var(--night)}
+.ds-link{font-size:13px;word-break:break-all;background:var(--panel);border-radius:10px;padding:10px;user-select:all}
 @media print{
   body > *:not(#printArea){display:none !important}
   #printArea{display:block;color:#000;background:#fff;font:12pt/1.45 Georgia,'Times New Roman',serif;padding:0}
   #printArea h1{font:700 20pt/1.2 Arial,sans-serif;margin:0 0 6pt}
   #printArea h2{font:700 12pt/1.3 Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #2FAE74;padding-bottom:2pt;margin:14pt 0 6pt}
   #printArea p{margin:0 0 6pt}
+  #printArea .dsp .meta{font:9.5pt/1.4 Arial,sans-serif;color:#444;margin-bottom:10pt}
+  #printArea .dsp h1{text-align:center;font-size:16pt;margin:14pt 0}
+  #printArea .dsp li{margin:0 0 3pt 14pt}
+  #printArea .dsp .sigs{display:flex;justify-content:flex-end;gap:24pt;margin-top:18pt;break-inside:avoid}
+  #printArea .dsp .sig{text-align:center;font:9.5pt/1.3 Arial,sans-serif}#printArea .dsp .sig img{max-width:170pt;max-height:70pt;display:block;margin:0 auto 3pt}
+  #printArea .dsp .foot{margin-top:22pt;font:8pt/1.3 Arial,sans-serif;color:#666;border-top:.5pt solid #ccc;padding-top:4pt}
   #printArea .ivp{font:10.5pt/1.4 Arial,sans-serif}
   #printArea .ivp .top{display:flex;justify-content:space-between;gap:20pt;margin-bottom:18pt}
   #printArea .ivp .who b{font-size:12pt}#printArea .ivp .title{font:700 20pt/1.1 Arial,sans-serif;color:#1f8a4c;text-align:right}
@@ -843,6 +896,52 @@ html[lang=ar] body{line-height:1.7}
   </div>
 </section>
 
+<section class="dstudio" id="docStudio" hidden role="dialog" aria-modal="true" aria-labelledby="dsTitle">
+  <div class="ds-head">
+    <button class="ds-ic" id="dsBack" type="button" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="ds-t"><h2 id="dsTitle">Documents</h2><small id="dsSub">Sahbi remplit, tu signes, PDF prêt</small></div>
+  </div>
+  <div class="ds-view" id="dsPick">
+    <div class="ds-body">
+      <div class="ds-ask"><label for="dsAsk" class="sr">Demande à Sahbi</label><textarea id="dsAsk" rows="1" maxlength="3000" placeholder="Ex. : une attestation de travail pour Karim, couturier depuis mars 2025"></textarea><button id="dsGo" type="button" aria-label="Créer le document">➜</button></div>
+      <div class="ds-lbl">Ou choisis un modèle</div>
+      <div class="ds-kinds" id="dsKinds"></div>
+      <div id="dsMineBox" hidden><div class="ds-lbl" style="margin-bottom:8px">Mes documents</div><div class="ds-list" id="dsMine"></div></div>
+      <p class="ds-note">Signature électronique simple : valable pour devis, contrats entre particuliers, reçus et attestations. Ne remplace pas un notaire ni les démarches officielles.</p>
+    </div>
+  </div>
+  <div class="ds-view" id="dsDoc" hidden>
+    <div class="ds-body">
+      <article class="ds-paper" id="dsPaper" dir="auto"></article>
+      <p class="ds-note" id="dsDocNote">Touche un texte pour le modifier. Les parties en jaune sont à compléter.</p>
+    </div>
+    <div class="ds-foot"><button class="ghost" id="dsSkip" type="button">Sans signer</button><button class="cta" id="dsToSign" type="button">✍️ Signer</button></div>
+  </div>
+  <div class="ds-view" id="dsSign" hidden>
+    <div class="ds-body">
+      <div class="ds-tabs"><button type="button" id="dsDraw" aria-pressed="true">Dessiner</button><button type="button" id="dsType" aria-pressed="false">Taper mon nom</button></div>
+      <div class="ds-pad"><canvas id="dsCanvas" aria-label="Zone de signature"></canvas><input id="dsName" hidden placeholder="Ton nom et prénom" autocomplete="name"><span class="hint" id="dsHint">Signe avec ton doigt dans le cadre</span><button class="clr" id="dsClear" type="button">Effacer</button></div>
+      <button class="ghost" id="dsUseSaved" type="button" hidden>Utiliser ma signature enregistrée</button>
+      <label class="ds-check"><input type="checkbox" id="dsKeep" checked> Garder ma signature sur ce téléphone</label>
+    </div>
+    <div class="ds-foot" style="flex-direction:column;gap:6px"><button class="cta" id="dsValidate" type="button">Valider la signature</button><small style="text-align:center;color:var(--muted);font-size:12px">La date, l’heure et ton compte Sahbi sont enregistrés avec la signature.</small></div>
+  </div>
+  <div class="ds-view" id="dsDone" hidden>
+    <div class="ds-body">
+      <div class="ds-card"><div style="font-size:34px" aria-hidden="true">📄</div><div style="flex:1;min-width:0"><b id="dsDoneTitle" dir="auto"></b><small id="dsDoneSub"></small></div></div>
+      <div class="ds-acts"><button type="button" id="dsPdf"><span class="e" aria-hidden="true">⬇️</span>PDF</button><button type="button" id="dsMail"><span class="e" aria-hidden="true">✉️</span>E-mail</button><button type="button" id="dsWa"><span class="e" aria-hidden="true">💬</span>WhatsApp</button></div>
+      <div class="ds-other">
+        <div class="ds-lbl">Faire signer une autre personne</div>
+        <div style="font-size:13px;color:var(--muted)">Sahbi crée un lien sécurisé. La personne signe depuis son téléphone, sans compte, et vous avez tous les deux le PDF signé.</div>
+        <label for="dsWho" style="font-size:13px;font-weight:600">Nom de la personne</label>
+        <input id="dsWho" autocomplete="off">
+        <button class="cta" id="dsShare" type="button">Envoyer le lien de signature</button>
+        <div id="dsLinkBox" hidden><div class="ds-link" id="dsLink"></div><div id="dsOtherState" style="font-size:13px;margin-top:8px"></div><button class="ghost" id="dsRefresh" type="button" style="margin-top:8px;width:100%">Actualiser</button></div>
+      </div>
+      <button class="ghost" id="dsEdit" type="button">Modifier le document</button>
+    </div>
+  </div>
+</section>
 <section class="sheet" id="langSheet" hidden role="dialog" aria-modal="true" aria-labelledby="langTitle">
   <div class="col">
     <h2 id="langTitle">Langue de l’application</h2>
@@ -2896,7 +2995,7 @@ const SHORTCUTS = [
   { ic: 'teach', i: '🎓', t: 'Prof de langues', d: 'Darija marocaine, algérienne, tunisienne… et toutes les langues', mode: 'teacher', h: 'Salam ! Je suis Sahbi Prof 🎓\n\nAvec moi tu apprends en t’amusant : petites leçons de 5 minutes, mots de la vie de tous les jours, quiz et mini-dialogues.\n\nChoisis d’abord la langue que tu parles, puis celle que tu veux apprendre.' },
   { ic: 'coach', i: '⚖️', t: 'Coach minceur', d: 'Perdre du poids sainement, cuisine du Maghreb', mode: 'coach', h: 'Salam ! Je suis ton coach minceur ⚖️\n\nOn va perdre du poids sainement, sans régime extrême et avec la cuisine de chez nous (couscous, tajine, harira… avec les bonnes portions).\n\nPour te faire ton programme, dis-moi : ton âge, ta taille, ton poids, ton objectif, et ce que tu manges en général dans une journée.\n\n(Je ne remplace pas un médecin.)' },
   { ic: 'bac', i: '🎓', t: 'Aide au Bac', d: 'Quiz, fiches, exercices', bac: true },
-  { ic: 'cv', i: '📄', t: 'Mon CV', d: 'Un CV clair et pro', p: 'Aide-moi à écrire mon CV. Voici mon parcours : ' },
+  { ic: 'docs', icon3d: 'cv', i: '✍️', t: 'Documents & signatures', d: 'CV, attestations, contrats…' },
   { ic: 'mail', i: '✉️', t: 'Lettre administrative', d: 'Mairie, banque, employeur', p: 'Écris une lettre administrative pour ' },
   { ic: 'tr', i: '🌍', t: 'Traduire', d: 'Darija ↔ français ↔ arabe', p: 'Traduis en français : ' },
   { ic: 'photo', i: '📷', t: 'Transformer une photo', d: 'Cartoon, anime, 3D…', photo: true },
@@ -2942,7 +3041,7 @@ function render() {
       const c = el('button', 'sc'); c.type = 'button';
       const ic = el('i', 'sc-ic', s.ic ? '' : s.i || ''); ic.setAttribute('aria-hidden', 'true');
       const I = SC_ICONS[s.ic];
-      if (BETA && IC3D.has(s.ic)) { ic.classList.add('sc-3d'); const im = el('img'); im.src = `/ic3d/${s.ic}.webp`; im.alt = ''; im.width = 48; im.height = 48; im.loading = 'lazy'; ic.appendChild(im); }
+      if (BETA && IC3D.has(s.icon3d || s.ic)) { ic.classList.add('sc-3d'); const im = el('img'); im.src = `/ic3d/${s.icon3d || s.ic}.webp`; im.alt = ''; im.width = 48; im.height = 48; im.loading = 'lazy'; ic.appendChild(im); }
       else if (I) { const [a, b] = I.g.split(','); ic.classList.add('sc-svg'); ic.style.background = `linear-gradient(135deg, ${a}, ${b})`; ic.innerHTML = I.raw ? `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">${I.raw}</svg>` : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I.p}</svg>`; }
       const tx = el('div', 'sc-tx'); tx.append(el('b', '', s.t), el('span', '', s.d));
       c.append(ic, tx);
@@ -2963,6 +3062,7 @@ function render() {
         if (s.mode) { startModeChat(s.mode, `${s.i} ${tr(s.t)}`, null, tr(s.h)); if (s.mode === 'business') socialChips(); return; }
         if (s.game) { { const g = tr('Salam ! On crée ton jeu ou ton application 🎮📱\n\nDis-moi ce que tu veux, par exemple : « un jeu de moto où on évite les voitures », « un quiz sur le Maroc », « une appli de menu pour mon restaurant ».\n\nJe le crée, tu y joues tout de suite dans l’aperçu, on l’améliore ensemble… puis avec « 📱 App Android » j’en fais une vraie application à publier sur ton compte Google Play.'); startModeChat('website', tr('🎮 Mon jeu / mon appli'), g, g); gameChips(); } return; }
         if (s.website) { showSites(); return; }
+        if (s.ic === 'docs') { openDocs(); return; }
         startFeatureChat(s);
       });
       chips.appendChild(c);
@@ -4293,6 +4393,237 @@ $('form').addEventListener('submit', async (e) => {
 });
 
 function toast(t) { if (/(erreur|error|impossible|échou|خطأ)/i.test(String(t))) noteErr(`toast: ${t}`); const x = $('toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { x.hidden = true; }, 3000); }
+// ---------- ✍️ Documenti e firme ----------
+const DOC_KINDS = [
+  ['cv', '📄', 'Mon CV', 'Clair et pro', 'Ton nom, ton métier, tes expériences, tes études, tes langues…'],
+  ['honneur', '🖊️', 'Déclaration sur l’honneur', 'Pour une administration', 'Qui déclare quoi, et pour quel organisme…'],
+  ['travail', '💼', 'Attestation de travail', 'Pour un salarié', 'Nom du salarié, poste, date d’entrée, type de contrat…'],
+  ['location', '🏠', 'Contrat de location', 'Logement ou local', 'Bailleur, locataire, adresse du bien, loyer, durée…'],
+  ['procuration', '🤝', 'Procuration', 'Agir à ta place', 'Qui donne pouvoir à qui, pour faire quoi, jusqu’à quand…'],
+  ['recu', '🧾', 'Reçu de paiement', 'Argent reçu', 'Qui a payé, combien, pour quoi, en quelle date…'],
+  ['service', '🛠️', 'Contrat de service', 'Toi et ton client', 'Le client, la mission, le prix, les délais…'],
+  ['demission', '✉️', 'Lettre de démission', 'Simple et polie', 'Ton employeur, ton poste, la date de fin souhaitée…'],
+  ['libre', '✨', 'Document libre', 'Décris-le à Sahbi', 'Décris le document dont tu as besoin…'],
+];
+let ds = { doc: null, kind: 'libre', view: 'pick', mode: 'draw', drawn: false, busy: false };
+const DS_TITLE = { pick: 'Documents', doc: '', sign: 'Ta signature', done: 'Document signé' };
+function dsShow(v) {
+  ds.view = v;
+  for (const k of ['pick', 'doc', 'sign', 'done']) $(`ds${k[0].toUpperCase()}${k.slice(1)}`).hidden = k !== v;
+  $('dsTitle').textContent = v === 'doc' ? (ds.doc?.title || tr('Document')) : v === 'done' && !ds.doc?.owner_sig ? tr('Document prêt') : tr(DS_TITLE[v]);
+  $('dsSub').textContent = v === 'pick' ? tr('Sahbi remplit, tu signes, PDF prêt') : '';
+  $('dsSub').hidden = v !== 'pick';
+  if (v === 'sign') setTimeout(dsInitPad, 30);
+}
+function dsKinds() {
+  const box = $('dsKinds'); box.textContent = '';
+  for (const [id, e, t, d, ph] of DOC_KINDS) {
+    const b = el('button', 'ds-kind'); b.type = 'button'; b.setAttribute('aria-pressed', String(ds.kind === id && id !== 'libre'));
+    b.append(el('span', 'e', e), el('b', '', tr(t)), el('small', '', tr(d)));
+    b.addEventListener('click', () => { ds.kind = id; $('dsAsk').placeholder = tr(ph); dsKinds(); $('dsAsk').focus(); });
+    box.appendChild(b);
+  }
+}
+async function dsLoadMine() {
+  try {
+    const r = await api('/api/library?docs=list'); if (!r.ok) return;
+    const { docs = [] } = await r.json(); const box = $('dsMine'); box.textContent = '';
+    $('dsMineBox').hidden = !docs.length;
+    for (const d of docs.slice(0, 12)) {
+      const b = el('button', 'ds-item'); b.type = 'button';
+      const t = el('b', '', d.title || tr('Document')); t.dir = 'auto'; t.dataset.noi18n = '';
+      const st = d.signer_signed_at ? tr('✅ Signé par {n}', { n: d.signer_name || '' }) : d.signer_name ? tr('⏳ En attente de {n}', { n: d.signer_name }) : d.owner_signed_at ? tr('✍️ Signé') : tr('Brouillon');
+      b.append(t, el('small', '', st));
+      b.addEventListener('click', () => dsOpen(d.id));
+      box.appendChild(b);
+    }
+  } catch { /* rete */ }
+}
+function openDocs() {
+  closeAll(); ds.doc = null; ds.kind = 'libre';
+  $('docStudio').hidden = false; dsKinds(); dsShow('pick'); dsLoadMine();
+}
+$('dsBack').addEventListener('click', () => {
+  if (ds.view === 'sign') return dsShow('doc');
+  if (ds.view === 'doc' || ds.view === 'done') { dsShow('pick'); dsLoadMine(); return; }
+  $('docStudio').hidden = true;
+});
+$('dsAsk').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.target.style.height = `${Math.min(140, e.target.scrollHeight)}px`; });
+$('dsGo').addEventListener('click', dsMake);
+async function dsMake() {
+  if (ds.busy) return;
+  const prompt = $('dsAsk').value.trim();
+  if (!prompt && ds.kind === 'libre') { toast(tr('Dis à Sahbi quel document tu veux.')); $('dsAsk').focus(); return; }
+  ds.busy = true; ds.doc = null;
+  const paper = $('dsPaper'); paper.textContent = tr('✍️ Sahbi écrit ton document…'); dsShow('doc'); $('dsTitle').textContent = tr('Un instant…');
+  try {
+    const r = await api('/api/library?docs=make', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: ds.kind, prompt }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.doc) { toast(d.message || tr('Sahbi n’a pas pu préparer le document. Réessaie.')); if (d.error === 'limit') openSheet(); dsShow('pick'); return; }
+    ds.doc = d.doc; $('dsAsk').value = ''; dsRender(); dsShow('doc');
+  } catch { toast(tr('Sahbi n’a pas pu préparer le document. Réessaie.')); dsShow('pick'); }
+  finally { ds.busy = false; }
+}
+async function dsOpen(id) {
+  try {
+    const r = await api(`/api/library?docs=get&id=${encodeURIComponent(id)}`); const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.doc) { toast(d.message || tr('Document introuvable.')); return; }
+    ds.doc = d.doc; dsRender();
+    if (ds.doc.owner_sig || ds.doc.sign_url) { dsDone(); } else dsShow('doc');
+  } catch { toast(tr('Document introuvable.')); }
+}
+// Il testo: [À COMPLÉTER] in giallo; ogni blocco si modifica toccandolo.
+function dsFill(node, text) {
+  node.textContent = '';
+  String(text).split(/(\[À COMPLÉTER\])/).forEach((part) => { if (!part) return; node.appendChild(part === '[À COMPLÉTER]' ? el('mark', '', part) : document.createTextNode(part)); });
+}
+function dsRender() {
+  const paper = $('dsPaper'); paper.textContent = ''; paper.dataset.noi18n = '';
+  let ul = null;
+  for (const b of ds.doc.blocks || []) {
+    const tag = b.t === 'meta' ? 'div' : b.t;
+    const n = el(tag, b.t === 'meta' ? 'meta' : ''); n.dataset.t = b.t; n.contentEditable = 'true'; n.spellcheck = false; n.dir = 'auto';
+    dsFill(n, b.x);
+    if (b.t === 'li') { if (!ul) { ul = el('ul'); ul.style.margin = '0 0 8px'; ul.style.padding = '0'; paper.appendChild(ul); } ul.appendChild(n); }
+    else { ul = null; paper.appendChild(n); }
+  }
+  const sigs = el('div', 'ds-sigs');
+  const mine = el('button', 'ds-sigbox'); mine.type = 'button';
+  if (ds.doc.owner_sig) { const im = el('img'); im.src = ds.doc.owner_sig; im.alt = tr('Ta signature'); mine.appendChild(im); } else mine.textContent = tr('Signature ici');
+  mine.addEventListener('click', () => dsShow('sign'));
+  if (ds.doc.signer_sig) { const o = el('div', 'ds-sigbox'); const im = el('img'); im.src = ds.doc.signer_sig; im.alt = ''; o.append(im, el('small', '', ds.doc.signer_name || '')); sigs.appendChild(o); }
+  sigs.appendChild(mine); paper.appendChild(sigs);
+}
+function dsBlocks() { return [...$('dsPaper').querySelectorAll('[data-t]')].map((n) => ({ t: n.dataset.t, x: n.innerText.trim() })).filter((b) => b.x); }
+let dsSaveT = null;
+$('dsPaper').addEventListener('input', () => { clearTimeout(dsSaveT); dsSaveT = setTimeout(dsSave, 1200); });
+async function dsSave(extra = {}) {
+  if (!ds.doc) return null;
+  clearTimeout(dsSaveT);
+  const body = { id: ds.doc.id, ...(ds.view === 'doc' || extra.blocks ? { blocks: dsBlocks() } : {}), ...extra };
+  const h1 = body.blocks?.find((b) => b.t === 'h1'); if (h1) body.title = h1.x;
+  try {
+    const r = await api('/api/library?docs=save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.doc) { ds.doc = { ...ds.doc, ...d.doc }; return ds.doc; }
+    toast(d.message || tr('Enregistrement impossible.'));
+  } catch { toast(tr('Enregistrement impossible.')); }
+  return null;
+}
+$('dsToSign').addEventListener('click', async () => { await dsSave({ blocks: dsBlocks() }); dsShow('sign'); });
+$('dsSkip').addEventListener('click', async () => { await dsSave({ blocks: dsBlocks() }); dsDone(); });
+$('dsEdit').addEventListener('click', () => { dsRender(); dsShow('doc'); });
+
+// Firma: dito sul riquadro, oppure nome scritto in corsivo.
+function dsInitPad() {
+  const c = $('dsCanvas'), r = c.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineWidth = 2.8; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0F2E24';
+  ds.drawn = false;
+  let saved = null; try { saved = localStorage.getItem('sahbi-sig'); } catch { /* privato */ }
+  $('dsUseSaved').hidden = !saved;
+  dsMode(ds.mode);
+}
+function dsMode(m) {
+  ds.mode = m;
+  $('dsDraw').setAttribute('aria-pressed', String(m === 'draw')); $('dsType').setAttribute('aria-pressed', String(m === 'type'));
+  $('dsName').hidden = m !== 'type'; $('dsHint').textContent = m === 'type' ? tr('Ta signature apparaît ici') : tr('Signe avec ton doigt dans le cadre');
+  dsClear(); if (m === 'type') { $('dsName').focus(); dsTyped(); }
+}
+function dsClear() { const c = $('dsCanvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height); ds.drawn = false; }
+function dsTyped() {
+  dsClear(); const name = $('dsName').value.trim(); if (!name) return;
+  const c = $('dsCanvas'), g = c.getContext('2d'), w = c.getBoundingClientRect().width;
+  let size = 46; g.fillStyle = '#0F2E24'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  do { g.font = `italic ${size}px "Segoe Script","Brush Script MT","Snell Roundhand",cursive`; size -= 2; } while (g.measureText(name).width > w - 40 && size > 18);
+  g.fillText(name, w / 2, 150); ds.drawn = true;
+}
+$('dsName').addEventListener('input', dsTyped);
+$('dsDraw').addEventListener('click', () => dsMode('draw'));
+$('dsType').addEventListener('click', () => dsMode('type'));
+$('dsClear').addEventListener('click', () => { if (ds.mode === 'type') $('dsName').value = ''; dsClear(); });
+{
+  const c = $('dsCanvas'); let last = null;
+  const pt = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', (e) => { if (ds.mode !== 'draw') return; c.setPointerCapture(e.pointerId); last = pt(e); const g = c.getContext('2d'); g.beginPath(); g.arc(last[0], last[1], 1.2, 0, 7); g.fillStyle = '#0F2E24'; g.fill(); ds.drawn = true; e.preventDefault(); });
+  c.addEventListener('pointermove', (e) => { if (!last) return; const p = pt(e), g = c.getContext('2d'); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; ds.drawn = true; });
+  const up = () => { last = null; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+}
+// Solo la parte disegnata, ritagliata e ridotta (PNG leggero).
+function dsSigData() {
+  const c = $('dsCanvas'), g = c.getContext('2d'), { width: W, height: H } = c, px = g.getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (px[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const pad = 8; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad);
+  const s = Math.min(1, 480 / (x1 - x0)), o = document.createElement('canvas'); o.width = Math.round((x1 - x0) * s); o.height = Math.round((y1 - y0) * s);
+  o.getContext('2d').drawImage(c, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+  return o.toDataURL('image/png');
+}
+$('dsUseSaved').addEventListener('click', async () => { let s = null; try { s = localStorage.getItem('sahbi-sig'); } catch { /* */ } if (s) await dsSign(s); });
+$('dsValidate').addEventListener('click', async () => {
+  if (!ds.drawn) { toast(tr('Signe dans le cadre avant de valider.')); return; }
+  const sig = dsSigData(); if (!sig) { toast(tr('Signe dans le cadre avant de valider.')); return; }
+  if ($('dsKeep').checked) { try { localStorage.setItem('sahbi-sig', sig); } catch { /* pieno */ } }
+  await dsSign(sig);
+});
+async function dsSign(sig) {
+  const b = $('dsValidate'); b.disabled = true;
+  const d = await dsSave({ sig });
+  b.disabled = false;
+  if (d) { dsRender(); dsDone(); toast(tr('✍️ Document signé !')); }
+}
+function dsDone() {
+  const d = ds.doc; $('dsDoneTitle').textContent = d.title || tr('Document');
+  const when = d.owner_signed_at ? new Date(d.owner_signed_at).toLocaleString(document.documentElement.lang || 'fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  $('dsDoneSub').textContent = d.owner_sig ? tr('Signé par toi · {d}', { d: when }) : tr('Pas encore signé');
+  $('dsWho').value = d.signer_name || '';
+  dsLinkState(); dsShow('done');
+}
+function dsLinkState() {
+  const d = ds.doc; $('dsLinkBox').hidden = !d.sign_url;
+  if (!d.sign_url) return;
+  $('dsLink').textContent = d.sign_url;
+  $('dsOtherState').textContent = d.signer_signed_at ? tr('✅ {n} a signé le document.', { n: d.signer_name || '' }) : tr('⏳ En attente de la signature de {n}.', { n: d.signer_name || '' });
+}
+$('dsShare').addEventListener('click', async () => {
+  const name = $('dsWho').value.trim(); if (!name) { toast(tr('Écris le nom de la personne qui doit signer.')); $('dsWho').focus(); return; }
+  try {
+    const r = await api('/api/library?docs=share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ds.doc.id, name }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.doc) { toast(d.message || tr('Lien impossible à créer.')); return; }
+    ds.doc = { ...ds.doc, ...d.doc }; dsLinkState();
+    const text = tr('Bonjour {n}, merci de signer ce document : {u}', { n: name, u: d.doc.sign_url });
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch { /* annullato */ } }
+    try { await navigator.clipboard.writeText(d.doc.sign_url); toast(tr('Lien copié ✅')); } catch { /* */ }
+  } catch { toast(tr('Lien impossible à créer.')); }
+});
+$('dsRefresh').addEventListener('click', async () => { if (ds.doc) { const id = ds.doc.id; await dsOpen(id); } });
+function dsText() { return (ds.doc.blocks || []).map((b) => (b.t === 'li' ? `• ${b.x}` : b.x)).join('\n\n'); }
+$('dsMail').addEventListener('click', () => { location.href = `mailto:?subject=${encodeURIComponent(ds.doc.title || '')}&body=${encodeURIComponent(`${dsText()}${ds.doc.sign_url ? `\n\n${ds.doc.sign_url}` : ''}`)}`; });
+$('dsWa').addEventListener('click', () => { const t = ds.doc.sign_url && !ds.doc.signer_signed_at ? tr('Bonjour, merci de signer ce document : {u}', { u: ds.doc.sign_url }) : `${ds.doc.title}\n\n${dsText()}`; window.open(`https://wa.me/?text=${encodeURIComponent(t.slice(0, 3500))}`, '_blank', 'noopener'); });
+$('dsPdf').addEventListener('click', () => printDocument(ds.doc));
+function printDocument(d) {
+  const area = $('printArea'); area.replaceChildren(); area.dataset.noi18n = '';
+  area.dir = /[\u0590-\u08FF]/.test((d.blocks || []).map((b) => b.x).join(' ').slice(0, 400)) ? 'rtl' : 'ltr'; area.lang = '';
+  const w = el('div', 'dsp'); let ul = null;
+  for (const b of d.blocks || []) {
+    if (b.t === 'li') { if (!ul) { ul = el('ul'); w.appendChild(ul); } ul.appendChild(el('li', '', b.x)); continue; }
+    ul = null; w.appendChild(el(b.t === 'meta' ? 'div' : b.t, b.t === 'meta' ? 'meta' : '', b.x));
+  }
+  const fmt = (x) => (x ? new Date(x).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '');
+  if (d.owner_sig || d.signer_sig) {
+    const sg = el('div', 'sigs');
+    if (d.signer_sig) { const s1 = el('div', 'sig'); const im = el('img'); im.src = d.signer_sig; im.alt = ''; s1.append(im, el('div', '', d.signer_name || ''), el('div', '', fmt(d.signer_signed_at))); sg.appendChild(s1); }
+    if (d.owner_sig) { const s2 = el('div', 'sig'); const im = el('img'); im.src = d.owner_sig; im.alt = ''; s2.append(im, el('div', '', fmt(d.owner_signed_at))); sg.appendChild(s2); }
+    w.appendChild(sg);
+    w.appendChild(el('div', 'foot', `Signature électronique simple réalisée avec Sahbi (sahbi.bond) · Réf. ${String(d.id || '').slice(0, 8).toUpperCase()}`));
+  }
+  area.appendChild(w);
+  toast(tr('Choisis « Enregistrer en PDF » dans la fenêtre d’impression.'));
+  setTimeout(() => window.print(), 300);
+}
+
 function closeAll() { $('scrim').hidden = true; $('drawer').hidden = true; $('sheet').hidden = true; $('bacSheet').hidden = true; $('prayerSheet').hidden = true; $('supSheet').hidden = true; $('appSheet').hidden = true; $('invSheet').hidden = true; for (const id of ['langSheet', 'profSheet', 'svcSheet']) $(id).hidden = true; }
 const store = { get(k, d = null) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignorato */ } } };
 
