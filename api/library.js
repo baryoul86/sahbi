@@ -3,17 +3,20 @@ import { checkVideo } from './_video.js';
 import { appUser, appCi } from './_apps.js';
 import { invoicesRoute } from './_invoices.js';
 import { servicesRoute } from './_services.js';
+import { docsRoute, signRoute } from './_docs.js';
 
 // Galleria delle immagini e dei video creati dall'utente.
 // GET /api/library?video=ID → a che punto è un video in creazione.
 export async function GET(request) {
   const q0 = new URL(request.url).searchParams;
   if (q0.get('app') === 'job') return appCi(q0, request); // costruttore su GitHub (token OIDC)
+  if (q0.get('sign')) return signRoute(request); // ✍️ link pubblico di firma
   const userId = await getUserId(request);
   if (!userId) return fail('auth', 401, 'Session expirée. Recharge la page.');
   if (q0.get('app')) return appUser(userId, q0, request);
   if (q0.get('invoices')) return invoicesRoute(userId, request); // 🧾 fatture e preventivi
   if (q0.get('services') || q0.get('profile')) return servicesRoute(userId, request); // 🧑‍🔧 servizi e profilo
+  if (q0.get('docs')) return docsRoute(userId, request); // ✍️ documenti e firme
   const video = new URL(request.url).searchParams.get('video');
   try {
     if (video) return json(await checkVideo(userId, video));
@@ -55,11 +58,13 @@ async function ensureVideoTypes() {
 export async function POST(request) {
   const q = new URL(request.url).searchParams;
   if (q.get('app') === 'done') return appCi(q, request); // costruttore su GitHub (token OIDC)
+  if (q.get('sign')) return signRoute(request); // ✍️ firma della persona invitata (senza account)
   const userId = await getUserId(request);
   if (!userId) return fail('auth', 401, 'Session expirée. Recharge la page.');
   if (q.get('app')) return appUser(userId, q, request);
   if (q.get('invoices')) return invoicesRoute(userId, request);
   if (q.get('services') || q.get('profile')) return servicesRoute(userId, request);
+  if (q.get('docs')) return docsRoute(userId, request);
   if (q.get('upload') === 'video') {
     const { pro, limits } = await getPlan(userId);
     if (!pro) return fail('pro', 402, 'Les vidéos dans le site sont réservées à Sahbi Pro.');
