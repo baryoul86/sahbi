@@ -1362,6 +1362,7 @@ function reportErr(kind, message) {
 window.addEventListener('error', (e) => { if (e.message && e.message !== 'Script error.') reportErr('js', `${e.message} @${String(e.filename || '').split('/').pop()}:${e.lineno || ''}`); });
 window.addEventListener('unhandledrejection', (e) => { const r = e.reason; if (r && r.name !== 'AbortError') reportErr('js', `promise: ${r.message || r}`.slice(0, 300)); });
 const DEMO_APPLE = IOS_APP && new URLSearchParams(location.search).get('demo') === 'apple';
+const IOS_SOCIAL_LOGIN = false;
 const DEMO_PW = DEMO_APPLE ? decodeURIComponent((location.hash.match(/pw=([^&]+)/) || [])[1] || '') : '';
 if (IOS_APP) document.documentElement.classList.add('ios-app');
 const IN_APP = (() => {
@@ -1404,7 +1405,9 @@ const ready = (async () => {
   };
   authSettings().then(async (s) => {
       // App iPhone: "Continuer avec Apple" (natif). Google solo se c'è anche Apple (regola Apple 4.8).
-      const apple = IOS_APP && !!s?.external?.apple && await appleReady();
+      // App iPhone: per ora solo l'e-mail (niente Google né Apple), finché "Accedi con Apple" non è verificato su
+      // iPhone e iPad veri (rifiuti Apple 2.1 dell'8 e del 22 dicembre). Si riattiva con IOS_SOCIAL_LOGIN = true.
+      const apple = IOS_APP && IOS_SOCIAL_LOGIN && !!s?.external?.apple && await appleReady();
       const google = !!s?.external?.google && (!IOS_APP || apple);
       $('appleBtn').hidden = !apple; $('googleBtn').hidden = !google; $('googleBox').hidden = !apple && !google;
     }).catch((e) => reportErr('login', `supabase injoignable (auth/settings): ${e?.message || e}`));
@@ -1441,13 +1444,24 @@ if (CAP_APP) {
 // quindi lo si chiama direttamente con Capacitor.nativePromise (stesso ponte nativo).
 function sahbiNative() {
   const C = window.Capacitor;
-  if (C?.Plugins?.SahbiStore) return C.Plugins.SahbiStore;
+  // Capacitor.Plugins risponde per qualsiasi nome: lo si usa solo se il plugin nativo è davvero registrato.
+  if (C?.Plugins?.SahbiStore && (C.PluginHeaders || []).some((h) => h.name === 'SahbiStore')) return C.Plugins.SahbiStore;
   if (!IOS_APP || typeof C?.nativePromise !== 'function') return null;
   return new Proxy({}, { get: (_, m) => m === 'then' ? undefined
     : m === 'addListener' ? (ev, cb) => (C.addListener ? C.addListener('SahbiStore', ev, cb) : null)
     : (opts = {}) => C.nativePromise('SahbiStore', m, opts) });
 }
 function appleAuth() { return sahbiNative(); }
+// 🩺 Chiamata nativa sorvegliata: se il ponte iPhone non risponde entro ms secondi, lo si segnala nel feed errori
+// (con lo stato del ponte), così si vede subito cosa non va su un iPhone/iPad vero.
+function iosBridgeInfo() {
+  const C = window.Capacitor || {};
+  return `headers=${(C.PluginHeaders || []).map((h) => h.name).join(',').slice(0, 160) || 'aucun'} np=${typeof C.nativePromise} plat=${C.getPlatform?.() || '?'}`;
+}
+function nativeWatch(label, promise, ms = 8000) {
+  const t = setTimeout(() => reportErr('ios', `${label}: pas de réponse native après ${ms / 1000}s · ${iosBridgeInfo()}`), ms);
+  return Promise.resolve(promise).finally(() => clearTimeout(t));
+}
 // La connessione con Apple esiste dalla build 5 dell'app iPhone (le build vecchie non hanno il metodo nativo).
 async function appleReady() {
   if (!IOS_APP || !appleAuth()) return false;
@@ -1457,12 +1471,14 @@ $('appleBtn').addEventListener('click', async () => {
   const p = appleAuth(); if (!p) return;
   $('appleBtn').disabled = true; $('emailErr').textContent = '';
   try {
-    const r = await p.appleSignIn();
+    const r = await nativeWatch('apple-signin', p.appleSignIn(), 30000);
     await ready.catch(() => {});
     const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: r.token, nonce: r.nonce });
     if (error) throw error;
     if (r.name) supabase.auth.updateUser({ data: { full_name: r.name } }).catch(() => {});
-  } catch (e) { if (e?.code !== 'cancel' && e?.message !== 'cancel') $('emailErr').textContent = tr('Connexion Apple impossible pour le moment. Utilise ton e-mail.'); }
+  } catch (e) {
+    if (e?.code !== 'cancel' && e?.message !== 'cancel') { reportErr('ios', `apple-signin: ${e?.code || ''} ${e?.message || e} · ${iosBridgeInfo()}`.slice(0, 300)); $('emailErr').textContent = tr('Connexion Apple impossible pour le moment. Utilise ton e-mail.'); }
+  }
   $('appleBtn').disabled = false;
 });
 
@@ -3986,8 +4002,9 @@ async function initApple() {
     appleStore = sahbiNative();
     if (!appleStore) return;
     let p = null;
-    for (let i = 0; i < 3 && !p?.id; i++) { p = await appleStore.product({ id: cfg.payments.appleSku }).catch(() => null); if (!p?.id) await new Promise((r) => setTimeout(r, 1500)); }
-    if (!p?.id) return;
+    let why = '';
+    for (let i = 0; i < 3 && !p?.id; i++) { p = await nativeWatch('apple-product', appleStore.product({ id: cfg.payments.appleSku }), 10000).catch((e) => { why = String(e?.message || e); return null; }); if (!p?.id) await new Promise((r) => setTimeout(r, 1500)); }
+    if (!p?.id) { reportErr('ios', `apple-product introuvable ${cfg.payments.appleSku}: ${why || 'vide'} · ${iosBridgeInfo()}`.slice(0, 300)); return; }
     appleOk = true; applePrice = p.price || '';
     if (!appleListen) { appleListen = true; appleStore.addListener?.('transaction', (e) => { if (e?.jws) sendApple(e.jws); }); }
     // Abbonamenti già comprati (anche rinnovi): si ricontrollano per tenere il Pro aggiornato.
@@ -4006,12 +4023,12 @@ async function payWithApple(b) {
   if (!appleOk) await initApple();
   if (!appleOk) { b.disabled = false; toast(tr('Le paiement Apple n’est pas disponible pour le moment.')); return; }
   try {
-    const r = await appleStore.buy({ id: cfg.payments.appleSku, user: userId || '' });
+    const r = await nativeWatch('apple-buy', appleStore.buy({ id: cfg.payments.appleSku, user: userId || '' }), 45000);
     if (r?.status === 'ok' && r.jws) {
       const v = await sendApple(r.jws);
       if (v.ok) { closeAll(); toast(tr('Bienvenue dans Sahbi Pro ! 🎉')); } else toast(v.message || tr('Le paiement n’a pas pu être confirmé. Réessaie.'));
     } else if (r?.status === 'pending') toast(tr('Paiement en attente de validation.'));
-  } catch { toast(tr('Le paiement Apple n’a pas pu démarrer.')); }
+  } catch (e) { reportErr('ios', `apple-buy: ${e?.message || e} · ${iosBridgeInfo()}`.slice(0, 300)); toast(tr('Le paiement Apple n’a pas pu démarrer.')); }
   b.disabled = false;
 }
 async function restoreApple(b) {
