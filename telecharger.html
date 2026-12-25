@@ -51,7 +51,7 @@ a{color:#187A4F}
   </div>
 
   <section class="card" id="android">
-    <a class="dl" id="apk" href="/sahbi.apk" download><span aria-hidden="true">📲</span><span>Télécharger pour Android<small>Fichier APK · environ 2 Mo</small></span></a>
+    <a class="dl" id="apk" href="/sahbi.apk" download><span aria-hidden="true">📲</span><span>Télécharger pour Android<small>Le téléchargement démarre tout seul · environ 2 Mo</small></span></a>
     <ol>
       <li><span class="n">1</span><div><b>Touche « Télécharger pour Android »</b><span class="muted">Le fichier <i>sahbi.apk</i> arrive dans tes téléchargements. Si Chrome demande, touche « Télécharger quand même ».</span></div></li>
       <li><span class="n">2</span><div><b>Ouvre le fichier</b><span class="muted">Touche la notification « sahbi.apk » ou ouvre l'app « Fichiers » → Téléchargements.</span></div></li>
@@ -84,6 +84,8 @@ function show(k) {
 document.getElementById('tA').onclick = () => show('a');
 document.getElementById('tI').onclick = () => show('i');
 show(ios ? 'i' : 'a');
+// Android: il download parte da solo appena si apre il link (le istruzioni restano sotto per installarla).
+if (/Android/i.test(navigator.userAgent) && !/[?&]no=1/.test(location.search)) setTimeout(() => { location.href = '/sahbi.apk'; }, 600);
 </script>
 </body>
 </html>
