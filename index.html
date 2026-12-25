@@ -375,6 +375,8 @@ dialog.report .rbtns button{min-height:44px;padding:0 18px;border-radius:999px;f
 .faq p{margin:8px 0 0;color:var(--muted);max-width:70ch}
 .lp-foot .wrap{padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;color:var(--muted);font-size:14px}
 .lp-foot a{color:var(--mint-text)}
+.in-app .web-only,.ios-app .web-only{display:none !important}
+.lp-dl{background:var(--mint-ink,#0F2E24);color:#fff}
 .lp-cta{margin-top:20px;display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:16px;background:var(--mint);color:var(--mint-ink);text-decoration:none;font-weight:500;font-size:17px}
 .wm{display:flex;align-items:baseline;gap:12px}
 .wm b{font-family:var(--brand);font-weight:800;font-size:52px;line-height:1}
@@ -430,6 +432,7 @@ a.s-row[hidden]{display:none}
 .ios-app .android-only,.ios-app #adSlot,.ios-app #house,.ios-app #adTag{display:none !important}
 .in-app .app-only{display:block}
 .in-app #payCard,.in-app #payDz,.in-app #planSeg{display:none !important}
+html.in-app.play-missing #payCard{display:flex !important}
 .in-app .pay .cta.app-only{display:flex}
 .ios-app #payPlay{display:none !important}
 .ios-app .no-ios{display:none !important}
@@ -769,6 +772,7 @@ html[lang=ar] body{line-height:1.7}
     <button class="lib-btn" id="openBac" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Mode Bac</button>
     <button class="lib-btn beta-only" id="openSvc" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Services</button>
     <button class="lib-btn beta-only" id="openProf" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Mon profil</button>
+    <a class="lib-btn web-only" href="/telecharger" style="text-decoration:none;color:inherit"><span aria-hidden="true" style="width:20px;text-align:center">📲</span>Télécharger l'app</a>
     <button class="lib-btn" id="openInv" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg>Factures</button>
     <button class="lib-btn" id="openPrayer" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Prières</button>
   </div>
@@ -1075,6 +1079,7 @@ html[lang=ar] body{line-height:1.7}
       <h1 id="authTitle">Sahbi, l'IA qui parle <span>ta langue</span></h1>
       <p class="lead">Pose tes questions en darija, en arabe, en français ou en anglais : Sahbi te répond dans la même langue. Il crée aussi des images, comprend tes photos et t'écoute au micro.</p>
       <p class="ar" lang="ar" dir="rtl">صاحبي، الذكاء الاصطناعي اللي يفهمك</p>
+      <a class="lp-cta lp-dl web-only" href="/telecharger"><span aria-hidden="true">📲</span>&nbsp;Télécharger l'app</a>
     </div>
     <div class="lp-card" id="inscription">
       <h2>Commencer gratuitement</h2>
@@ -1174,7 +1179,7 @@ html[lang=ar] body{line-height:1.7}
     <details><summary>Mes conversations sont-elles privées ?</summary><p>L'historique de tes discussions reste sur ton téléphone. Tes images sont enregistrées dans ton compte et tu peux tout supprimer depuis les paramètres. Détails dans la <a href="/confidentialite.html">politique de confidentialité</a>.</p></details>
     <details><summary>Les réponses sont-elles toujours justes ?</summary><p>Sahbi peut se tromper, comme toute intelligence artificielle. Vérifie les informations importantes, surtout pour la santé, le droit ou l'argent.</p></details>
     <details class="no-ios"><summary>Comment payer Sahbi Pro ?</summary><p>Par carte bancaire ou PayPal (abonnement mensuel, résiliable à tout moment), avec Google Play dans l'application Android, ou avec Edahabia et CIB pour 30 jours, sans renouvellement automatique.</p></details>
-    <details><summary>Faut-il installer une application ?</summary><p>Non, Sahbi fonctionne dans le navigateur. Tu peux l'ajouter à l'écran d'accueil de ton téléphone pour l'ouvrir comme une application.</p></details>
+    <details><summary>Faut-il installer une application ?</summary><p>Ce n'est pas obligatoire : Sahbi fonctionne dans le navigateur. Mais tu peux <a href="/telecharger">télécharger l'application Android</a> ou ajouter Sahbi à l'écran d'accueil de ton iPhone.</p></details>
     <a class="lp-cta" href="#inscription">Commencer gratuitement</a>
   </div></div>
 
@@ -3955,17 +3960,21 @@ async function initPlay() {
     } catch { /* Play Billing non disponibile */ }
     return;
   }
-  if (!IN_APP || !cfg.payments?.googleplay || !('getDigitalGoodsService' in window)) return;
+  if (!IN_APP || !cfg.payments?.googleplay) return;
+  // App Android scaricata dal sito (non da Google Play): Google Play non può far pagare, quindi resta la carta.
+  const noPlay = () => { if (!playOk && !CAP_APP) document.documentElement.classList.add('play-missing'); };
+  if (!('getDigitalGoodsService' in window)) { noPlay(); return; }
   try {
     playSvc = await window.getDigitalGoodsService('https://play.google.com/billing');
     const [d] = await playSvc.getDetails([cfg.payments.playSku]);
-    if (!d) return;
+    if (!d) { noPlay(); return; }
     playOk = true;
     try { playPrice = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: d.price.currency }).format(d.price.value); } catch { /* ignorato */ }
     playTrial = d.freeTrialPeriod || ''; // es. "P3D" se l'offerta di prova di Google Play vale per questa persona
     // Abbonamenti già comprati (anche rinnovi): si ricontrollano per tenere il Pro aggiornato.
     for (const p of await playSvc.listPurchases()) await sendPlay(p.purchaseToken, p.itemId);
   } catch { /* Play Billing non disponibile */ }
+  noPlay();
 }
 async function sendPlay(token, sku) {
   const r = await api('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ provider: 'googleplay', token, sku }) }).catch(() => null);

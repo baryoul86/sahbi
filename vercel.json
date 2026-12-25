@@ -94,6 +94,18 @@
       "destination": "/conditions-utilisation.html"
     },
     {
+      "source": "/app",
+      "destination": "/telecharger.html"
+    },
+    {
+      "source": "/download",
+      "destination": "/telecharger.html"
+    },
+    {
+      "source": "/telecharger",
+      "destination": "/telecharger.html"
+    },
+    {
       "source": "/ads.txt",
       "destination": "/api/config?file=ads.txt"
     },

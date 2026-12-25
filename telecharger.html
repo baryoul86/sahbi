@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Télécharger l'app Sahbi – Android et iPhone</title>
+<meta name="description" content="Télécharge l'application Sahbi, l'IA qui parle darija, arabe et français. Android : fichier direct. iPhone : ajoute Sahbi à l'écran d'accueil.">
+<link rel="canonical" href="https://www.sahbi.bond/telecharger">
+<link rel="icon" href="/icons/icon-192.png">
+<meta property="og:title" content="Télécharger l'app Sahbi">
+<meta property="og:description" content="L'IA qui parle ta langue : darija, arabe, français.">
+<meta property="og:image" content="https://www.sahbi.bond/icons/icon-512.png">
+<style>
+:root{--bg:#F2F7F4;--fg:#0F2E24;--muted:#4D675C;--line:#D3E3DA;--mint:#2FAE74;--ink:#0B2219;--night:#0F2E24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 18px 48px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;align-items:center;gap:12px}.top img{width:56px;height:56px;border-radius:14px}
+.top b{font-size:24px;display:block;line-height:1.1}.top small{color:var(--muted)}
+h1{font-size:26px;line-height:1.2;margin:4px 0 0}
+.lead{color:var(--muted);margin:0}
+.ar{font-size:18px;margin:0;color:#187A4F}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:600 15px inherit;color:var(--fg)}
+.tabs button[aria-pressed="true"]{border:2px solid var(--mint);background:#E2EEE7}
+.card{background:#fff;border-radius:20px;padding:20px;border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.card[hidden]{display:none}
+.dl{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:18px;background:var(--mint);color:var(--ink);font-weight:700;font-size:18px;text-decoration:none}
+.dl small{display:block;font-weight:400;font-size:13px}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+ol li{display:flex;gap:12px;align-items:flex-start}
+ol li span.n{width:30px;height:30px;border-radius:50%;background:var(--night);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+ol li b{display:block}
+.note{background:#E2EEE7;border-radius:14px;padding:12px 14px;font-size:14px;color:var(--fg)}
+.muted{color:var(--muted);font-size:14px}
+.soon{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;border:1px dashed var(--line);color:var(--muted);font-size:14px}
+a{color:#187A4F}
+.back{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--fg);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img src="/icons/icon-192.png" alt=""><div><b>Sahbi</b><small>L'IA qui parle ta langue</small></div></div>
+  <h1>Télécharge l'application Sahbi</h1>
+  <p class="lead">Gratuit. Darija, arabe, français, anglais : Sahbi te répond dans ta langue, crée des sites, des documents, des vidéos et de la musique.</p>
+  <p class="ar" lang="ar" dir="rtl">حمّل تطبيق صاحبي مجانًا</p>
+
+  <div class="tabs" role="group" aria-label="Ton téléphone">
+    <button type="button" id="tA" aria-pressed="true">Android</button>
+    <button type="button" id="tI" aria-pressed="false">iPhone</button>
+  </div>
+
+  <section class="card" id="android">
+    <a class="dl" id="apk" href="/sahbi.apk" download><span aria-hidden="true">📲</span><span>Télécharger pour Android<small>Fichier APK · environ 2 Mo</small></span></a>
+    <ol>
+      <li><span class="n">1</span><div><b>Touche « Télécharger pour Android »</b><span class="muted">Le fichier <i>sahbi.apk</i> arrive dans tes téléchargements. Si Chrome demande, touche « Télécharger quand même ».</span></div></li>
+      <li><span class="n">2</span><div><b>Ouvre le fichier</b><span class="muted">Touche la notification « sahbi.apk » ou ouvre l'app « Fichiers » → Téléchargements.</span></div></li>
+      <li><span class="n">3</span><div><b>Autorise l'installation</b><span class="muted">Android affiche « Pour votre sécurité… » : touche « Paramètres », active « Autoriser cette source », puis reviens et touche « Installer ».</span></div></li>
+      <li><span class="n">4</span><div><b>C'est prêt</b><span class="muted">Ouvre Sahbi depuis ton écran d'accueil et connecte-toi avec ton e-mail ou Google.</span></div></li>
+    </ol>
+    <div class="note">🔒 L'application est l'app officielle de Sahbi, signée par Sahbi. Elle ne demande aucun accès à tes contacts ni à tes fichiers.</div>
+    <div class="soon">⏳ Bientôt aussi sur Google Play.</div>
+  </section>
+
+  <section class="card" id="iphone" hidden>
+    <div class="soon">⏳ L'app iPhone arrive bientôt sur l'App Store. En attendant, tu peux déjà installer Sahbi en 3 gestes :</div>
+    <ol>
+      <li><span class="n">1</span><div><b>Ouvre www.sahbi.bond dans Safari</b><span class="muted">Sur iPhone, l'installation marche seulement avec Safari.</span></div></li>
+      <li><span class="n">2</span><div><b>Touche le bouton Partager</b><span class="muted">Le carré avec une flèche vers le haut, en bas (ou en haut sur iPad).</span></div></li>
+      <li><span class="n">3</span><div><b>Choisis « Sur l'écran d'accueil »</b><span class="muted">Puis touche « Ajouter ». Sahbi apparaît avec son icône, comme une vraie application.</span></div></li>
+    </ol>
+    <a class="dl" href="/"><span aria-hidden="true">💬</span><span>Ouvrir Sahbi</span></a>
+  </section>
+
+  <a class="back" href="/">Utiliser Sahbi dans le navigateur</a>
+  <p class="muted" style="text-align:center">© 2026 Sahbi – Maghreb AI · <a href="/confidentialite.html">Confidentialité</a> · <a href="/conditions-utilisation.html">Conditions</a></p>
+</main>
+<script>
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function show(k) {
+  document.getElementById('android').hidden = k !== 'a'; document.getElementById('iphone').hidden = k !== 'i';
+  document.getElementById('tA').setAttribute('aria-pressed', String(k === 'a')); document.getElementById('tI').setAttribute('aria-pressed', String(k === 'i'));
+}
+document.getElementById('tA').onclick = () => show('a');
+document.getElementById('tI').onclick = () => show('i');
+show(ios ? 'i' : 'a');
+</script>
+</body>
+</html>
