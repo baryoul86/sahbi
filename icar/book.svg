@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<defs>
+<pattern id="z" width="20" height="20" patternUnits="userSpaceOnUse"><polygon points="16.47,12.68 12.97,12.97 12.68,16.47 10.00,14.20 7.32,16.47 7.03,12.97 3.53,12.68 5.80,10.00 3.53,7.32 7.03,7.03 7.32,3.53 10.00,5.80 12.68,3.53 12.97,7.03 16.47,7.32 14.20,10.00" fill="none" stroke="#E9C46A" stroke-opacity=".22" stroke-width="1"/></pattern>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A2E2E"/><stop offset="1" stop-color="#0B2219"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DFA0"/><stop offset="1" stop-color="#C9962E"/></linearGradient>
+</defs>
+<rect x="2" y="2" width="96" height="96" rx="24" fill="url(#b)"/>
+<rect x="2" y="2" width="96" height="96" rx="24" fill="url(#z)"/>
+<path d="M24 90V46c0-17 12-28 26-31 14 3 26 14 26 31v44z" fill="#0B2219" fill-opacity=".55" stroke="url(#g)" stroke-width="2.4"/>
+<polygon points="56.01,22.49 52.55,22.55 52.49,26.01 50.00,23.60 47.51,26.01 47.45,22.55 43.99,22.49 46.40,20.00 43.99,17.51 47.45,17.45 47.51,13.99 50.00,16.40 52.49,13.99 52.55,17.45 56.01,17.51 53.60,20.00" fill="url(#g)"/>
+<g fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M33 46c6-2 12-1 17 3v24c-5-4-11-5-17-3zM67 46c-6-2-12-1-17 3v24c5-4 11-5 17-3z"/></g>
+<rect x="3.2" y="3.2" width="93.6" height="93.6" rx="23" fill="none" stroke="url(#g)" stroke-opacity=".7" stroke-width="1.6"/>
+</svg>

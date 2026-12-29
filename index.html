@@ -319,6 +319,7 @@ dialog.report .rbtns button{min-height:44px;padding:0 18px;border-radius:999px;f
 .sc{flex-direction:row !important;align-items:center;justify-content:flex-start !important;gap:10px !important}
 .sc .sc-ic{font-style:normal;font-size:22px;line-height:1;flex:none;width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center}
 .shortcuts .sc:last-child:nth-child(odd){grid-column:1/-1}
+.sc .sc-ic.sc-ar img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .sc .sc-ic.sc-3d{width:48px;height:48px;background:transparent;border-radius:0}.sc .sc-ic.sc-3d img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
 .sc .sc-ic.sc-svg{width:40px;height:40px;border-radius:12px;box-shadow:0 4px 10px -4px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .sc .sc-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1314,6 +1315,8 @@ html[lang=ar] body{line-height:1.7}
 // Lingua dell'interfaccia (i18n.js): tr('testo francese', {var}) restituisce il testo tradotto.
 const { tr, lang: LANG, auto: LANG_AUTO, setLang, LOCALE } = window.SAHBI_I18N || { tr: (x, p) => (p ? x.replace(/\{(\w+)\}/g, (m, k) => p[k] ?? m) : x), lang: 'fr', auto: true, setLang: () => {}, LOCALE: 'fr-FR' };
 // Icone 3D delle funzioni (versione di prova).
+// 🕌 Icone in stile arabo (arco moresco, stella a 8 punte, zellige): /icar/<chiave>.svg, per tutti.
+const ICAR = new Set(['web', 'book', 'biz', 'travel', 'pray', 'love', 'music', 'comic', 'game', 'teach', 'coach', 'bac', 'docs', 'mail', 'tr', 'photo', 'img', 'video', 'mic', 'invoices', 'services']);
 const IC3D = new Set(['web', 'book', 'biz', 'travel', 'pray', 'music', 'comic', 'game', 'teach', 'coach', 'bac', 'cv', 'mail', 'tr', 'photo', 'img', 'video', 'mic']);
 // 🧪 Versione di prova (APK di test): ?beta=1 la attiva e resta attiva su questo telefono. Il sito normale non cambia.
 const BETA = (() => { try { const on = new URLSearchParams(location.search).get('beta'); if (on === '1') localStorage.setItem('sahbi-beta', '1'); if (on === '0') localStorage.removeItem('sahbi-beta'); return localStorage.getItem('sahbi-beta') === '1'; } catch { return false; } })();
@@ -3062,7 +3065,8 @@ function render() {
       const c = el('button', 'sc'); c.type = 'button';
       const ic = el('i', 'sc-ic', s.ic ? '' : s.i || ''); ic.setAttribute('aria-hidden', 'true');
       const I = SC_ICONS[s.ic];
-      if (BETA && IC3D.has(s.icon3d || s.ic)) { ic.classList.add('sc-3d'); const im = el('img'); im.src = `/ic3d/${s.icon3d || s.ic}.webp`; im.alt = ''; im.width = 48; im.height = 48; im.loading = 'lazy'; ic.appendChild(im); }
+      if (ICAR.has(s.ic)) { ic.classList.add('sc-3d', 'sc-ar'); const im = el('img'); im.src = `/icar/${s.ic}.svg`; im.alt = ''; im.width = 48; im.height = 48; ic.appendChild(im); }
+      else if (BETA && IC3D.has(s.icon3d || s.ic)) { ic.classList.add('sc-3d'); const im = el('img'); im.src = `/ic3d/${s.icon3d || s.ic}.webp`; im.alt = ''; im.width = 48; im.height = 48; im.loading = 'lazy'; ic.appendChild(im); }
       else if (I) { const [a, b] = I.g.split(','); ic.classList.add('sc-svg'); ic.style.background = `linear-gradient(135deg, ${a}, ${b})`; ic.innerHTML = I.raw ? `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">${I.raw}</svg>` : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I.p}</svg>`; }
       const tx = el('div', 'sc-tx'); tx.append(el('b', '', s.t), el('span', '', s.d));
       c.append(ic, tx);
