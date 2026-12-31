@@ -498,6 +498,8 @@ const D = [
 ['Bonjour, merci de signer ce document : {u}', 'مرحبًا، المرجو توقيع هذه الوثيقة: {u}', 'Hello, please sign this document: {u}'],
 ['Lien copié ✅', 'تم نسخ الرابط ✅', 'Link copied ✅'],
 ['Enregistrement impossible.', 'تعذّر الحفظ.', 'Couldn’t save.'],
+['5,99 € par mois', '5.99 € شهريًا', '€5.99 a month'],
+['5,99 € / mois', '5.99 € / شهريًا', '€5.99 / month'],
 ['7 € par mois', '7 € شهريًا', '€7 a month'],
 ['{p} par mois', '{p} شهريًا', '{p} a month'],
 ['{p} par an', '{p} سنويًا', '{p} a year'],
