@@ -342,6 +342,10 @@ dialog.report .rbtns button{min-height:44px;padding:0 18px;border-radius:999px;f
 .lp-bar a{min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;padding:0 14px;border-radius:999px;background:var(--mint);color:var(--mint-ink);text-decoration:none;font-weight:500;font-size:14px}
 .wrap{width:100%;max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .lp-hero .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:32px;align-items:center;padding-block:40px 32px}
+.lp-masc{display:block;width:min(340px,78vw);height:auto;margin:0 0 6px -10px;filter:drop-shadow(0 18px 24px rgba(15,46,36,.18));animation:mascFloat 4s ease-in-out infinite}
+@keyframes mascFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-1.5deg)}}
+@media (prefers-reduced-motion:reduce){.lp-masc,.hello-masc{animation:none}}
+.hello-masc{display:block;width:190px;height:auto;margin:0 auto 4px;filter:drop-shadow(0 12px 18px rgba(15,46,36,.2));animation:mascFloat 4s ease-in-out infinite}
 .lp-hero h1{margin:0 0 12px;font-family:var(--brand);font-weight:800;font-size:clamp(34px,8vw,52px);line-height:1.05;text-wrap:balance}
 .lp-hero h1 span{color:var(--mint-text)}
 .lp-hero .lead{font-size:18px;color:var(--muted);margin:0 0 8px;max-width:46ch}
@@ -1078,6 +1082,7 @@ html[lang=ar] body{line-height:1.7}
 
   <div class="lp-hero"><div class="wrap">
     <div>
+      <img class="lp-masc" src="/mascotte.webp" alt="Sahbi, la mascotte verte, te salue avec son téléphone" width="900" height="641" fetchpriority="high">
       <h1 id="authTitle">Sahbi, l'IA qui parle <span>ta langue</span></h1>
       <p class="lead">Pose tes questions en darija, en arabe, en français ou en anglais : Sahbi te répond dans la même langue. Il crée aussi des images, comprend tes photos et t'écoute au micro.</p>
       <p class="ar" lang="ar" dir="rtl">صاحبي، الذكاء الاصطناعي اللي يفهمك</p>
@@ -3058,9 +3063,8 @@ function render() {
   msgsEl.replaceChildren();
   if (!current.messages.length) {
     const e = el('div', 'empty');
-    const logo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    logo.setAttribute('width', '72'); logo.setAttribute('height', '72'); logo.setAttribute('aria-hidden', 'true');
-    const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#logo'); logo.appendChild(u);
+    // 💚 La mascotte di Sahbi che saluta col telefono in mano.
+    const logo = el('img', 'hello-masc'); logo.src = '/mascotte-sm.webp'; logo.alt = ''; logo.width = 360; logo.height = 257;
     const chips = el('div', 'shortcuts');
     for (const s of SHORTCUTS) {
       const c = el('button', 'sc'); c.type = 'button';
