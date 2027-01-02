@@ -5,7 +5,9 @@
 const RETIRED_TEXT = { 'gpt-5-mini': 'gpt-6.1-terra', 'gpt-5-mini-2025-08-07': 'gpt-6.1-terra', 'gpt-5': 'gpt-6.1-sol', 'gpt-5-2025-08-07': 'gpt-6.1-sol' };
 export const env = (name, fallback) => {
   const raw = process.env[name];
-  const v = raw === undefined || raw === '' ? fallback : raw;
+  let v = raw === undefined || raw === '' ? fallback : raw;
+  // Chiavi incollate dal telefono: spazi, a capo, virgolette o "NOME=" davanti fanno rifiutare la chiave (errore 401).
+  if (typeof v === 'string' && /(_KEY|_SECRET|_TOKEN)$/.test(name)) { const q = /^["'`]+|["'`]+$/g; v = v.trim().replace(q, '').trim().replace(new RegExp(`^${name}\\s*=\\s*`), '').replace(q, '').replace(/\s+/g, ''); }
   return /MODEL/.test(name) && typeof v === 'string' && RETIRED_TEXT[v.trim()] ? RETIRED_TEXT[v.trim()] : v;
 };
 
