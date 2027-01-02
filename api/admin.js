@@ -52,6 +52,7 @@ async function checkClaude() {
   try {
     const r = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': env('ANTHROPIC_API_KEY'), 'anthropic-version': '2023-06-01' } });
     if (r.ok) { const ids = ((await r.json()).data || []).map((m) => m.id); const want = env('CLAUDE_SITE_MODEL', 'claude-haiku-5-5'); v = ids.some((id) => id === want || id.startsWith(want)) ? true : `modello ${want} non trovato`; }
+    else if (r.status === 401) v = /^sk-ant-/.test(env('ANTHROPIC_API_KEY')) ? 'errore 401: chiave rifiutata da Anthropic (cancellata o di un altro account)' : 'errore 401: la chiave non comincia con sk-ant-';
     else v = `errore ${r.status}`;
   } catch { v = 'rete'; }
   claudeCache = { at: Date.now(), v };
